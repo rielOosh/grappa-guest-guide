@@ -1739,7 +1739,9 @@
             return { isOpen, statusLabel, subLabel, day };
         };
 
-        // Swimming Pool 7-Day Schedule
+        // Swimming Pool Seasonal Closure Flag & 7-Day Schedule
+        const POOL_SEASON_CLOSED = true;
+
         const POOL_SCHEDULE = [
             { dayIndex: 0, dayHe: 'ראשון', dayEn: 'Sunday', morning: null, regular: ['09:00–13:00'], windows: [[540, 780]] },
             { dayIndex: 1, dayHe: 'שני', dayEn: 'Monday', morning: '07:00–08:30', regular: ['09:00–13:00', '15:00–19:00'], windows: [[420, 510], [540, 780], [900, 1140]] },
@@ -1754,14 +1756,27 @@
             const isHe = lang === 'he';
             const { day, totalMinutes } = getJerusalemTime();
             const todayRow = POOL_SCHEDULE[day] || POOL_SCHEDULE[0];
+            if (POOL_SEASON_CLOSED) {
+                return {
+                    isOpen: false,
+                    isSeasonClosed: true,
+                    isMorningSwimNow: false,
+                    day,
+                    todayRow,
+                    statusLabel: isHe ? 'סגורה עד פסח' : 'Closed until Passover',
+                    cardPreview: isHe ? 'סגורה עד פסח' : 'Closed until Passover'
+                };
+            }
             const isOpen = todayRow.windows.some(([start, end]) => totalMinutes >= start && totalMinutes < end);
             const isMorningSwimNow = Boolean(todayRow.morning && totalMinutes >= 420 && totalMinutes < 510);
             const todayHoursBdi = todayRow.regular.map(r => `<bdi dir="ltr">${r}</bdi>`).join(' · ');
             return {
                 isOpen,
+                isSeasonClosed: false,
                 isMorningSwimNow,
                 day,
                 todayRow,
+                statusLabel: isOpen ? (isHe ? 'פתוח עכשיו' : 'Open Now') : (isHe ? 'סגור כעת' : 'Closed'),
                 cardPreview: isHe ? `היום: ${todayHoursBdi}` : `Today: ${todayHoursBdi}`
             };
         };
@@ -1943,7 +1958,8 @@
                 onboardingSubtitle: "Choose your preferred language · בחרו שפה",
                 enterGuideBtn: "I Read and Accept",
                 skipBtn: "Skip",
-                copiedToast: "Copied to clipboard!"
+                copiedToast: "Copied to clipboard!",
+                backAgainToExit: "Press back again to exit"
             },
             he: {
                 headerLocation: "קיבוץ יהל · ערבה דרומית",
@@ -1967,7 +1983,8 @@
                 onboardingSubtitle: "בחרו שפה · Choose your language",
                 enterGuideBtn: "קראתי ואני מאשר/ת",
                 skipBtn: "דלג",
-                copiedToast: "הועתק ללוח!"
+                copiedToast: "הועתק ללוח!",
+                backAgainToExit: "לחצו שוב ליציאה מהאפליקציה"
             }
         };
 
@@ -2135,8 +2152,8 @@
                 id: 'pool',
                 titleEn: 'Swimming Pool',
                 titleHe: 'הבריכה',
-                subtitleEn: 'Hours & Pool Regulations',
-                subtitleHe: 'שעות פעילות ונוהלי הבריכה',
+                subtitleEn: 'Closed until Passover',
+                subtitleHe: 'הבריכה סגורה עד פסח',
                 getIcon: getPoolIcon
             },
             {
@@ -2476,7 +2493,7 @@
                 case 'pool': {
                     const pStatus = getPoolStatus(lang);
                     const rowsHtml = POOL_SCHEDULE.map(row => {
-                        const isToday = row.dayIndex === pStatus.day;
+                        const isToday = !pStatus.isSeasonClosed && row.dayIndex === pStatus.day;
                         const dayLabel = isHe ? row.dayHe : row.dayEn;
                         const todayBadge = isToday ? `<span class="px-1.5 py-0.5 text-xs font-bold rounded-md badge-champagne">${isHe ? 'היום' : 'Today'}</span>` : '';
                         const morningStr = row.morning ? `<bdi dir="ltr">${row.morning}</bdi>` : '—';
@@ -2517,34 +2534,70 @@
                         '9. Please help us maintain a clean environment.'
                     ];
 
-                    return `
-                        <div class="space-y-3 ${alignClass}" dir="${dirAttr}">
-                            <!-- Seasonal Notice Banner (Material Symbol instead of swimmer emoji) -->
+                    const scheduleTableHtml = `
+                        <div class="overflow-x-auto">
+                            <table class="w-full border-collapse">
+                                <thead>
+                                    <tr class="border-b border-theme text-base font-bold text-theme-secondary">
+                                        <th class="py-1.5 px-1.5 text-start">${isHe ? 'יום' : 'Day'}</th>
+                                        <th class="py-1.5 px-1.5 text-center">${isHe ? 'שחיית בוקר' : 'Morning Swim'}</th>
+                                        <th class="py-1.5 px-1.5 text-end">${isHe ? 'שעות פעילות' : 'Operating Hours'}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${rowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+
+                    const statusBannerHtml = pStatus.isSeasonClosed
+                        ? `
+                            <div class="p-3.5 rounded-2xl surface-subtle border border-theme-strong text-center space-y-1.5">
+                                <div class="inline-flex items-center justify-center gap-2 px-3 py-1 rounded-full badge-champagne text-base sm:text-lg font-bold">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block flex-shrink-0"></span>
+                                    <span>${isHe ? 'הבריכה סגורה עד פסח' : 'Closed until Passover'}</span>
+                                </div>
+                                <p class="text-base sm:text-lg text-theme-secondary font-medium leading-snug">
+                                    ${isHe ? 'עונת הרחצה תיפתח מחדש בפסח ותימשך עד לאחר סוכות.' : 'The bathing season reopens at Passover and runs until after Sukkot.'}
+                                </p>
+                            </div>
+                        `
+                        : `
                             <div class="p-2.5 rounded-2xl badge-champagne text-center text-base sm:text-lg font-bold flex items-center justify-center gap-2">
                                 <span class="material-symbols-outlined" style="font-size: 22px;">pool</span>
                                 <span>${isHe ? 'עונת הרחצה מתחילה בפסח ונגמרת אחרי סוכות' : 'Bathing season runs from Passover until after Sukkot'}</span>
                             </div>
+                        `;
 
-                            <!-- 7-Day Structured Schedule Table -->
+                    const scheduleSectionHtml = pStatus.isSeasonClosed
+                        ? `
+                            <details class="surface-subtle rounded-2xl p-3 group">
+                                <summary class="cursor-pointer font-bold text-lg text-theme-primary flex items-center justify-between list-none">
+                                    <span class="flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-theme-secondary" style="font-size: 22px;">schedule</span>
+                                        <span>${isHe ? 'שעות פעילות בעונת הרחצה (לעיון)' : 'Seasonal Operating Hours (Reference)'}</span>
+                                    </span>
+                                    <span class="material-symbols-outlined text-theme-secondary transition-transform group-open:rotate-180" style="font-size: 22px;">expand_more</span>
+                                </summary>
+                                <div class="mt-2.5 pt-2.5 border-t border-theme">
+                                    ${scheduleTableHtml}
+                                </div>
+                            </details>
+                        `
+                        : `
                             <div class="surface-subtle rounded-2xl overflow-hidden p-2.5">
                                 <h4 class="text-base font-bold uppercase tracking-wider text-theme-secondary mb-1.5 px-1">
                                     ${isHe ? 'לוח שעות פעילות שבועי' : 'Weekly Pool Schedule'}
                                 </h4>
-                                <div class="overflow-x-auto">
-                                    <table class="w-full border-collapse">
-                                        <thead>
-                                            <tr class="border-b border-theme text-base font-bold text-theme-secondary">
-                                                <th class="py-1.5 px-1.5 text-start">${isHe ? 'יום' : 'Day'}</th>
-                                                <th class="py-1.5 px-1.5 text-center">${isHe ? 'שחיית בוקר' : 'Morning Swim'}</th>
-                                                <th class="py-1.5 px-1.5 text-end">${isHe ? 'שעות פעילות' : 'Operating Hours'}</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            ${rowsHtml}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                ${scheduleTableHtml}
                             </div>
+                        `;
+
+                    return `
+                        <div class="space-y-3 ${alignClass}" dir="${dirAttr}">
+                            ${statusBannerHtml}
+                            ${scheduleSectionHtml}
 
                             <!-- Inline Expandable Pool Regulations Accordion + PDF Link -->
                             <details class="surface-subtle rounded-2xl p-3 group">
@@ -2861,16 +2914,10 @@
                                         ? 'אנחנו מקווים שאתם נהנים מהשהות שלכם ב-GrappA! אם חוויתם אירוח נפלא, נשמח מאוד אם תשתפו את החוויה שלכם.'
                                         : 'We hope you are enjoying your stay at GrappA! If you had a wonderful experience, we would be grateful if you shared a review.'}
                                 </p>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    <a href="https://www.google.com/travel/hotels/entity/CgkIqtO00Y_AnlgQAQ/reviews?q=grappa%20yahel%20reviews&g2lb=4965990%2C72471280%2C72560029%2C72573224%2C72647020%2C72686036%2C72803964%2C72882230%2C73059275%2C73064764%2C121608706&hl=en-IL&gl=il&cs=1&ssta=1&ts=CAEaRwopEiUyIzB4MTUwMWE5NTMxZmFlZDg4MToweGIwN2EwMGZhMmQyOWFhGgASGhIUCgcI6g8QBRgfEgcI6g8QBhgCGAIyAhAAKgQKABoA&qs=CAE4AkIJCaopLfoAerAAQgkJqikt-gB6sAA&ictx=111&utm_campaign=sharing&utm_medium=link&utm_source=htls" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 btn-terracotta font-bold px-4 py-3 rounded-2xl shadow-md btn-premium haptic text-base sm:text-lg">
-                                        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1; font-size: 20px;">rate_review</span>
-                                        <span>${isHe ? 'כתיבת ביקורת ב-Google' : 'Write a Google Review'}</span>
-                                    </a>
-                                    <a href="https://www.booking.com/hotel/il/tsymr-grph-b-rbh-grappa.html?msockid=2d157861dcf06baf09826f35dd036ab3#tab-reviews" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 btn-taupe font-bold px-4 py-3 rounded-2xl shadow-md btn-premium haptic text-base sm:text-lg">
-                                        <span class="material-symbols-outlined" style="font-size: 20px;">menu_book</span>
-                                        <span>${isHe ? 'ביקורות ב-Booking.com' : 'Booking.com Reviews'}</span>
-                                    </a>
-                                </div>
+                                <a href="https://www.google.com/travel/hotels/entity/CgkIqtO00Y_AnlgQAQ/reviews?q=grappa%20yahel%20reviews&g2lb=4965990%2C72471280%2C72560029%2C72573224%2C72647020%2C72686036%2C72803964%2C72882230%2C73059275%2C73064764%2C121608706&hl=en-IL&gl=il&cs=1&ssta=1&ts=CAEaRwopEiUyIzB4MTUwMWE5NTMxZmFlZDg4MToweGIwN2EwMGZhMmQyOWFhGgASGhIUCgcI6g8QBRgfEgcI6g8QBhgCGAIyAhAAKgQKABoA&qs=CAE4AkIJCaopLfoAerAAQgkJqikt-gB6sAA&ictx=111&utm_campaign=sharing&utm_medium=link&utm_source=htls" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 btn-terracotta font-bold px-4 py-3 rounded-2xl shadow-md btn-premium haptic text-base sm:text-lg">
+                                    <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1; font-size: 20px;">rate_review</span>
+                                    <span>${isHe ? 'כתיבת ביקורת ב-Google' : 'Write a Google Review'}</span>
+                                </a>
                             </div>
                         </div>
                     `;
@@ -3039,7 +3086,7 @@
             } else if (cardId === 'pool') {
                 const p = getPoolStatus(isHe ? 'he' : 'en');
                 isOpen = p.isOpen;
-                label = p.isOpen ? (isHe ? 'פתוח עכשיו' : 'Open Now') : (isHe ? 'סגור כעת' : 'Closed');
+                label = p.statusLabel;
             } else {
                 return '';
             }
@@ -3212,9 +3259,118 @@
         };
 
         // =========================================================================
-        // 8. DIALOG, ONBOARDING & ZOOM IMAGE MODAL HANDLERS
+        // 8. DIALOG, ONBOARDING, ZOOM IMAGE & BACK-BUTTON HISTORY STACK HANDLERS
         // =========================================================================
         let activeDialogId = null;
+
+        const overlayHistoryStack = [];
+        let historyDepthSeq = 0;
+        let suppressPopstateCount = 0;
+        let lastRootBackAttemptMs = 0;
+        let allowAppExit = false;
+        let allowAppExitTimer = null;
+        let rootGuardActivated = false;
+
+        const isModalVisible = (id) => {
+            const el = document.getElementById(id);
+            return Boolean(el && !el.classList.contains('hidden'));
+        };
+
+        const syncBodyOverflow = () => {
+            const anyOpen = isModalVisible('dialog-modal') ||
+                isModalVisible('image-modal') ||
+                isModalVisible('language-modal') ||
+                isModalVisible('map-modal');
+            document.body.style.overflow = anyOpen ? 'hidden' : '';
+        };
+
+        const pushHistoryStateSafe = (state) => {
+            if (typeof history === 'undefined' || typeof history.pushState !== 'function') return false;
+            try {
+                history.pushState(state, '');
+                return true;
+            } catch (e) {
+                return false;
+            }
+        };
+
+        const replaceHistoryStateSafe = (state) => {
+            if (typeof history === 'undefined' || typeof history.replaceState !== 'function') return false;
+            try {
+                history.replaceState(state, '');
+                return true;
+            } catch (e) {
+                return false;
+            }
+        };
+
+        const armRootBackGuard = (activated = false) => {
+            historyDepthSeq += 1;
+            if (activated) rootGuardActivated = true;
+            pushHistoryStateSafe({
+                grappaRole: 'guard',
+                depth: historyDepthSeq,
+                activated: Boolean(activated)
+            });
+        };
+
+        const initBackButtonNavigation = () => {
+            if (typeof history === 'undefined') return;
+            historyDepthSeq = 0;
+            replaceHistoryStateSafe({ grappaRole: 'root', depth: 0 });
+            armRootBackGuard(false);
+
+            const activateGuardOnFirstGesture = () => {
+                if (rootGuardActivated) return;
+                rootGuardActivated = true;
+                if (overlayHistoryStack.length === 0) {
+                    armRootBackGuard(true);
+                }
+            };
+            window.addEventListener('pointerdown', activateGuardOnFirstGesture, { capture: true, passive: true, once: true });
+            window.addEventListener('keydown', activateGuardOnFirstGesture, { capture: true, passive: true, once: true });
+        };
+
+        const pushOverlayHistory = (name) => {
+            rootGuardActivated = true;
+            if (overlayHistoryStack[overlayHistoryStack.length - 1] === name) return;
+            overlayHistoryStack.push(name);
+            historyDepthSeq += 1;
+            pushHistoryStateSafe({
+                grappaRole: 'overlay',
+                overlay: name,
+                depth: historyDepthSeq
+            });
+        };
+
+        const replaceOverlayHistory = (oldName, newName) => {
+            const idx = overlayHistoryStack.lastIndexOf(oldName);
+            if (idx !== -1) {
+                overlayHistoryStack[idx] = newName;
+                replaceHistoryStateSafe({
+                    grappaRole: 'overlay',
+                    overlay: newName,
+                    depth: historyDepthSeq
+                });
+                return;
+            }
+            pushOverlayHistory(newName);
+        };
+
+        const popOverlayHistory = (name, fromPopstate = false) => {
+            const idx = overlayHistoryStack.lastIndexOf(name);
+            if (idx === -1) return;
+            overlayHistoryStack.splice(idx, 1);
+            if (fromPopstate === true) return;
+            if (typeof history !== 'undefined' && typeof history.back === 'function') {
+                suppressPopstateCount += 1;
+                try {
+                    history.back();
+                } catch (e) {
+                    suppressPopstateCount = Math.max(0, suppressPopstateCount - 1);
+                }
+            }
+        };
 
         const updateOnboardingLanguage = (lang) => {
             language = lang;
@@ -3254,25 +3410,29 @@
             const langModal = document.getElementById('language-modal');
             langModal.classList.remove('hidden');
             langModal.classList.add('flex');
-            document.body.style.overflow = 'hidden';
+            syncBodyOverflow();
+            pushOverlayHistory('language');
         };
 
         // Clicking "Skip / דלג" closes the modal for now WITHOUT disabling future auto-open
-        const skipOnboarding = () => {
+        const skipOnboarding = (fromPopstate = false) => {
+            const wasOpen = isModalVisible('language-modal');
             if (!language) {
                 language = 'he';
                 localStorage.setItem('preferredLanguage', 'he');
             }
-            activeDialogId = null;
+            if (activeDialogId === 'welcome') activeDialogId = null;
             const langModal = document.getElementById('language-modal');
             langModal.classList.add('hidden');
             langModal.classList.remove('flex');
-            document.body.style.overflow = '';
+            if (wasOpen) popOverlayHistory('language', fromPopstate === true);
+            syncBodyOverflow();
             renderUI();
         };
 
         // Clicking "I Read and Accept / קראתי ואני מאשר/ת" permanently disables auto-open on future visits
-        const acceptOnboardingRules = () => {
+        const acceptOnboardingRules = (fromPopstate = false) => {
+            const wasOpen = isModalVisible('language-modal');
             if (!language) {
                 language = 'he';
                 localStorage.setItem('preferredLanguage', 'he');
@@ -3281,19 +3441,27 @@
             const langModal = document.getElementById('language-modal');
             langModal.classList.add('hidden');
             langModal.classList.remove('flex');
-            closeDialog();
-            document.body.style.overflow = '';
+            if (wasOpen) popOverlayHistory('language', fromPopstate === true);
+            closeDialog(false);
+            syncBodyOverflow();
             renderUI();
         };
 
         const openDialogHandler = (id) => {
             if (navigator.vibrate) navigator.vibrate(35);
-            activeDialogId = id;
 
             const activeLang = language || 'he';
             const isHe = activeLang === 'he';
 
-            if (id !== 'ios-install' && id !== 'browser-install' && id !== 'welcome') {
+            if (id === 'welcome') {
+                activeDialogId = 'welcome';
+                openWelcomeModal();
+                return;
+            }
+
+            activeDialogId = id;
+
+            if (id !== 'ios-install' && id !== 'browser-install') {
                 lastVisited = [id, ...lastVisited.filter(v => v !== id)].slice(0, 3);
                 sessionStorage.setItem('lastVisited', JSON.stringify(lastVisited));
                 renderRecentlyViewed();
@@ -3302,10 +3470,7 @@
             let title = '';
             let content = '';
 
-            if (id === 'welcome') {
-                openWelcomeModal();
-                return;
-            } else if (id === 'ios-install') {
+            if (id === 'ios-install') {
                 title = isHe ? 'הוספה למסך הבית (iPhone)' : 'Add to Home Screen (iPhone)';
                 content = getIosInstallContent(activeLang);
             } else if (id === 'browser-install') {
@@ -3332,24 +3497,36 @@
 
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            document.body.style.overflow = 'hidden';
+            syncBodyOverflow();
+            pushOverlayHistory('dialog');
 
             if (id === 'reviews') {
                 startReviewCarousel();
             }
         };
 
-        const closeDialog = () => {
+        const closeDialog = (fromPopstate = false, opts = {}) => {
             const modal = document.getElementById('dialog-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            const wasOpen = Boolean(modal && !modal.classList.contains('hidden'));
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
             activeDialogId = null;
-            document.body.style.overflow = '';
 
             if (reviewInterval) {
                 clearInterval(reviewInterval);
                 reviewInterval = null;
             }
+
+            if (wasOpen) {
+                if (opts && opts.replaceWithMap) {
+                    replaceOverlayHistory('dialog', 'map');
+                } else {
+                    popOverlayHistory('dialog', fromPopstate === true);
+                }
+            }
+            syncBodyOverflow();
         };
 
         const openZoomImage = (src) => {
@@ -3359,18 +3536,23 @@
             img.classList.remove('zoomed-2x');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            document.body.style.overflow = 'hidden';
+            syncBodyOverflow();
+            pushOverlayHistory('image');
         };
 
-        const closeZoomImage = () => {
+        const closeZoomImage = (fromPopstate = false) => {
             const modal = document.getElementById('image-modal');
+            const wasOpen = Boolean(modal && !modal.classList.contains('hidden'));
             const img = document.getElementById('zoomed-image-el');
-            img.classList.remove('zoomed-2x');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            if (!activeDialogId) {
-                document.body.style.overflow = '';
+            if (img) img.classList.remove('zoomed-2x');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
             }
+            if (wasOpen) {
+                popOverlayHistory('image', fromPopstate === true);
+            }
+            syncBodyOverflow();
         };
 
         // =========================================================================
@@ -3444,7 +3626,6 @@
         let trackModel = null;
         let markerAnimRaf = null;
         let markerCurrentLatLon = null;
-        let mapPopstateActive = false;
         let offlinePackAbort = null;
         let cachedEleSvgRect = null;
         let eleResizeObserver = null;
@@ -6792,16 +6973,10 @@
         };
 
         const handleViewTrail = (trailName, gpxUrl, distance) => {
-            closeDialog();
+            closeDialog(false, { replaceWithMap: true });
             requestWakeLock();
             requestCompassPermission();
-
-            if (!mapPopstateActive && typeof history !== 'undefined' && typeof history.pushState === 'function') {
-                try {
-                    history.pushState({ grappaMapModal: true }, '');
-                    mapPopstateActive = true;
-                } catch (e) {}
-            }
+            pushOverlayHistory('map');
 
             const activeLang = language || 'he';
             const isHe = activeLang === 'he';
@@ -7098,14 +7273,8 @@
 
             mapModal.classList.add('hidden');
             mapModal.classList.remove('flex');
-            document.body.style.overflow = '';
-
-            if (mapPopstateActive && !fromPopstate && typeof history !== 'undefined' && typeof history.back === 'function') {
-                mapPopstateActive = false;
-                try { history.back(); } catch (e) {}
-            } else {
-                mapPopstateActive = false;
-            }
+            popOverlayHistory('map', fromPopstate === true);
+            syncBodyOverflow();
 
             if (offlinePackAbort) {
                 offlinePackAbort.abort();
@@ -7196,12 +7365,61 @@
             document.getElementById('map-container')?.classList.remove('offline-map-grid');
         };
 
-        window.addEventListener('popstate', () => {
-            const mapModal = document.getElementById('map-modal');
-            if (mapPopstateActive && mapModal && !mapModal.classList.contains('hidden')) {
-                mapPopstateActive = false;
-                closeMap(true);
+        window.addEventListener('popstate', (e) => {
+            if (suppressPopstateCount > 0) {
+                suppressPopstateCount -= 1;
+                return;
             }
+
+            if (allowAppExit) {
+                if (e && e.state && e.state.grappaRole === 'root') {
+                    allowAppExit = false;
+                    if (allowAppExitTimer) {
+                        clearTimeout(allowAppExitTimer);
+                        allowAppExitTimer = null;
+                    }
+                    try { history.back(); } catch (err) {}
+                }
+                return;
+            }
+
+            if (isModalVisible('image-modal')) {
+                closeZoomImage(true);
+                return;
+            }
+            if (isModalVisible('map-modal')) {
+                closeMap(true);
+                return;
+            }
+            if (isModalVisible('dialog-modal')) {
+                closeDialog(true);
+                return;
+            }
+            if (isModalVisible('language-modal')) {
+                skipOnboarding(true);
+                return;
+            }
+
+            // No overlay open: protect against accidental app exit on single back press
+            const now = Date.now();
+            if (now - lastRootBackAttemptMs <= 2000) {
+                lastRootBackAttemptMs = 0;
+                allowAppExit = true;
+                if (allowAppExitTimer) clearTimeout(allowAppExitTimer);
+                allowAppExitTimer = setTimeout(() => {
+                    allowAppExit = false;
+                    allowAppExitTimer = null;
+                }, 600);
+                try { history.back(); } catch (err) {
+                    allowAppExit = false;
+                }
+                return;
+            }
+
+            lastRootBackAttemptMs = now;
+            armRootBackGuard(rootGuardActivated);
+            const activeLang = language || 'he';
+            showToast(TRANSLATIONS[activeLang].backAgainToExit);
         });
 
         const handleOrientation = (e) => {
@@ -7888,6 +8106,8 @@
         // 12. INITIALIZATION & EVENT LISTENERS
         // =========================================================================
         document.addEventListener('DOMContentLoaded', () => {
+            initBackButtonNavigation();
+
             // Show Install button on iOS Safari if not already installed to Home Screen
             if (isIOS && !isStandalone()) {
                 document.getElementById('install-btn').classList.remove('hidden');
@@ -7924,8 +8144,8 @@
             document.getElementById('lang-opt-en').addEventListener('click', () => {
                 updateOnboardingLanguage('en');
             });
-            document.getElementById('onboarding-skip-btn').addEventListener('click', skipOnboarding);
-            document.getElementById('onboarding-enter-btn').addEventListener('click', acceptOnboardingRules);
+            document.getElementById('onboarding-skip-btn').addEventListener('click', () => skipOnboarding(false));
+            document.getElementById('onboarding-enter-btn').addEventListener('click', () => acceptOnboardingRules(false));
 
             // Header Controls: Language Toggle, High Contrast Toggle, Welcome Info (ℹ️), Share
             document.getElementById('lang-btn').addEventListener('click', () => {
@@ -7949,10 +8169,10 @@
             document.getElementById('install-btn').addEventListener('click', handleInstallClick);
 
             // Dialog Modal Closers
-            document.getElementById('dialog-close-btn').addEventListener('click', closeDialog);
+            document.getElementById('dialog-close-btn').addEventListener('click', () => closeDialog(false));
             document.getElementById('dialog-modal').addEventListener('click', (e) => {
                 if (e.target === e.currentTarget) {
-                    closeDialog();
+                    closeDialog(false);
                 }
             });
 
@@ -7975,14 +8195,14 @@
             document.getElementById('map-restart-btn').addEventListener('click', restartTrailNavigation);
 
             // Zoom Image Modal: Tap image to toggle 1x/2x zoom; tap close button or backdrop to close
-            document.getElementById('image-close-btn').addEventListener('click', closeZoomImage);
+            document.getElementById('image-close-btn').addEventListener('click', () => closeZoomImage(false));
             document.getElementById('zoomed-image-el').addEventListener('click', (e) => {
                 e.stopPropagation();
                 e.currentTarget.classList.toggle('zoomed-2x');
             });
             document.getElementById('image-modal').addEventListener('click', (e) => {
                 if (e.target === e.currentTarget) {
-                    closeZoomImage();
+                    closeZoomImage(false);
                 }
             });
 
@@ -7995,13 +8215,13 @@
                     const langModal = document.getElementById('language-modal');
 
                     if (imgModal && !imgModal.classList.contains('hidden')) {
-                        closeZoomImage();
+                        closeZoomImage(false);
                     } else if (mapModal && !mapModal.classList.contains('hidden')) {
-                        closeMap();
+                        closeMap(false);
                     } else if (dlgModal && !dlgModal.classList.contains('hidden')) {
-                        closeDialog();
+                        closeDialog(false);
                     } else if (langModal && !langModal.classList.contains('hidden')) {
-                        skipOnboarding();
+                        skipOnboarding(false);
                     }
                 }
             });
