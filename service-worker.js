@@ -1,4 +1,4 @@
-const APP_CACHE = 'grappa-guest-guide-v44';
+const APP_CACHE = 'grappa-guest-guide-v48';
 const TILE_CACHE = 'grappa-map-tiles-v1';
 const MAX_CACHED_TILES = 1500;
 
@@ -29,7 +29,10 @@ const URLS_TO_CACHE = [
   // Local Schedules, Menus & Pool Regulations
   './swimming_pool_rules_en-v2.pdf',
   './swimming_pool_rules_he-v2.pdf',
-  'https://i.imgur.com/ChMRT7d.jpg', // Sushi menu
+  './sushi_menu_he_1.jpg',
+  './sushi_menu_he_2.jpg',
+  './sushi_menu_en_1.jpg',
+  './sushi_menu_en_2.jpg',
 
   // Pre-parsed Offline Trail Data (all 4 desert hikes)
   './gpx_data.js'
@@ -67,7 +70,7 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(APP_CACHE)
       .then(async cache => {
-        console.log('Service Worker: Caching App Shell (v44)');
+        console.log('Service Worker: Caching App Shell (v48)');
         await Promise.all(
           URLS_TO_CACHE.map(url => {
             const req = url.includes('i.imgur.com')

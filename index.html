@@ -450,6 +450,12 @@
 
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        button, .card-hover, header, summary, .grappa-brand-emblem, .icon-badge {
+            -webkit-user-select: none;
             user-select: none;
         }
 
@@ -461,6 +467,26 @@
         /* Review Carousel Transition */
         #review-carousel {
             transition: opacity 0.18s ease-in-out;
+        }
+
+        /* Unified Bottom-Center Image Pager Pill (Sushi Preview & Zoomed Modal) */
+        .image-pager-pill {
+            background-color: rgba(20, 22, 25, 0.78);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .image-pager-btn {
+            color: #FFFFFF;
+            background-color: transparent;
+            transition: background-color 0.18s ease, transform 0.14s ease;
+        }
+        .image-pager-btn:hover {
+            background-color: rgba(255, 255, 255, 0.16);
+        }
+        .image-pager-btn:active {
+            background-color: rgba(255, 255, 255, 0.26);
         }
 
         /* Image Modal 1x / 2x Zoom Support (Layout-aware so all 4 edges are scrollable) */
@@ -1163,6 +1189,26 @@
             outline-offset: 3px !important;
             box-shadow: 0 0 0 6px #F5C451 !important;
         }
+
+        [data-contrast="high"] #dialog-modal .image-pager-pill,
+        [data-contrast="high"] #image-modal .image-pager-pill {
+            background-color: #050505 !important;
+            color: #FFFFFF !important;
+            border: 2px solid #F5C451 !important;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.9) !important;
+        }
+        [data-contrast="high"] #dialog-modal button.image-pager-btn,
+        [data-contrast="high"] #image-modal button.image-pager-btn {
+            background-color: transparent !important;
+            color: #F5C451 !important;
+            border: none !important;
+            box-shadow: none !important;
+            min-height: 0 !important;
+        }
+        [data-contrast="high"] #dialog-modal button.image-pager-btn .material-symbols-outlined,
+        [data-contrast="high"] #image-modal button.image-pager-btn .material-symbols-outlined {
+            color: #F5C451 !important;
+        }
     </style>
 </head>
 <body>
@@ -1449,8 +1495,20 @@
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 </button>
             </div>
-            <div id="image-scroll-container" dir="ltr" class="overflow-auto w-full max-h-[82vh] rounded-2xl shadow-2xl border border-white/15 bg-black/30 p-1">
-                <img id="zoomed-image-el" src="" referrerpolicy="no-referrer" alt="Zoomed view" class="max-w-full max-h-[80vh] rounded-xl animate-zoomIn select-none" />
+            <div class="relative w-full">
+                <div id="image-scroll-container" dir="ltr" class="overflow-auto w-full max-h-[82vh] rounded-2xl shadow-2xl border border-white/15 bg-black/30 p-1">
+                    <img id="zoomed-image-el" src="" referrerpolicy="no-referrer" alt="Zoomed view" class="max-w-full max-h-[80vh] rounded-xl animate-zoomIn select-none transition-opacity duration-150" />
+                </div>
+                <!-- Unified Bottom-Center Image Pager Pill (shown for multi-page galleries) -->
+                <div id="zoom-pager-pill" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 image-pager-pill items-center gap-1 px-1.5 py-1 rounded-full shadow-xl" dir="ltr">
+                    <button id="zoom-prev-btn" type="button" class="w-9 h-9 rounded-full image-pager-btn flex items-center justify-center haptic" aria-label="Previous image">
+                        <span class="material-symbols-outlined" style="font-size: 24px;">chevron_left</span>
+                    </button>
+                    <span id="zoom-page-counter" class="px-2.5 text-sm font-bold tabular-nums text-white select-none">1 / 2</span>
+                    <button id="zoom-next-btn" type="button" class="w-9 h-9 rounded-full image-pager-btn flex items-center justify-center haptic" aria-label="Next image">
+                        <span class="material-symbols-outlined" style="font-size: 24px;">chevron_right</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -2088,11 +2146,7 @@
                 <path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/>
             </svg>
         `;
-        const getTvIcon = () => `
-            <svg xmlns="http://www.w3.org/2000/svg" height="28px" viewBox="0 -960 960 960" width="28px" fill="url(#iconGradient)">
-                <path d="M320-320h60v-250h123l97 250h60l120-310h-70l-80 209-80-209H180v60h140v250ZM180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h600v-600H180v600Zm0-600v600-600Z"/>
-            </svg>
-        `;
+        const getTvIcon = () => `<span class="material-symbols-outlined icon-gradient-text" style="font-size: 28px;">tv</span>`;
         const getGroceryIcon = () => `
             <svg class="w-7 h-7" viewBox="0 0 24 24" fill="url(#iconGradient)">
                 <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
@@ -2270,6 +2324,18 @@
         let isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
         let isAndroid = /Android/i.test(navigator.userAgent);
 
+        const SUSHI_MENU_PAGES = {
+            he: [
+                { src: './sushi_menu_he_1.jpg', label: 'עמוד 1 · סושי, ספיישלים ופוקי', alt: 'תפריט סויה סושי בר — עמוד 1' },
+                { src: './sushi_menu_he_2.jpg', label: 'עמוד 2 · מגשים, אנטי-סושי, קינוחים ושתייה', alt: 'תפריט סויה סושי בר — עמוד 2' }
+            ],
+            en: [
+                { src: './sushi_menu_en_1.jpg', label: 'Page 1 · Rolls, Specials & Poke', alt: 'Soya Sushi Bar Menu — Page 1' },
+                { src: './sushi_menu_en_2.jpg', label: 'Page 2 · Anti-Sushi, Desserts & Drinks', alt: 'Soya Sushi Bar Menu — Page 2' }
+            ]
+        };
+        let sushiMenuPageIdx = 0;
+
         const showToast = (msg) => {
             const existing = document.getElementById('grappa-toast');
             if (existing) existing.remove();
@@ -2334,7 +2400,7 @@
                                 <div class="surface-elevated p-3 rounded-xl flex items-center justify-between gap-2.5">
                                     <div>
                                         <span class="text-base sm:text-lg font-bold text-theme-secondary block">${isHe ? 'שם הרשת האלחוטית' : 'Network Name (SSID)'}</span>
-                                        <p class="text-2xl sm:text-3xl font-mono font-bold text-theme-primary select-all mt-0.5"><bdi dir="ltr">GrappA Fiber</bdi></p>
+                                        <p class="text-2xl sm:text-3xl font-mono font-bold text-theme-primary mt-0.5"><bdi dir="ltr">GrappA Fiber</bdi></p>
                                     </div>
                                     <span class="material-symbols-outlined text-theme-secondary" style="font-size: 26px;">wifi</span>
                                 </div>
@@ -2343,7 +2409,7 @@
                                 <div class="surface-elevated p-3 rounded-xl flex items-center justify-between gap-2.5 flex-wrap">
                                     <div>
                                         <span class="text-base sm:text-lg font-bold text-theme-secondary block">${isHe ? 'סיסמה' : 'Password'}</span>
-                                        <p class="text-2xl sm:text-3xl font-mono font-bold text-theme-primary select-all mt-0.5 tabular-nums"><bdi dir="ltr">grappA321</bdi></p>
+                                        <p class="text-2xl sm:text-3xl font-mono font-bold text-theme-primary mt-0.5 tabular-nums"><bdi dir="ltr">grappA321</bdi></p>
                                     </div>
                                     <button type="button" onclick="copyToClipboard('grappA321', this, '${isHe ? 'הסיסמה הועתקה!' : 'Password Copied!'}')" class="px-3.5 py-2 rounded-xl btn-terracotta text-base sm:text-lg font-bold flex items-center gap-1.5 haptic shadow-sm flex-shrink-0">
                                         <span class="material-symbols-outlined" style="font-size: 18px;">content_copy</span>
@@ -2744,18 +2810,48 @@
                     `;
                 }
 
-                case 'sushi':
+                case 'sushi': {
+                    const pages = SUSHI_MENU_PAGES[isHe ? 'he' : 'en'];
+                    const safeIdx = ((sushiMenuPageIdx % pages.length) + pages.length) % pages.length;
+                    const page = pages[safeIdx];
                     return `
                         <div class="space-y-3 ${alignClass}" dir="${dirAttr}">
                             <div class="surface-subtle p-2.5 rounded-2xl">
-                                <img src="https://i.imgur.com/ChMRT7d.jpg" referrerpolicy="no-referrer" alt="Sushi Menu" class="w-full rounded-xl cursor-pointer shadow-sm hover:opacity-95 transition-opacity" onclick="openZoomImage('https://i.imgur.com/ChMRT7d.jpg')" />
-                                <div class="mt-2.5 flex items-center justify-center gap-1.5 text-base font-bold text-theme-secondary">
-                                    <span class="material-symbols-outlined" style="font-size: 20px;">zoom_in</span>
-                                    <span>${isHe ? 'תפריט מלא עם מחירים — לחצו להגדלה (1x / 2x)' : 'Full Menu with Prices — Tap to Zoom (1x / 2x)'}</span>
+                                <!-- Active Page Header -->
+                                <div class="flex items-center justify-between gap-2 px-1 pb-2">
+                                    <span id="sushi-menu-label" class="text-sm sm:text-base font-bold text-theme-primary leading-snug">${page.label}</span>
+                                </div>
+
+                                <!-- Single-Image Viewer with Unified Bottom-Center Pager Pill -->
+                                <div id="sushi-menu-stage" class="relative rounded-xl overflow-hidden" dir="ltr">
+                                    <img id="sushi-menu-img" src="${page.src}" alt="${page.alt}" class="w-full block rounded-xl cursor-pointer shadow-sm transition-opacity duration-150" />
+
+                                    <div id="sushi-pager-pill" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 image-pager-pill inline-flex items-center gap-1 px-1.5 py-1 rounded-full shadow-lg" dir="ltr">
+                                        <button id="sushi-prev-btn" type="button" class="w-8 h-8 rounded-full image-pager-btn flex items-center justify-center haptic" aria-label="${isHe ? 'העמוד הקודם' : 'Previous menu page'}">
+                                            <span class="material-symbols-outlined" style="font-size: 22px;">chevron_left</span>
+                                        </button>
+                                        <span id="sushi-menu-counter" class="px-2 text-xs sm:text-sm font-bold tabular-nums text-white select-none">${safeIdx + 1} / ${pages.length}</span>
+                                        <button id="sushi-next-btn" type="button" class="w-8 h-8 rounded-full image-pager-btn flex items-center justify-center haptic" aria-label="${isHe ? 'העמוד הבא' : 'Next menu page'}">
+                                            <span class="material-symbols-outlined" style="font-size: 22px;">chevron_right</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Tap-to-Zoom Hint -->
+                                <div class="mt-2 flex items-center justify-center gap-1.5 text-sm sm:text-base font-bold text-theme-secondary">
+                                    <span class="material-symbols-outlined" style="font-size: 19px;">zoom_in</span>
+                                    <span>${isHe ? 'לחצו על התפריט להגדלה (1x / 2x)' : 'Tap Menu to Zoom (1x / 2x)'}</span>
                                 </div>
                             </div>
+
+                            <!-- Google Maps CTA -->
+                            <a href="https://maps.app.goo.gl/RhGCdHuT6q4TMh49A" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-5 rounded-2xl btn-terracotta font-bold text-lg sm:text-xl btn-premium haptic flex items-center justify-center gap-2 shadow-md">
+                                <span class="material-symbols-outlined" style="font-size: 22px;">location_on</span>
+                                <span>${isHe ? 'ניווט למסעדת הסושי ב-Google Maps' : 'Navigate to Sushi Restaurant on Google Maps'}</span>
+                            </a>
                         </div>
                     `;
+                }
 
                 case 'trips': {
                     let offlineSavedMap = {};
@@ -3502,7 +3598,95 @@
 
             if (id === 'reviews') {
                 startReviewCarousel();
+            } else if (id === 'sushi') {
+                initSushiMenuCarousel(activeLang);
             }
+        };
+
+        const initSushiMenuCarousel = (lang) => {
+            const isHe = lang === 'he';
+            const pages = SUSHI_MENU_PAGES[isHe ? 'he' : 'en'];
+            const imgEl = document.getElementById('sushi-menu-img');
+            const labelEl = document.getElementById('sushi-menu-label');
+            const counterEl = document.getElementById('sushi-menu-counter');
+            const prevBtn = document.getElementById('sushi-prev-btn');
+            const nextBtn = document.getElementById('sushi-next-btn');
+            const pagerPill = document.getElementById('sushi-pager-pill');
+            const stageEl = document.getElementById('sushi-menu-stage');
+            if (!imgEl || !stageEl) return;
+
+            // Preload sibling menu page for instant switching
+            pages.forEach((p) => { const pre = new Image(); pre.src = p.src; });
+
+            let suppressNextZoom = false;
+
+            const renderPage = (idx, animate = true) => {
+                sushiMenuPageIdx = ((idx % pages.length) + pages.length) % pages.length;
+                const page = pages[sushiMenuPageIdx];
+                const apply = () => {
+                    imgEl.src = page.src;
+                    imgEl.alt = page.alt;
+                    if (labelEl) labelEl.textContent = page.label;
+                    if (counterEl) counterEl.textContent = `${sushiMenuPageIdx + 1} / ${pages.length}`;
+                    imgEl.style.opacity = '1';
+                };
+                if (!animate) {
+                    apply();
+                } else {
+                    imgEl.style.opacity = '0.35';
+                    setTimeout(apply, 90);
+                }
+            };
+
+            if (pagerPill) {
+                pagerPill.addEventListener('click', (e) => e.stopPropagation());
+            }
+            if (prevBtn) {
+                prevBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    renderPage(sushiMenuPageIdx + (isHe ? 1 : -1));
+                });
+            }
+            if (nextBtn) {
+                nextBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    renderPage(sushiMenuPageIdx + (isHe ? -1 : 1));
+                });
+            }
+
+            // Tap image to open zoomed modal with the same unified bottom-center pager (synced back here)
+            imgEl.addEventListener('click', () => {
+                if (suppressNextZoom) {
+                    suppressNextZoom = false;
+                    return;
+                }
+                openZoomImage({
+                    pages,
+                    startIdx: sushiMenuPageIdx,
+                    isHe,
+                    onPageChange: (newIdx) => renderPage(newIdx, false)
+                });
+            });
+
+            // Touch horizontal swipe support on mobile
+            let touchStartX = 0;
+            let touchStartY = 0;
+            stageEl.addEventListener('touchstart', (e) => {
+                if (!e.touches || e.touches.length !== 1) return;
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }, { passive: true });
+            stageEl.addEventListener('touchend', (e) => {
+                if (!e.changedTouches || e.changedTouches.length !== 1) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                    suppressNextZoom = true;
+                    const delta = dx < 0 ? (isHe ? -1 : 1) : (isHe ? 1 : -1);
+                    renderPage(sushiMenuPageIdx + delta);
+                    setTimeout(() => { suppressNextZoom = false; }, 350);
+                }
+            }, { passive: true });
         };
 
         const closeDialog = (fromPopstate = false, opts = {}) => {
@@ -3513,6 +3697,7 @@
                 modal.classList.remove('flex');
             }
             activeDialogId = null;
+            sushiMenuPageIdx = 0;
 
             if (reviewInterval) {
                 clearInterval(reviewInterval);
@@ -3529,11 +3714,95 @@
             syncBodyOverflow();
         };
 
-        const openZoomImage = (src) => {
+        let zoomGalleryState = null;
+        let suppressZoomImgClick = false;
+
+        const setZoomGalleryPage = (idx, animate = true) => {
+            if (!zoomGalleryState || !zoomGalleryState.pages || zoomGalleryState.pages.length === 0) return;
+            const pages = zoomGalleryState.pages;
+            const nextIdx = ((idx % pages.length) + pages.length) % pages.length;
+            zoomGalleryState.idx = nextIdx;
+            const page = pages[nextIdx];
+            const img = document.getElementById('zoomed-image-el');
+            const scrollEl = document.getElementById('image-scroll-container');
+            const counterEl = document.getElementById('zoom-page-counter');
+
+            const apply = () => {
+                if (img) {
+                    img.src = page.src;
+                    img.alt = page.alt || 'Zoomed view';
+                    img.classList.remove('zoomed-2x');
+                    img.style.opacity = '1';
+                }
+                if (scrollEl) {
+                    scrollEl.scrollTop = 0;
+                    scrollEl.scrollLeft = 0;
+                }
+                if (counterEl) {
+                    counterEl.textContent = `${nextIdx + 1} / ${pages.length}`;
+                }
+                if (typeof zoomGalleryState.onPageChange === 'function') {
+                    zoomGalleryState.onPageChange(nextIdx);
+                }
+            };
+
+            if (!animate || !img) {
+                apply();
+            } else {
+                img.style.opacity = '0.35';
+                setTimeout(apply, 90);
+            }
+        };
+
+        const openZoomImage = (srcOrOptions) => {
             const modal = document.getElementById('image-modal');
             const img = document.getElementById('zoomed-image-el');
-            img.src = src;
+            const scrollEl = document.getElementById('image-scroll-container');
+            const hintEl = document.getElementById('image-zoom-hint');
+            const pagerPill = document.getElementById('zoom-pager-pill');
+            const counterEl = document.getElementById('zoom-page-counter');
+            const prevBtn = document.getElementById('zoom-prev-btn');
+            const nextBtn = document.getElementById('zoom-next-btn');
+
+            const isHe = (language || 'he') === 'he';
+            if (hintEl) {
+                hintEl.textContent = isHe ? 'לחצו על התמונה להגדלה (1x / 2x)' : 'Tap image to zoom (1x / 2x)';
+            }
+
+            if (typeof srcOrOptions === 'object' && srcOrOptions && Array.isArray(srcOrOptions.pages) && srcOrOptions.pages.length > 1) {
+                const pages = srcOrOptions.pages;
+                const startIdx = ((Number(srcOrOptions.startIdx) || 0) % pages.length + pages.length) % pages.length;
+                zoomGalleryState = {
+                    pages,
+                    idx: startIdx,
+                    isHe: Boolean(srcOrOptions.isHe),
+                    onPageChange: srcOrOptions.onPageChange || null
+                };
+                img.src = pages[startIdx].src;
+                img.alt = pages[startIdx].alt || 'Zoomed view';
+                if (counterEl) counterEl.textContent = `${startIdx + 1} / ${pages.length}`;
+                if (prevBtn) prevBtn.setAttribute('aria-label', isHe ? 'העמוד הקודם' : 'Previous page');
+                if (nextBtn) nextBtn.setAttribute('aria-label', isHe ? 'העמוד הבא' : 'Next page');
+                if (pagerPill) {
+                    pagerPill.classList.remove('hidden');
+                    pagerPill.classList.add('inline-flex');
+                }
+            } else {
+                zoomGalleryState = null;
+                img.src = typeof srcOrOptions === 'string' ? srcOrOptions : (srcOrOptions && srcOrOptions.src) || '';
+                img.alt = 'Zoomed view';
+                if (pagerPill) {
+                    pagerPill.classList.add('hidden');
+                    pagerPill.classList.remove('inline-flex');
+                }
+            }
+
+            img.style.opacity = '1';
             img.classList.remove('zoomed-2x');
+            if (scrollEl) {
+                scrollEl.scrollTop = 0;
+                scrollEl.scrollLeft = 0;
+            }
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             syncBodyOverflow();
@@ -3544,7 +3813,13 @@
             const modal = document.getElementById('image-modal');
             const wasOpen = Boolean(modal && !modal.classList.contains('hidden'));
             const img = document.getElementById('zoomed-image-el');
+            const pagerPill = document.getElementById('zoom-pager-pill');
             if (img) img.classList.remove('zoomed-2x');
+            if (pagerPill) {
+                pagerPill.classList.add('hidden');
+                pagerPill.classList.remove('inline-flex');
+            }
+            zoomGalleryState = null;
             if (modal) {
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
@@ -8194,20 +8469,80 @@
             document.getElementById('map-offline-pack-btn').addEventListener('click', () => downloadTrailOfflinePack());
             document.getElementById('map-restart-btn').addEventListener('click', restartTrailNavigation);
 
-            // Zoom Image Modal: Tap image to toggle 1x/2x zoom; tap close button or backdrop to close
+            // Zoom Image Modal: Tap image to toggle 1x/2x zoom; unified bottom-center pager + swipe at 1x
             document.getElementById('image-close-btn').addEventListener('click', () => closeZoomImage(false));
             document.getElementById('zoomed-image-el').addEventListener('click', (e) => {
                 e.stopPropagation();
+                if (suppressZoomImgClick) {
+                    suppressZoomImgClick = false;
+                    return;
+                }
                 e.currentTarget.classList.toggle('zoomed-2x');
             });
+            document.getElementById('zoom-pager-pill').addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
+            document.getElementById('zoom-prev-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!zoomGalleryState) return;
+                setZoomGalleryPage(zoomGalleryState.idx + (zoomGalleryState.isHe ? 1 : -1));
+            });
+            document.getElementById('zoom-next-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!zoomGalleryState) return;
+                setZoomGalleryPage(zoomGalleryState.idx + (zoomGalleryState.isHe ? -1 : 1));
+            });
+            (() => {
+                const scrollEl = document.getElementById('image-scroll-container');
+                const imgEl = document.getElementById('zoomed-image-el');
+                let sx = 0;
+                let sy = 0;
+                scrollEl.addEventListener('touchstart', (e) => {
+                    if (!zoomGalleryState || !e.touches || e.touches.length !== 1) return;
+                    sx = e.touches[0].clientX;
+                    sy = e.touches[0].clientY;
+                }, { passive: true });
+                scrollEl.addEventListener('touchend', (e) => {
+                    if (!zoomGalleryState || !e.changedTouches || e.changedTouches.length !== 1) return;
+                    if (imgEl && imgEl.classList.contains('zoomed-2x')) return;
+                    const dx = e.changedTouches[0].clientX - sx;
+                    const dy = e.changedTouches[0].clientY - sy;
+                    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                        suppressZoomImgClick = true;
+                        const delta = dx < 0 ? (zoomGalleryState.isHe ? -1 : 1) : (zoomGalleryState.isHe ? 1 : -1);
+                        setZoomGalleryPage(zoomGalleryState.idx + delta);
+                        setTimeout(() => { suppressZoomImgClick = false; }, 350);
+                    }
+                }, { passive: true });
+            })();
             document.getElementById('image-modal').addEventListener('click', (e) => {
                 if (e.target === e.currentTarget) {
                     closeZoomImage(false);
                 }
             });
 
-            // Escape Key Support for All Modals
+            // Escape & Gallery Arrow Key Support for Modals
             document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    const imgModal = document.getElementById('image-modal');
+                    const dlgModal = document.getElementById('dialog-modal');
+                    if (imgModal && !imgModal.classList.contains('hidden') && zoomGalleryState) {
+                        const btn = document.getElementById(e.key === 'ArrowLeft' ? 'zoom-prev-btn' : 'zoom-next-btn');
+                        if (btn) {
+                            e.preventDefault();
+                            btn.click();
+                        }
+                        return;
+                    }
+                    if (activeDialogId === 'sushi' && dlgModal && !dlgModal.classList.contains('hidden')) {
+                        const btn = document.getElementById(e.key === 'ArrowLeft' ? 'sushi-prev-btn' : 'sushi-next-btn');
+                        if (btn) {
+                            e.preventDefault();
+                            btn.click();
+                        }
+                        return;
+                    }
+                }
                 if (e.key === 'Escape') {
                     const imgModal = document.getElementById('image-modal');
                     const mapModal = document.getElementById('map-modal');
@@ -8225,6 +8560,79 @@
                     }
                 }
             });
+
+            // Prevent single-tap text selection & Android Chrome "Touch to Search" across the app,
+            // while preserving deliberate long-press text selection (and desktop mouse selection).
+            (() => {
+                const NATIVE_INTERACTIVE_SELECTOR = 'a, button, input, textarea, select, option, summary, label, [contenteditable="true"], .leaflet-container';
+                const LONG_PRESS_MS = 280;
+                const SHORT_TAP_GUARD_MS = 450;
+
+                let lastPointerType = '';
+                let touchDownAt = 0;
+                let touchActive = false;
+                let lastShortTapAt = 0;
+
+                const getTargetElement = (target) => {
+                    if (!target) return null;
+                    return target.nodeType === 1 ? target : target.parentElement;
+                };
+
+                document.addEventListener('pointerdown', (e) => {
+                    lastPointerType = e.pointerType || '';
+                    if (lastPointerType === 'touch') {
+                        touchDownAt = performance.now();
+                        touchActive = true;
+                        lastShortTapAt = 0;
+                    }
+                }, { capture: true, passive: true });
+
+                document.addEventListener('pointerup', (e) => {
+                    if ((e.pointerType || lastPointerType) === 'touch') {
+                        const heldMs = performance.now() - touchDownAt;
+                        touchActive = false;
+                        if (heldMs < LONG_PRESS_MS) {
+                            lastShortTapAt = performance.now();
+                        }
+                    }
+                }, { capture: true, passive: true });
+
+                document.addEventListener('pointercancel', () => {
+                    // pointercancel fires on scroll or OS long-press handoff — do not mark as short tap
+                    touchActive = false;
+                }, { capture: true, passive: true });
+
+                document.addEventListener('selectstart', (e) => {
+                    if (lastPointerType !== 'touch') return;
+                    const targetEl = getTargetElement(e.target);
+                    if (targetEl && targetEl.closest && targetEl.closest('input, textarea, [contenteditable="true"]')) return;
+
+                    const now = performance.now();
+                    const isDuringEarlyTouch = touchActive && (now - touchDownAt) < LONG_PRESS_MS;
+                    const isRightAfterShortTap = lastShortTapAt > 0 && (now - lastShortTapAt) < SHORT_TAP_GUARD_MS;
+                    if (isDuringEarlyTouch || isRightAfterShortTap) {
+                        e.preventDefault();
+                    }
+                }, true);
+
+                document.addEventListener('click', (e) => {
+                    const targetEl = getTargetElement(e.target);
+                    if (targetEl && targetEl.closest && targetEl.closest(NATIVE_INTERACTIVE_SELECTOR)) {
+                        return;
+                    }
+                    // Marking non-interactive taps as handled suppresses Android Chrome's "Touch to Search"
+                    // (Contextual Search) drawer without blocking long-press text selection or scrolling.
+                    e.preventDefault();
+
+                    // Collapse any lingering selection when the user short-taps elsewhere on touch.
+                    if (lastPointerType === 'touch' && lastShortTapAt > 0 && (performance.now() - lastShortTapAt) < SHORT_TAP_GUARD_MS) {
+                        const sel = window.getSelection && window.getSelection();
+                        if (sel && !sel.isCollapsed) {
+                            sel.removeAllRanges();
+                        }
+                    }
+                });
+            })();
 
             // Ripple Click Effect
             document.addEventListener('click', (e) => {
