@@ -1209,6 +1209,84 @@
         [data-contrast="high"] #image-modal button.image-pager-btn .material-symbols-outlined {
             color: #F5C451 !important;
         }
+
+        /* Subtle Scroll-Down Cue (Appears only when more content exists below) */
+        @keyframes scrollCueFloat {
+            0%, 100% { transform: translateY(-1.5px); }
+            50% { transform: translateY(2px); }
+        }
+
+        .scroll-cue-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--surface-glass-header);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            opacity: 0;
+            transform: translate(-50%, 6px);
+            pointer-events: none;
+            transition: opacity 220ms ease, transform 220ms ease, background-color 180ms ease;
+            cursor: pointer;
+        }
+
+        .scroll-cue-btn.is-visible {
+            opacity: 0.92;
+            transform: translate(-50%, 0);
+            pointer-events: auto;
+        }
+
+        .scroll-cue-btn.is-visible:hover {
+            opacity: 1;
+        }
+
+        .scroll-cue-btn .scroll-cue-chevron {
+            animation: scrollCueFloat 2.1s ease-in-out infinite;
+        }
+
+        .scroll-cue-fade {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 38px;
+            pointer-events: none;
+            background: linear-gradient(to top, var(--surface-elevated) 10%, rgba(255, 255, 255, 0) 100%);
+            opacity: 0;
+            transition: opacity 220ms ease;
+            z-index: 15;
+        }
+
+        .scroll-cue-fade.is-visible {
+            opacity: 0.92;
+        }
+
+        [data-theme="night"] .scroll-cue-fade {
+            background: linear-gradient(to top, var(--surface-elevated) 10%, rgba(75, 79, 84, 0) 100%);
+        }
+
+        [data-contrast="high"] .scroll-cue-btn {
+            background-color: #050505 !important;
+            color: #F5C451 !important;
+            border: 2px solid #F5C451 !important;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85) !important;
+        }
+
+        [data-contrast="high"] .scroll-cue-fade {
+            background: linear-gradient(to top, #050505 15%, rgba(5, 5, 5, 0) 100%) !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .scroll-cue-btn .scroll-cue-chevron {
+                animation: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1346,6 +1424,11 @@
         </footer>
     </main>
 
+    <!-- Subtle Page Scroll-Down Cue -->
+    <button id="page-scroll-cue" type="button" class="scroll-cue-btn fixed bottom-3.5 left-1/2 z-30" aria-label="גלול למטה לעוד תוכן" tabindex="-1">
+        <svg class="w-4 h-4 scroll-cue-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+
     <!-- ==========================================================================
          MODALS & OVERLAYS
          ========================================================================== -->
@@ -1364,9 +1447,15 @@
                 </button>
             </div>
 
-            <!-- Modal Scrollable Body -->
-            <div class="p-3.5 sm:p-4 overflow-y-auto flex-1">
-                <div id="dialogBody" class="space-y-3"></div>
+            <!-- Modal Scrollable Body with Subtle Scroll-Down Cue -->
+            <div class="relative flex-1 min-h-0 flex flex-col">
+                <div id="dialog-scroll-body" class="p-3.5 sm:p-4 overflow-y-auto flex-1">
+                    <div id="dialogBody" class="space-y-3"></div>
+                </div>
+                <div id="dialog-scroll-fade" class="scroll-cue-fade" aria-hidden="true"></div>
+                <button id="dialog-scroll-cue" type="button" class="scroll-cue-btn absolute bottom-2.5 left-1/2 z-20" aria-label="גלול למטה לעוד תוכן" tabindex="-1">
+                    <svg class="w-4 h-4 scroll-cue-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
             </div>
         </div>
     </div>
@@ -1515,7 +1604,8 @@
 
     <!-- Combined Welcome & House Rules Notification Modal (Auto-opens until "I Read and Accept" is clicked) -->
     <div id="language-modal" class="fixed inset-0 bg-black/60 backdrop-blur-md items-center justify-center p-3 sm:p-4 z-[80] hidden animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
-        <div class="surface-elevated rounded-3xl max-w-md w-full max-h-[95vh] overflow-y-auto p-3.5 sm:p-4 shadow-2xl animate-slideUp relative">
+        <div class="surface-elevated rounded-3xl max-w-md w-full max-h-[95vh] overflow-hidden shadow-2xl animate-slideUp relative flex flex-col">
+            <div id="onboarding-scroll-body" class="overflow-y-auto flex-1 p-3.5 sm:p-4">
             <!-- Brand Header + Top Skip Button -->
             <div class="flex flex-col items-center text-center mb-2 relative">
                 <div class="w-full flex items-center justify-between">
@@ -1561,6 +1651,11 @@
             <!-- Primary CTA to Accept Rules & Enter Guide -->
             <button id="onboarding-enter-btn" type="button" class="w-full py-2.5 px-5 rounded-2xl btn-terracotta font-bold text-xl shadow-md btn-premium haptic text-center">
                 קראתי ואני מאשר/ת
+            </button>
+            </div>
+            <div id="onboarding-scroll-fade" class="scroll-cue-fade" aria-hidden="true"></div>
+            <button id="onboarding-scroll-cue" type="button" class="scroll-cue-btn absolute bottom-2.5 left-1/2 z-20" aria-label="גלול למטה לעוד תוכן" tabindex="-1">
+                <svg class="w-4 h-4 scroll-cue-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
         </div>
     </div>
@@ -3501,6 +3596,7 @@
                 isModalVisible('language-modal') ||
                 isModalVisible('map-modal');
             document.body.style.overflow = anyOpen ? 'hidden' : '';
+            if (typeof scheduleScrollCueSync === 'function') { scheduleScrollCueSync(); }
         };
 
         const pushHistoryStateSafe = (state) => {
@@ -3714,6 +3810,9 @@
             dialogTitle.setAttribute('dir', isHe ? 'rtl' : 'ltr');
             dialogBody.setAttribute('dir', isHe ? 'rtl' : 'ltr');
 
+            const dialogScrollBody = document.getElementById('dialog-scroll-body');
+            if (dialogScrollBody) dialogScrollBody.scrollTop = 0;
+
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             syncBodyOverflow();
@@ -3723,6 +3822,11 @@
                 startReviewCarousel();
             } else if (id === 'sushi') {
                 initSushiMenuCarousel(activeLang);
+            }
+
+            if (typeof scheduleScrollCueSync === 'function') {
+                scheduleScrollCueSync();
+                setTimeout(scheduleScrollCueSync, 260);
             }
         };
 
@@ -8755,6 +8859,107 @@
                         }
                     }
                 });
+            })();
+
+            // Subtle Scroll-Down Cue Controller (Main Page, Detail Modal, Onboarding Modal)
+            (() => {
+                const SCROLL_THRESHOLD = 28;
+                let rafId = null;
+
+                const setCueVisibility = (btn, fade, visible, isHe) => {
+                    if (btn) {
+                        btn.classList.toggle('is-visible', visible);
+                        btn.setAttribute('tabindex', visible ? '0' : '-1');
+                        btn.setAttribute('aria-hidden', visible ? 'false' : 'true');
+                        btn.setAttribute('aria-label', isHe ? 'גלול למטה לעוד תוכן' : 'Scroll down for more');
+                    }
+                    if (fade) {
+                        fade.classList.toggle('is-visible', visible);
+                    }
+                };
+
+                const hasMoreBelow = (el) => {
+                    if (!el || el.clientHeight <= 0) return false;
+                    return (el.scrollHeight - el.scrollTop - el.clientHeight) > SCROLL_THRESHOLD;
+                };
+
+                const updateAllScrollCues = () => {
+                    const isHe = (language || 'he') === 'he';
+                    const anyModalOpen = isModalVisible('dialog-modal') ||
+                        isModalVisible('image-modal') ||
+                        isModalVisible('language-modal') ||
+                        isModalVisible('map-modal');
+
+                    // 1. Main page cue
+                    const pageBtn = document.getElementById('page-scroll-cue');
+                    const docEl = document.documentElement;
+                    const scrollY = window.scrollY || window.pageYOffset || docEl.scrollTop || 0;
+                    const pageHasMore = !anyModalOpen && (docEl.scrollHeight - scrollY - window.innerHeight) > SCROLL_THRESHOLD;
+                    setCueVisibility(pageBtn, null, pageHasMore, isHe);
+
+                    // 2. Detail dialog modal cue
+                    const dialogScroll = document.getElementById('dialog-scroll-body');
+                    const dialogBtn = document.getElementById('dialog-scroll-cue');
+                    const dialogFade = document.getElementById('dialog-scroll-fade');
+                    const dialogOpen = isModalVisible('dialog-modal');
+                    setCueVisibility(dialogBtn, dialogFade, dialogOpen && hasMoreBelow(dialogScroll), isHe);
+
+                    // 3. Onboarding modal cue
+                    const onboardingScroll = document.getElementById('onboarding-scroll-body');
+                    const onboardingBtn = document.getElementById('onboarding-scroll-cue');
+                    const onboardingFade = document.getElementById('onboarding-scroll-fade');
+                    const onboardingOpen = isModalVisible('language-modal');
+                    setCueVisibility(onboardingBtn, onboardingFade, onboardingOpen && hasMoreBelow(onboardingScroll), isHe);
+                };
+
+                window.scheduleScrollCueSync = () => {
+                    if (rafId) cancelAnimationFrame(rafId);
+                    rafId = requestAnimationFrame(() => {
+                        rafId = null;
+                        updateAllScrollCues();
+                    });
+                };
+
+                const bindContainerCue = (scrollEl, btnEl) => {
+                    if (!scrollEl) return;
+                    scrollEl.addEventListener('scroll', window.scheduleScrollCueSync, { passive: true });
+                    scrollEl.addEventListener('load', window.scheduleScrollCueSync, true);
+                    scrollEl.addEventListener('toggle', window.scheduleScrollCueSync, true);
+                    if (typeof ResizeObserver !== 'undefined') {
+                        const ro = new ResizeObserver(window.scheduleScrollCueSync);
+                        ro.observe(scrollEl);
+                        if (scrollEl.firstElementChild) ro.observe(scrollEl.firstElementChild);
+                    }
+                    if (typeof MutationObserver !== 'undefined') {
+                        const mo = new MutationObserver(window.scheduleScrollCueSync);
+                        mo.observe(scrollEl, { childList: true, subtree: true });
+                    }
+                    if (btnEl) {
+                        btnEl.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const step = Math.max(180, Math.round(scrollEl.clientHeight * 0.65));
+                            scrollEl.scrollBy({ top: step, behavior: 'smooth' });
+                        });
+                    }
+                };
+
+                window.addEventListener('scroll', window.scheduleScrollCueSync, { passive: true });
+                window.addEventListener('resize', window.scheduleScrollCueSync, { passive: true });
+                window.addEventListener('load', window.scheduleScrollCueSync);
+
+                const pageCueBtn = document.getElementById('page-scroll-cue');
+                if (pageCueBtn) {
+                    pageCueBtn.addEventListener('click', () => {
+                        const step = Math.max(220, Math.round(window.innerHeight * 0.65));
+                        window.scrollBy({ top: step, behavior: 'smooth' });
+                    });
+                }
+
+                bindContainerCue(document.getElementById('dialog-scroll-body'), document.getElementById('dialog-scroll-cue'));
+                bindContainerCue(document.getElementById('onboarding-scroll-body'), document.getElementById('onboarding-scroll-cue'));
+
+                window.scheduleScrollCueSync();
+                setTimeout(window.scheduleScrollCueSync, 350);
             })();
 
             // Ripple Click Effect
