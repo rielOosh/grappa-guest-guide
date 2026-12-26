@@ -2255,6 +2255,7 @@
         const getSpaIcon = () => `<span class="material-symbols-outlined icon-gradient-text" style="font-size: 28px;">spa</span>`;
         const getChefIcon = () => `<span class="material-symbols-outlined icon-gradient-text" style="font-size: 28px;">room_service</span>`;
         const getCafeIcon = () => `<span class="material-symbols-outlined icon-gradient-text" style="font-size: 28px;">local_cafe</span>`;
+        const getGrillIcon = () => `<span class="material-symbols-outlined icon-gradient-text" style="font-size: 28px;">outdoor_grill</span>`;
         const getRestaurantIcon = () => `
             <svg class="w-7 h-7" viewBox="0 0 24 24" fill="url(#iconGradient)">
                 <path d="M8.1 13.34l2.83-2.83L3.91 3.5c-1.56 1.56-1.56 4.09 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/>
@@ -2332,8 +2333,15 @@
                 titleHe: 'קפה קרטוש · ארוחות בוקר',
                 subtitleEn: 'Arandal Farm · Coffee & Bakery',
                 subtitleHe: 'חוות ע׳רנדל · קפה ומאפיית בוטיק',
-                getIcon: getCafeIcon,
-                fullWidth: true
+                getIcon: getCafeIcon
+            },
+            {
+                id: 'chef_bamidbar',
+                titleEn: 'Chef Bamidbar · Robert Biton',
+                titleHe: 'שף במדבר · רוברט ביטון',
+                subtitleEn: 'Smoked Meats Food Truck & Events',
+                subtitleHe: 'פודטראק מעושנים ואירוח מדברי',
+                getIcon: getGrillIcon
             },
             {
                 id: 'spa',
@@ -2419,7 +2427,7 @@
                 titleEn: 'Culinary & Dining',
                 titleHe: 'קולינריה',
                 icon: 'restaurant',
-                cardIds: ['sushi', 'private_chef', 'cafe_kartosh']
+                cardIds: ['sushi', 'private_chef', 'cafe_kartosh', 'chef_bamidbar']
             },
             {
                 id: 'exploration',
@@ -3138,17 +3146,27 @@
                                     <span>${isHe ? 'חיוג לבית הקפה · 052-4564085' : 'Call Cafe · 052-4564085'}</span>
                                 </a>
 
-                                <!-- Navigation & Instagram Info -->
+                                <!-- Copy-to-Navigate & Copy Instagram + Official Info Page -->
                                 <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm">
-                                    <div class="surface-elevated p-2.5 rounded-xl">
-                                        <p class="font-bold text-theme-primary">${isHe ? 'ניווט' : 'Navigation'}</p>
-                                        <p class="text-theme-secondary">${isHe ? 'חוות ע׳רנדל ב-Waze / Maps' : 'Arandal Farm on Waze / Maps'}</p>
-                                    </div>
-                                    <div class="surface-elevated p-2.5 rounded-xl">
-                                        <p class="font-bold text-theme-primary">${isHe ? 'אינסטגרם' : 'Instagram'}</p>
-                                        <p class="text-theme-secondary font-mono"><bdi dir="ltr">@cafekartosh_arandal</bdi></p>
-                                    </div>
+                                    <button type="button" onclick="copyToClipboard('${isHe ? 'חוות ערנדל' : 'Arandal Farm'}', this, '${isHe ? 'הכתובת הועתקה!' : 'Address Copied!'}')" class="surface-elevated p-2.5 rounded-xl text-center haptic hover:opacity-90 transition-opacity cursor-pointer">
+                                        <p class="font-bold text-theme-primary flex items-center justify-center gap-1">
+                                            <span class="material-symbols-outlined icon-gradient-text" style="font-size: 16px;" aria-hidden="true">content_copy</span>
+                                            <span>${isHe ? 'העתק ל-Waze / Maps' : 'Copy for Waze / Maps'}</span>
+                                        </p>
+                                        <p class="text-theme-secondary mt-0.5">${isHe ? 'חוות ערנדל' : 'Arandal Farm'}</p>
+                                    </button>
+                                    <button type="button" onclick="copyToClipboard('@cafekartosh_arandal', this, '${isHe ? 'השם הועתק!' : 'Handle Copied!'}')" class="surface-elevated p-2.5 rounded-xl text-center haptic hover:opacity-90 transition-opacity cursor-pointer">
+                                        <p class="font-bold text-theme-primary flex items-center justify-center gap-1">
+                                            <span class="material-symbols-outlined icon-gradient-text" style="font-size: 16px;" aria-hidden="true">content_copy</span>
+                                            <span>${isHe ? 'העתק אינסטגרם' : 'Copy Instagram'}</span>
+                                        </p>
+                                        <p class="text-theme-secondary font-mono mt-0.5"><bdi dir="ltr">@cafekartosh_arandal</bdi></p>
+                                    </button>
                                 </div>
+                                <a href="https://www.aravadesert.co.il/kartosh/" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl btn-taupe font-bold text-base btn-premium haptic flex items-center justify-center gap-2 shadow-sm">
+                                    <span class="material-symbols-outlined" style="font-size: 19px;" aria-hidden="true">language</span>
+                                    <span>${isHe ? 'עמוד המידע בתיירות ערבה דרומית' : 'Southern Arava Tourism Page'}</span>
+                                </a>
                             </div>
 
                             <!-- Menu & Good to Know -->
@@ -3163,6 +3181,87 @@
                                 <div class="surface-elevated p-3 rounded-xl space-y-0.5">
                                     <p class="font-bold text-base text-theme-primary">${isHe ? 'כדאי לדעת' : 'Good to Know'}</p>
                                     <p class="text-sm sm:text-base text-theme-secondary leading-snug">${isHe ? 'חלבי בלבד (חומרי גלם כשרים, ללא תעודת כשרות) · ידידותי לכלבים · מתאים לילדים · חניה במקום.' : 'Dairy kitchen (kosher ingredients, no kosher certificate) · Dog-friendly · Kid-friendly · Free parking on site.'}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                case 'chef_bamidbar': {
+                    return `
+                        <div class="space-y-3 ${alignClass}" dir="${dirAttr}">
+                            <!-- Hero & Contact Card -->
+                            <div class="surface-subtle p-3.5 rounded-2xl space-y-3 text-center">
+                                <div class="w-12 h-12 rounded-2xl icon-badge mx-auto flex items-center justify-center">
+                                    ${getGrillIcon()}
+                                </div>
+                                <div>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full badge-champagne text-xs sm:text-sm font-bold mb-1.5">
+                                        <span class="material-symbols-outlined" style="font-size: 15px;" aria-hidden="true">location_on</span>
+                                        <span>${isHe ? 'קיבוץ אליפז והערבה הדרומית' : 'Kibbutz Elifaz & Southern Arava'}</span>
+                                    </span>
+                                    <h4 class="font-bold text-2xl text-theme-primary leading-tight">
+                                        ${isHe ? 'שף במדבר · רוברט ביטון' : 'Chef Bamidbar · Robert Biton'}
+                                    </h4>
+                                    <p class="text-base sm:text-lg text-theme-secondary mt-1 leading-snug">
+                                        ${isHe ? 'פודטראק בשרים מעושנים ואירוח שף מדברי' : 'Smoked-meats food truck & desert chef dining'}
+                                    </p>
+                                </div>
+
+                                <!-- Weekly Food Truck Schedule -->
+                                <div class="surface-elevated p-3 rounded-xl space-y-2 ${alignClass}">
+                                    <p class="font-bold text-base text-theme-primary flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined icon-gradient-text" style="font-size: 19px;" aria-hidden="true">local_shipping</span>
+                                        <span>${isHe ? 'לו״ז הפודטראק השבועי' : 'Weekly Food Truck Schedule'}</span>
+                                    </p>
+                                    <div class="space-y-1.5 text-sm sm:text-base text-theme-secondary leading-snug">
+                                        <div class="flex justify-between items-center gap-2">
+                                            <strong class="text-theme-primary">${isHe ? 'יום ג׳ · באר אורה' : "Tue · Be'er Ora"}</strong>
+                                            <span class="font-mono flex-shrink-0"><bdi dir="ltr">18:00 - 21:00</bdi></span>
+                                        </div>
+                                        <div class="flex justify-between items-center gap-2">
+                                            <strong class="text-theme-primary">${isHe ? 'יום ה׳ · קיבוץ קטורה' : 'Thu · Kibbutz Ketura'}</strong>
+                                            <span class="font-mono flex-shrink-0"><bdi dir="ltr">18:00 - 21:00</bdi></span>
+                                        </div>
+                                        <div class="flex justify-between items-center gap-2">
+                                            <strong class="text-theme-primary">${isHe ? 'יום ו׳ · פארק תמנע (באגם)' : 'Fri · Timna Park (Lake)'}</strong>
+                                            <span class="font-mono flex-shrink-0"><bdi dir="ltr">18:00 - 21:00</bdi></span>
+                                        </div>
+                                        <div class="flex justify-between items-center gap-2">
+                                            <strong class="text-theme-primary">${isHe ? 'שבת · אליפז (בבריכה)' : 'Sat · Elifaz (Pool)'}</strong>
+                                            <span class="font-mono flex-shrink-0"><bdi dir="ltr">12:00 - 15:00</bdi></span>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-theme-secondary pt-0.5">
+                                        ${isHe ? 'מומלץ לוודא שעות ומיקום מדויק לפני ההגעה.' : 'Confirm exact location & hours before heading out.'}
+                                    </p>
+                                </div>
+
+                                <!-- Primary Call & Website CTAs -->
+                                <div class="space-y-2">
+                                    <a href="tel:054-6150751" class="w-full py-3 px-4 rounded-xl btn-terracotta font-bold text-base sm:text-lg btn-premium haptic flex items-center justify-center gap-2 shadow-md">
+                                        <span class="material-symbols-outlined" style="font-size: 20px;">call</span>
+                                        <span>${isHe ? 'חיוג לרוברט · 054-6150751' : 'Call Robert · 054-6150751'}</span>
+                                    </a>
+                                    <a href="https://chefbamidbar.co.il/" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl btn-taupe font-bold text-base btn-premium haptic flex items-center justify-center gap-2 shadow-sm">
+                                        <span class="material-symbols-outlined" style="font-size: 19px;">language</span>
+                                        <span>${isHe ? 'אתר שף במדבר' : 'Chef Bamidbar Website'}</span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Menu & Private Events -->
+                            <div class="surface-subtle p-3.5 rounded-2xl space-y-2.5">
+                                <h4 class="font-bold text-lg sm:text-xl text-theme-primary flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined icon-gradient-text" style="font-size: 22px;" aria-hidden="true">outdoor_grill</span>
+                                    <span>${isHe ? 'על המטבח ואירועים פרטיים' : 'Menu & Private Events'}</span>
+                                </h4>
+                                <p class="text-base sm:text-lg text-theme-secondary leading-snug">
+                                    ${isHe ? 'בשרים בבישול ארוך ועישון בעצי פרי בסגנון טקסס - בשר מפורק והמבורגרים בג׳בטה או בטורטייה עם צ׳יפס ותפוחי אדמה מתוצרת הערבה, כולל מנה טבעונית.' : 'Texas-style fruitwood-smoked pulled beef and burgers served in ciabatta or tortilla with fries and local Arava produce, plus a vegan option.'}
+                                </p>
+                                <div class="surface-elevated p-3 rounded-xl space-y-0.5">
+                                    <p class="font-bold text-base text-theme-primary">${isHe ? 'אירוח ביתי ואירועי שטח (בתיאום מראש)' : 'Private Hosting & Desert Events (By Arrangement)'}</p>
+                                    <p class="text-sm sm:text-base text-theme-secondary leading-snug">${isHe ? 'אירוח ביתי בקיבוץ אליפז מול בקעת תמנע (מ-10 סועדים), ואירועי שטח ופודטראק פרטיים ברחבי הערבה הדרומית.' : 'Private home hosting at Kibbutz Elifaz overlooking Timna Valley (from 10 guests), or custom desert catering across the Southern Arava.'}</p>
                                 </div>
                             </div>
                         </div>
