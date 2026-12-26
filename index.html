@@ -2254,6 +2254,7 @@
         `;
         const getSpaIcon = () => `<span class="material-symbols-outlined icon-gradient-text" style="font-size: 28px;">spa</span>`;
         const getChefIcon = () => `<span class="material-symbols-outlined icon-gradient-text" style="font-size: 28px;">room_service</span>`;
+        const getCafeIcon = () => `<span class="material-symbols-outlined icon-gradient-text" style="font-size: 28px;">local_cafe</span>`;
         const getRestaurantIcon = () => `
             <svg class="w-7 h-7" viewBox="0 0 24 24" fill="url(#iconGradient)">
                 <path d="M8.1 13.34l2.83-2.83L3.91 3.5c-1.56 1.56-1.56 4.09 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/>
@@ -2284,11 +2285,14 @@
             },
             {
                 id: 'gate',
-                titleEn: 'Gate Access',
-                titleHe: 'פתיחת שער הקיבוץ',
+                titleEn: 'Instructions & App',
+                titleHe: 'הוראות ואפליקציה',
+                dialogTitleEn: 'Kibbutz Gate Access',
+                dialogTitleHe: 'פתיחת שער הקיבוץ',
                 subtitleEn: 'iPhone & Android Gate App',
                 subtitleHe: 'אפליקציה לפתיחת השער',
-                getIcon: getGateIcon
+                getIcon: getGateIcon,
+                fullWidth: true
             },
             {
                 id: 'grocery',
@@ -2312,8 +2316,7 @@
                 titleHe: 'טלוויזיה וסטרימינג',
                 subtitleEn: 'Disney+ (PIN: 4114) & Netflix',
                 subtitleHe: 'חיבור חופשי לדיסני+ ונטפליקס',
-                getIcon: getTvIcon,
-                fullWidth: true
+                getIcon: getTvIcon
             },
             {
                 id: 'sushi',
@@ -2322,6 +2325,15 @@
                 subtitleEn: 'Full Menu & Prices',
                 subtitleHe: 'תפריט עשיר ומחירים',
                 getIcon: getRestaurantIcon
+            },
+            {
+                id: 'cafe_kartosh',
+                titleEn: 'Cafe Kartosh · Breakfast',
+                titleHe: 'קפה קרטוש · ארוחות בוקר',
+                subtitleEn: 'Arandal Farm · Coffee & Bakery',
+                subtitleHe: 'חוות ע׳רנדל · קפה ומאפיית בוטיק',
+                getIcon: getCafeIcon,
+                fullWidth: true
             },
             {
                 id: 'spa',
@@ -2364,7 +2376,8 @@
                 titleHe: 'דירוג וביקורות אורחים',
                 subtitleEn: '5.0 Guest Experiences',
                 subtitleHe: 'דירוג 5.0 · שתפו את החוויה',
-                getIcon: getStarIcon
+                getIcon: getStarIcon,
+                fullWidth: true
             },
             {
                 id: 'checkout',
@@ -2372,32 +2385,41 @@
                 titleHe: 'הוראות צ׳ק-אאוט',
                 subtitleEn: 'Until 11:00 AM',
                 subtitleHe: 'פינוי היחידה עד 11:00 בבוקר',
-                getIcon: getCheckoutIcon
+                getIcon: getCheckoutIcon,
+                fullWidth: true,
+                prominent: true
             }
         ];
 
-        // 5 Intuitive Guest-Journey Sections
+        // 6 Intuitive Guest-Journey Sections
         const JOURNEY_SECTIONS = [
             {
                 id: 'arrival',
-                titleEn: 'Arrival & Quick Access',
-                titleHe: 'גישה מהירה והגעה',
+                titleEn: 'Kibbutz Gate Access',
+                titleHe: 'פתיחת שער הקיבוץ',
                 icon: 'key',
-                cardIds: ['wifi', 'gate']
+                cardIds: ['gate']
+            },
+            {
+                id: 'in_suite',
+                titleEn: 'WiFi & Entertainment',
+                titleHe: 'אינטרנט וטלוויזיה',
+                icon: 'wifi',
+                cardIds: ['wifi', 'tv']
             },
             {
                 id: 'living',
-                titleEn: 'Suite & Kibbutz Living',
-                titleHe: 'במתחם ובקיבוץ',
+                titleEn: 'Around the Kibbutz',
+                titleHe: 'במתחם הקיבוץ',
                 icon: 'cottage',
-                cardIds: ['grocery', 'pool', 'tv']
+                cardIds: ['grocery', 'pool', 'spa']
             },
             {
                 id: 'culinary',
-                titleEn: 'Culinary & Wellness',
-                titleHe: 'קולינריה ופינוק',
-                icon: 'spa',
-                cardIds: ['sushi', 'private_chef', 'spa']
+                titleEn: 'Culinary & Dining',
+                titleHe: 'קולינריה',
+                icon: 'restaurant',
+                cardIds: ['sushi', 'private_chef', 'cafe_kartosh']
             },
             {
                 id: 'exploration',
@@ -2408,10 +2430,10 @@
             },
             {
                 id: 'departure',
-                titleEn: 'Departure & Memories',
+                titleEn: 'Departure & Reviews',
                 titleHe: 'סיום החופשה וביקורות',
                 icon: 'favorite',
-                cardIds: ['reviews', 'checkout']
+                cardIds: ['checkout', 'reviews']
             }
         ];
 
@@ -3011,7 +3033,7 @@
                                     </div>
                                     <div class="surface-elevated p-2.5 rounded-xl">
                                         <p class="text-xs font-bold text-theme-secondary">${isHe ? 'מחיר ותשלום' : 'Price & Payment'}</p>
-                                        <p class="font-bold text-base text-theme-primary leading-snug"><bdi dir="ltr">₪350</bdi> ${isHe ? 'לסועד/ת' : 'per guest'}</p>
+                                        <p class="font-bold text-base text-theme-primary leading-snug">${isHe ? '350 ₪ לסועד/ת' : '350 ILS per guest'}</p>
                                         <p class="text-xs text-theme-secondary">${isHe ? 'מזומן, ביט או העברה' : 'Cash, Bit or transfer'}</p>
                                     </div>
                                     <div class="surface-elevated p-2.5 rounded-xl">
@@ -3056,12 +3078,92 @@
                                     </div>
                                     <div class="surface-elevated p-3 rounded-xl space-y-0.5">
                                         <p class="font-bold text-base text-theme-primary">${isHe ? 'יין' : 'Wine'}</p>
-                                        <p class="text-sm sm:text-base text-theme-secondary leading-snug">${isHe ? 'יינות נבחרים בתשלום נפרד (כולל יקב ״מואה״ בכוסות), או דמי חליצה 50 ₪ לבקבוק.' : 'Curated wine list (including local Moa Winery by the glass), or ₪50 corkage per bottle.'}</p>
+                                        <p class="text-sm sm:text-base text-theme-secondary leading-snug">${isHe ? 'יינות נבחרים בתשלום נפרד (כולל יקב ״מואה״ בכוסות), או דמי חליצה 50 ₪ לבקבוק.' : 'Curated wine list (including local Moa Winery by the glass), or 50 ILS corkage per bottle.'}</p>
                                     </div>
                                 </div>
                                 <a href="https://www.instagram.com/dahan_yonatan/" target="_blank" rel="noopener noreferrer" class="block w-full py-2.5 px-4 rounded-xl btn-taupe font-bold text-base text-center haptic shadow-sm">
                                     ${isHe ? 'אינסטגרם · @dahan_yonatan' : 'Instagram · @dahan_yonatan'}
                                 </a>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                case 'cafe_kartosh': {
+                    return `
+                        <div class="space-y-3 ${alignClass}" dir="${dirAttr}">
+                            <!-- Hero & Contact Card -->
+                            <div class="surface-subtle p-3.5 rounded-2xl space-y-3 text-center">
+                                <div class="w-12 h-12 rounded-2xl icon-badge mx-auto flex items-center justify-center">
+                                    ${getCafeIcon()}
+                                </div>
+                                <div>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full badge-champagne text-xs sm:text-sm font-bold mb-1.5">
+                                        <span class="material-symbols-outlined" style="font-size: 15px;" aria-hidden="true">location_on</span>
+                                        <span>${isHe ? 'חוות ע׳רנדל · צפונית ליהל' : 'Arandal Farm · North of Yahel'}</span>
+                                    </span>
+                                    <h4 class="font-bold text-2xl text-theme-primary leading-tight">
+                                        ${isHe ? 'קפה קרטוש · חוות ע׳רנדל' : 'Cafe Kartosh · Arandal Farm'}
+                                    </h4>
+                                    <p class="text-base sm:text-lg text-theme-secondary mt-1 leading-snug">
+                                        ${isHe ? 'בית קפה ומאפיית בוטיק לארוחות בוקר מול נופי המדבר' : 'Boutique desert café & bakery for breakfast'}
+                                    </p>
+                                </div>
+
+                                <!-- Opening Hours -->
+                                <div class="surface-elevated p-3 rounded-xl space-y-2 ${alignClass}">
+                                    <p class="font-bold text-base text-theme-primary flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined icon-gradient-text" style="font-size: 19px;" aria-hidden="true">schedule</span>
+                                        <span>${isHe ? 'שעות פתיחה' : 'Opening Hours'}</span>
+                                    </p>
+                                    <div class="space-y-1 text-sm sm:text-base text-theme-secondary leading-snug">
+                                        <div class="flex justify-between items-center gap-2">
+                                            <strong class="text-theme-primary">${isHe ? 'שני - חמישי' : 'Mon - Thu'}</strong>
+                                            <span class="font-mono"><bdi dir="ltr">09:00 - 15:00</bdi></span>
+                                        </div>
+                                        <div class="flex justify-between items-center gap-2">
+                                            <strong class="text-theme-primary">${isHe ? 'שישי' : 'Friday'}</strong>
+                                            <span class="font-mono"><bdi dir="ltr">09:00 - 14:00</bdi></span>
+                                        </div>
+                                        <div class="flex justify-between items-center gap-2">
+                                            <strong class="text-theme-primary">${isHe ? 'שבת וראשון' : 'Sat & Sun'}</strong>
+                                            <span>${isHe ? 'סגור' : 'Closed'}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Primary Call CTA -->
+                                <a href="tel:052-4564085" class="w-full py-3 px-4 rounded-xl btn-terracotta font-bold text-base sm:text-lg btn-premium haptic flex items-center justify-center gap-2 shadow-md">
+                                    <span class="material-symbols-outlined" style="font-size: 20px;">call</span>
+                                    <span>${isHe ? 'חיוג לבית הקפה · 052-4564085' : 'Call Cafe · 052-4564085'}</span>
+                                </a>
+
+                                <!-- Navigation & Instagram Info -->
+                                <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm">
+                                    <div class="surface-elevated p-2.5 rounded-xl">
+                                        <p class="font-bold text-theme-primary">${isHe ? 'ניווט' : 'Navigation'}</p>
+                                        <p class="text-theme-secondary">${isHe ? 'חוות ע׳רנדל ב-Waze / Maps' : 'Arandal Farm on Waze / Maps'}</p>
+                                    </div>
+                                    <div class="surface-elevated p-2.5 rounded-xl">
+                                        <p class="font-bold text-theme-primary">${isHe ? 'אינסטגרם' : 'Instagram'}</p>
+                                        <p class="text-theme-secondary font-mono"><bdi dir="ltr">@cafekartosh_arandal</bdi></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Menu & Good to Know -->
+                            <div class="surface-subtle p-3.5 rounded-2xl space-y-2.5">
+                                <h4 class="font-bold text-lg sm:text-xl text-theme-primary flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined icon-gradient-text" style="font-size: 22px;" aria-hidden="true">bakery_dining</span>
+                                    <span>${isHe ? 'על המקום' : 'About the Cafe'}</span>
+                                </h4>
+                                <p class="text-base sm:text-lg text-theme-secondary leading-snug">
+                                    ${isHe ? 'קפה משובח, מאפים טריים וארוחות בוקר חלביות (כולל אפשרויות טבעוניות) במרחב מדברי שקט. בצמוד למקום פועלת חנות קטנה לעבודות יד ופריטי וינטג׳, ובשישי יש גם מכירת לחמים ומאפים לקחת.' : 'Specialty coffee, fresh pastries, and dairy breakfasts (with vegan options) in a peaceful desert setting. A small handmade & vintage shop sits right alongside, with fresh breads and pastries to go on Fridays.'}
+                                </p>
+                                <div class="surface-elevated p-3 rounded-xl space-y-0.5">
+                                    <p class="font-bold text-base text-theme-primary">${isHe ? 'כדאי לדעת' : 'Good to Know'}</p>
+                                    <p class="text-sm sm:text-base text-theme-secondary leading-snug">${isHe ? 'חלבי בלבד (חומרי גלם כשרים, ללא תעודת כשרות) · ידידותי לכלבים · מתאים לילדים · חניה במקום.' : 'Dairy kitchen (kosher ingredients, no kosher certificate) · Dog-friendly · Kid-friendly · Free parking on site.'}</p>
+                                </div>
                             </div>
                         </div>
                     `;
@@ -3484,23 +3586,28 @@
                     cardEl.setAttribute('tabindex', '0');
                     const colSpan = card.fullWidth ? 'col-span-2' : 'col-span-1';
                     const animClass = isSilentRefresh ? '' : 'animate-scaleIn';
-                    cardEl.className = `${colSpan} surface-card rounded-2xl p-2.5 sm:p-3 cursor-pointer card-hover haptic ${animClass} flex flex-col justify-between`;
+                    const prominentClass = card.prominent ? 'border-2 border-theme-strong shadow-md p-3.5 sm:p-4' : 'p-2.5 sm:p-3';
+                    cardEl.className = `${colSpan} surface-card rounded-2xl ${prominentClass} cursor-pointer card-hover haptic ${animClass} flex flex-col justify-between`;
                     if (!isSilentRefresh) {
                         cardEl.style.animationDelay = `${globalCardIdx * 0.04}s`;
                     }
                     globalCardIdx++;
 
                     const title = isHe ? card.titleHe : card.titleEn;
+                    const subtitle = isHe ? card.subtitleHe : card.subtitleEn;
                     const statusDotHtml = getCardStatusDotHtml(card.id, isHe);
 
                     if (card.fullWidth) {
                         cardEl.innerHTML = `
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-11 h-11 rounded-2xl icon-badge flex items-center justify-center flex-shrink-0">
+                                    <div class="w-11 h-11 rounded-2xl ${card.prominent ? 'badge-champagne' : 'icon-badge'} flex items-center justify-center flex-shrink-0">
                                         ${card.getIcon()}
                                     </div>
-                                    <h3 class="font-bold text-xl sm:text-2xl text-theme-primary leading-tight">${title}</h3>
+                                    <div class="min-w-0">
+                                        <h3 class="font-bold text-xl sm:text-2xl text-theme-primary leading-tight">${title}</h3>
+                                        ${card.prominent && subtitle ? `<p class="text-sm sm:text-base font-semibold text-theme-secondary mt-0.5 leading-snug">${subtitle}</p>` : ''}
+                                    </div>
                                 </div>
                                 <div class="flex items-center gap-2 flex-shrink-0">
                                     ${statusDotHtml}
@@ -3789,7 +3896,7 @@
                 content = getBrowserInstallContent(activeLang);
             } else {
                 const config = CARDS_CONFIG.find(c => c.id === id);
-                title = getCardTitle(config, activeLang);
+                title = (config && (isHe ? config.dialogTitleHe : config.dialogTitleEn)) || getCardTitle(config, activeLang);
                 content = getCardContent(id, activeLang);
             }
 
