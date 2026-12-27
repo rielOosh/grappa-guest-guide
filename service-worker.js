@@ -1,4 +1,4 @@
-const APP_CACHE = 'grappa-guest-guide-v54';
+const APP_CACHE = 'grappa-guest-guide-v55';
 const TILE_CACHE = 'grappa-map-tiles-v1';
 const MAX_CACHED_TILES = 1500;
 
@@ -70,7 +70,7 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(APP_CACHE)
       .then(async cache => {
-        console.log('Service Worker: Caching App Shell (v54)');
+        console.log('Service Worker: Caching App Shell (v55)');
         await Promise.all(
           URLS_TO_CACHE.map(url => {
             const req = url.includes('i.imgur.com')

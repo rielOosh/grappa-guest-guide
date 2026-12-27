@@ -3146,27 +3146,35 @@
                                     <span>${isHe ? 'חיוג לבית הקפה · 052-4564085' : 'Call Cafe · 052-4564085'}</span>
                                 </a>
 
-                                <!-- Copy-to-Navigate & Copy Instagram + Official Info Page -->
+                                <!-- Direct Navigation CTAs (Waze & Google Maps) -->
+                                <div class="grid grid-cols-2 gap-2">
+                                    <a href="https://waze.com/ul/hsv2grfk0g" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl btn-taupe font-bold text-sm sm:text-base btn-premium haptic flex items-center justify-center gap-1.5 shadow-sm">
+                                        <span class="material-symbols-outlined" style="font-size: 19px;" aria-hidden="true">navigation</span>
+                                        <span>${isHe ? 'ניווט ב-Waze' : 'Waze'}</span>
+                                    </a>
+                                    <a href="https://maps.app.goo.gl/QNNYkbtd3MoreTzS7" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl btn-taupe font-bold text-sm sm:text-base btn-premium haptic flex items-center justify-center gap-1.5 shadow-sm">
+                                        <span class="material-symbols-outlined" style="font-size: 19px;" aria-hidden="true">map</span>
+                                        <span>Google Maps</span>
+                                    </a>
+                                </div>
+
+                                <!-- Official Info Page & Instagram Copy -->
                                 <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm">
-                                    <button type="button" onclick="copyToClipboard('${isHe ? 'חוות ערנדל' : 'Arandal Farm'}', this, '${isHe ? 'הכתובת הועתקה!' : 'Address Copied!'}')" class="surface-elevated p-2.5 rounded-xl text-center haptic hover:opacity-90 transition-opacity cursor-pointer">
+                                    <a href="https://www.aravadesert.co.il/kartosh/" target="_blank" rel="noopener noreferrer" class="surface-elevated p-2.5 rounded-xl text-center haptic hover:opacity-90 transition-opacity block">
                                         <p class="font-bold text-theme-primary flex items-center justify-center gap-1">
-                                            <span class="material-symbols-outlined icon-gradient-text" style="font-size: 16px;" aria-hidden="true">content_copy</span>
-                                            <span>${isHe ? 'העתק ל-Waze / Maps' : 'Copy for Waze / Maps'}</span>
+                                            <span class="material-symbols-outlined icon-gradient-text" style="font-size: 16px;" aria-hidden="true">language</span>
+                                            <span>${isHe ? 'תיירות ערבה' : 'Arava Tourism'}</span>
                                         </p>
-                                        <p class="text-theme-secondary mt-0.5">${isHe ? 'חוות ערנדל' : 'Arandal Farm'}</p>
-                                    </button>
-                                    <button type="button" onclick="copyToClipboard('@cafekartosh_arandal', this, '${isHe ? 'השם הועתק!' : 'Handle Copied!'}')" class="surface-elevated p-2.5 rounded-xl text-center haptic hover:opacity-90 transition-opacity cursor-pointer">
+                                        <p class="text-theme-secondary mt-0.5">${isHe ? 'עמוד המידע הרשמי' : 'Official Info Page'}</p>
+                                    </a>
+                                    <a href="https://www.instagram.com/cafekartosh_arandal/" target="_blank" rel="noopener noreferrer" class="surface-elevated p-2.5 rounded-xl text-center haptic hover:opacity-90 transition-opacity block">
                                         <p class="font-bold text-theme-primary flex items-center justify-center gap-1">
-                                            <span class="material-symbols-outlined icon-gradient-text" style="font-size: 16px;" aria-hidden="true">content_copy</span>
-                                            <span>${isHe ? 'העתק אינסטגרם' : 'Copy Instagram'}</span>
+                                            <span class="material-symbols-outlined icon-gradient-text" style="font-size: 16px;" aria-hidden="true">photo_camera</span>
+                                            <span>${isHe ? 'אינסטגרם' : 'Instagram'}</span>
                                         </p>
                                         <p class="text-theme-secondary font-mono mt-0.5"><bdi dir="ltr">@cafekartosh_arandal</bdi></p>
-                                    </button>
+                                    </a>
                                 </div>
-                                <a href="https://www.aravadesert.co.il/kartosh/" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl btn-taupe font-bold text-base btn-premium haptic flex items-center justify-center gap-2 shadow-sm">
-                                    <span class="material-symbols-outlined" style="font-size: 19px;" aria-hidden="true">language</span>
-                                    <span>${isHe ? 'עמוד המידע בתיירות ערבה דרומית' : 'Southern Arava Tourism Page'}</span>
-                                </a>
                             </div>
 
                             <!-- Menu & Good to Know -->
