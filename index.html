@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>GrappA - Guest Guide · Kibbutz Yahel</title>
     <meta name="description" content="Your boutique desert sanctuary companion for GrappA in Kibbutz Yahel. Access WiFi, kibbutz schedules, local desert hikes with offline GPS maps, and concierge services.">
-    <meta name="theme-color" content="#F3F4F5" id="theme-color-meta">
+    <meta name="theme-color" content="#E6E8EA" id="theme-color-meta">
     <script>
         (function () {
             // NOAA Astronomical Sunrise/Sunset for Kibbutz Yahel (30.085°N, 35.126°E)
@@ -122,35 +122,35 @@
            High Contrast Mode (HC-2): Obsidian & Warm Gold (WCAG AAA, fixed palette)
            ========================================================================== */
         :root {
-            --bg-canvas: #F3F4F5;
-            --bg-gradient-1: #F3F4F5;
-            --bg-gradient-2: #F3F4F5;
-            --bg-gradient-3: #F3F4F5;
+            --bg-canvas: #E6E8EA;
+            --bg-gradient-1: #E6E8EA;
+            --bg-gradient-2: #E0E3E6;
+            --bg-gradient-3: #E6E8EA;
 
             --surface-card: #FFFFFF;
             --surface-card-hover: #FFFFFF;
-            --surface-elevated: #FFFFFF;
-            --surface-subtle: #F3F4F5;
-            --surface-glass-header: rgba(255, 255, 255, 0.94);
+            --surface-elevated: #F7F8FA;
+            --surface-subtle: #EAEDF0;
+            --surface-glass-header: rgba(255, 255, 255, 0.95);
 
-            --border-hairline: rgba(110, 114, 118, 0.20);
-            --border-strong: rgba(110, 114, 118, 0.36);
+            --border-hairline: rgba(46, 53, 59, 0.20);
+            --border-strong: rgba(46, 53, 59, 0.44);
 
-            --text-primary: #3D4145;
-            --text-secondary: #5C6064;
-            --text-tertiary: #75797E;
+            --text-primary: #1E2328;
+            --text-secondary: #464D54;
+            --text-tertiary: #687078;
 
-            --brand-taupe: #6E7276;
-            --brand-taupe-dark: #565A5E;
+            --brand-taupe: #586069;
+            --brand-taupe-dark: #586069;
             --brand-champagne: #E2E4A8;
             --brand-champagne-soft: #E2E4A8;
-            --brand-champagne-border: rgba(110, 114, 118, 0.24);
+            --brand-champagne-border: rgba(46, 53, 59, 0.22);
 
-            --accent-primary: #6E7276;
-            --accent-primary-hover: #5A5E62;
+            --accent-primary: #3B4249;
+            --accent-primary-hover: #2B3137;
             --accent-primary-soft: transparent;
             --btn-primary-text: #FFFFFF;
-            --badge-champagne-text: #3D4145;
+            --badge-champagne-text: #1E2328;
 
             --status-open-text: #1E6B38;
             --status-open-bg: #E6F4EA;
@@ -160,8 +160,8 @@
             --status-closed-bg: #FCEAE6;
             --status-closed-border: rgba(140, 59, 43, 0.22);
 
-            --icon-badge-bg: #F3F4F5;
-            --icon-badge-border: rgba(110, 114, 118, 0.20);
+            --icon-badge-bg: #E2E4A8;
+            --icon-badge-border: rgba(46, 53, 59, 0.20);
 
             --ripple-color: rgba(110, 114, 118, 0.16);
             --shadow-light: rgba(67, 71, 75, 0.06);
@@ -497,6 +497,10 @@
 
         .badge-champagne .icon-gradient-text {
             color: var(--badge-champagne-text);
+        }
+
+        :root[data-theme="day"] .icon-badge .icon-gradient-text {
+            color: #2A3036;
         }
 
         /* Proportional icon sizing inside compact dashboard cards */
@@ -1776,13 +1780,13 @@
             if (metaThemeColor) {
                 metaThemeColor.content = isHighContrast
                     ? '#050505'
-                    : (theme === 'day' ? '#F3F4F5' : '#5B5F64');
+                    : (theme === 'day' ? '#E6E8EA' : '#5B5F64');
             }
 
             if (isHighContrast) {
                 syncIconGradientStops('#F5C451', '#FFD269');
             } else if (theme === 'day') {
-                syncIconGradientStops('#6E7276', '#6E7276');
+                syncIconGradientStops('#2A3036', '#2A3036');
             } else {
                 syncIconGradientStops('#E2E4A8', '#E2E4A8');
             }
@@ -3918,7 +3922,7 @@
                                     </div>
                                     <div class="min-w-0">
                                         <h3 class="font-bold text-lg sm:text-xl text-theme-primary leading-snug">${title}</h3>
-                                        ${card.prominent && subtitle ? `<p class="text-xs sm:text-sm font-semibold text-theme-secondary leading-snug">${subtitle}</p>` : ''}
+                                        ${card.prominent && subtitle ? `<p class="text-sm sm:text-base font-semibold text-theme-secondary leading-snug">${subtitle}</p>` : ''}
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-2 flex-shrink-0">
