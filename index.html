@@ -499,6 +499,16 @@
             color: var(--badge-champagne-text);
         }
 
+        /* Proportional icon sizing inside compact dashboard cards */
+        #cards-grid .icon-badge .material-symbols-outlined,
+        #cards-grid .badge-champagne .material-symbols-outlined {
+            font-size: 22px !important;
+        }
+        #cards-grid .icon-badge svg {
+            width: 22px;
+            height: 22px;
+        }
+
         /* Review Carousel Transition */
         #review-carousel {
             transition: opacity 0.18s ease-in-out;
@@ -1448,7 +1458,7 @@
         </section>
 
         <!-- Guest-Journey Bento Sections & Cards Grid -->
-        <div id="cards-grid" class="space-y-4">
+        <div id="cards-grid" class="space-y-3">
             <!-- Sections & Cards injected dynamically by renderUI() -->
         </div>
 
@@ -1971,6 +1981,49 @@
                 todayRow,
                 statusLabel: isOpen ? (isHe ? 'פתוח עכשיו' : 'Open Now') : (isHe ? 'סגור כעת' : 'Closed'),
                 cardPreview: isHe ? `היום: ${todayHoursBdi}` : `Today: ${todayHoursBdi}`
+            };
+        };
+
+        // Culinary Providers Live Operating Hours (Asia/Jerusalem, minutes from midnight)
+        // Only providers with explicit hours in their card are included.
+        const CULINARY_SCHEDULES = {
+            sushi: {
+                3: [[720, 1200]], // Wed 12:00-20:00 (SOYA Sushi Bar, Kibbutz Yahel)
+                4: [[720, 1200]]  // Thu 12:00-20:00 (SOYA Sushi Bar, Kibbutz Yahel)
+            },
+            cafe_kartosh: {
+                1: [[540, 900]],  // Mon 09:00-15:00
+                2: [[540, 900]],  // Tue 09:00-15:00
+                3: [[540, 900]],  // Wed 09:00-15:00
+                4: [[540, 900]],  // Thu 09:00-15:00
+                5: [[540, 840]]   // Fri 09:00-14:00
+            },
+            chef_bamidbar: {
+                2: [[1080, 1260]], // Tue 18:00-21:00 (Be'er Ora)
+                4: [[1080, 1260]], // Thu 18:00-21:00 (Ketura)
+                5: [[1080, 1260]], // Fri 18:00-21:00 (Timna Park Lake)
+                6: [[720, 900]]    // Sat 12:00-15:00 (Elifaz Pool)
+            },
+            yinon_beeri: {
+                1: [[1170, 1320]], // Mon 19:30-22:00 (by reservation)
+                3: [[1170, 1320]], // Wed 19:30-22:00 (by reservation)
+                5: [[1170, 1320]]  // Fri 19:30-22:00 (by reservation)
+            },
+            private_chef: {
+                4: [[1140, 1260]]  // Thu 19:00-21:00 (PopUp Tzukim)
+            }
+        };
+
+        const getCulinaryStatus = (cardId, lang) => {
+            const schedule = CULINARY_SCHEDULES[cardId];
+            if (!schedule) return null;
+            const isHe = lang === 'he';
+            const { day, totalMinutes } = getJerusalemTime();
+            const windows = schedule[day] || [];
+            const isOpen = windows.some(([start, end]) => totalMinutes >= start && totalMinutes < end);
+            return {
+                isOpen,
+                statusLabel: isOpen ? (isHe ? 'פתוח עכשיו' : 'Open Now') : (isHe ? 'סגור כעת' : 'Closed')
             };
         };
 
@@ -3029,6 +3082,15 @@
                                 </div>
                             </div>
 
+                            <!-- Opening Hours -->
+                            <div class="surface-elevated p-3 rounded-xl flex items-center justify-between gap-2 text-sm sm:text-base">
+                                <span class="font-bold text-theme-primary flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined icon-gradient-text" style="font-size: 19px;" aria-hidden="true">schedule</span>
+                                    <span>${isHe ? 'שעות פתיחה · רביעי וחמישי' : 'Open Wed & Thu'}</span>
+                                </span>
+                                <span class="font-mono text-theme-secondary"><bdi dir="ltr">12:00 - 20:00</bdi></span>
+                            </div>
+
                             <!-- Google Maps CTA -->
                             <a href="https://maps.app.goo.gl/RhGCdHuT6q4TMh49A" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-5 rounded-2xl btn-terracotta font-bold text-lg sm:text-xl btn-premium haptic flex items-center justify-center gap-2 shadow-md">
                                 <span class="material-symbols-outlined" style="font-size: 22px;">location_on</span>
@@ -3747,7 +3809,10 @@
                 isOpen = p.isOpen;
                 label = p.statusLabel;
             } else {
-                return '';
+                const c = getCulinaryStatus(cardId, isHe ? 'he' : 'en');
+                if (!c) return '';
+                isOpen = c.isOpen;
+                label = c.statusLabel;
             }
             const dotClass = isOpen
                 ? 'bg-emerald-500 ring-4 ring-emerald-500/20'
@@ -3810,18 +3875,18 @@
             let globalCardIdx = 0;
             JOURNEY_SECTIONS.forEach(section => {
                 const sectionEl = document.createElement('section');
-                sectionEl.className = 'space-y-2';
+                sectionEl.className = 'space-y-1.5';
 
                 const sectionTitle = isHe ? section.titleHe : section.titleEn;
                 sectionEl.innerHTML = `
-                    <div class="flex items-center gap-2 px-1">
-                        <span class="material-symbols-outlined icon-gradient-text" style="font-size: 22px;">${section.icon}</span>
-                        <h2 class="font-editorial text-2xl font-bold text-theme-primary tracking-tight">${sectionTitle}</h2>
+                    <div class="flex items-center gap-1.5 px-1">
+                        <span class="material-symbols-outlined icon-gradient-text" style="font-size: 20px;">${section.icon}</span>
+                        <h2 class="font-editorial text-xl font-bold text-theme-primary tracking-tight">${sectionTitle}</h2>
                     </div>
                 `;
 
                 const gridEl = document.createElement('div');
-                gridEl.className = 'grid grid-cols-2 gap-3';
+                gridEl.className = 'grid grid-cols-2 gap-2.5';
 
                 section.cardIds.forEach(cardId => {
                     const card = CARDS_CONFIG.find(c => c.id === cardId);
@@ -3833,7 +3898,7 @@
                     cardEl.setAttribute('tabindex', '0');
                     const colSpan = card.fullWidth ? 'col-span-2' : 'col-span-1';
                     const animClass = isSilentRefresh ? '' : 'animate-scaleIn';
-                    const prominentClass = card.prominent ? 'border-2 border-theme-strong shadow-md p-3.5 sm:p-4' : 'p-2.5 sm:p-3';
+                    const prominentClass = card.prominent ? 'border-2 border-theme-strong shadow-md px-3 py-2.5 sm:px-3.5 sm:py-3' : 'px-2.5 py-2 sm:px-3 sm:py-2.5';
                     cardEl.className = `${colSpan} surface-card rounded-2xl ${prominentClass} cursor-pointer card-hover haptic ${animClass} flex flex-col justify-between`;
                     if (!isSilentRefresh) {
                         cardEl.style.animationDelay = `${globalCardIdx * 0.04}s`;
@@ -3846,35 +3911,35 @@
 
                     if (card.fullWidth) {
                         cardEl.innerHTML = `
-                            <div class="flex items-center justify-between gap-3">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-11 h-11 rounded-2xl ${card.prominent ? 'badge-champagne' : 'icon-badge'} flex items-center justify-center flex-shrink-0">
+                            <div class="flex items-center justify-between gap-2.5">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="w-9 h-9 rounded-xl ${card.prominent ? 'badge-champagne' : 'icon-badge'} flex items-center justify-center flex-shrink-0">
                                         ${card.getIcon()}
                                     </div>
                                     <div class="min-w-0">
-                                        <h3 class="font-bold text-xl sm:text-2xl text-theme-primary leading-tight">${title}</h3>
-                                        ${card.prominent && subtitle ? `<p class="text-sm sm:text-base font-semibold text-theme-secondary mt-0.5 leading-snug">${subtitle}</p>` : ''}
+                                        <h3 class="font-bold text-lg sm:text-xl text-theme-primary leading-snug">${title}</h3>
+                                        ${card.prominent && subtitle ? `<p class="text-xs sm:text-sm font-semibold text-theme-secondary leading-snug">${subtitle}</p>` : ''}
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-2 flex-shrink-0">
                                     ${statusDotHtml}
-                                    <span class="material-symbols-outlined text-theme-tertiary flex-shrink-0" style="font-size: 22px;">${isHe ? 'chevron_left' : 'chevron_right'}</span>
+                                    <span class="material-symbols-outlined text-theme-tertiary flex-shrink-0" style="font-size: 20px;">${isHe ? 'chevron_left' : 'chevron_right'}</span>
                                 </div>
                             </div>
                         `;
                     } else {
                         cardEl.innerHTML = `
-                            <div class="flex flex-col justify-between h-full gap-2">
+                            <div class="flex flex-col justify-between h-full gap-1.5">
                                 <div class="flex items-center justify-between gap-1.5">
-                                    <div class="w-11 h-11 rounded-2xl icon-badge flex items-center justify-center flex-shrink-0">
+                                    <div class="w-9 h-9 rounded-xl icon-badge flex items-center justify-center flex-shrink-0">
                                         ${card.getIcon()}
                                     </div>
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex items-center gap-1.5">
                                         ${statusDotHtml}
-                                        <span class="material-symbols-outlined text-theme-tertiary" style="font-size: 18px;">${isHe ? 'north_west' : 'north_east'}</span>
+                                        <span class="material-symbols-outlined text-theme-tertiary" style="font-size: 16px;">${isHe ? 'north_west' : 'north_east'}</span>
                                     </div>
                                 </div>
-                                <h3 class="font-bold text-xl sm:text-2xl text-theme-primary leading-tight">${title}</h3>
+                                <h3 class="font-bold text-lg sm:text-xl text-theme-primary leading-snug">${title}</h3>
                             </div>
                         `;
                     }
