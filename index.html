@@ -8,19 +8,50 @@
     <meta name="theme-color" content="#F3F4F5" id="theme-color-meta">
     <script>
         (function () {
+            // NOAA Astronomical Sunrise/Sunset for Kibbutz Yahel (30.085°N, 35.126°E)
+            window.__getYahelDaylightWindow = function (dateObj) {
+                var d = dateObj || new Date();
+                var lat = 30.085;
+                var lon = 35.126;
+                var rad = Math.PI / 180;
+                var deg = 180 / Math.PI;
+                var year = d.getUTCFullYear();
+                var startOfYear = Date.UTC(year, 0, 1);
+                var utcMidnight = Date.UTC(year, d.getUTCMonth(), d.getUTCDate());
+                var dayOfYear = Math.floor((utcMidnight - startOfYear) / 86400000) + 1;
+                var gamma = (2 * Math.PI / 365) * (dayOfYear - 1);
+                var eqTime = 229.18 * (
+                    0.000075 +
+                    0.001868 * Math.cos(gamma) -
+                    0.032077 * Math.sin(gamma) -
+                    0.014615 * Math.cos(2 * gamma) -
+                    0.040849 * Math.sin(2 * gamma)
+                );
+                var decl =
+                    0.006918 -
+                    0.399912 * Math.cos(gamma) +
+                    0.070257 * Math.sin(gamma) -
+                    0.006758 * Math.cos(2 * gamma) +
+                    0.000907 * Math.sin(2 * gamma) -
+                    0.002697 * Math.cos(3 * gamma) +
+                    0.00148 * Math.sin(3 * gamma);
+                var cosHa = (Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl))) -
+                    Math.tan(lat * rad) * Math.tan(decl);
+                var clamped = Math.max(-0.999, Math.min(0.999, cosHa));
+                var haDeg = Math.acos(clamped) * deg;
+                var sunriseMs = utcMidnight + Math.round((720 - 4 * (lon + haDeg) - eqTime) * 60000);
+                var sunsetMs = utcMidnight + Math.round((720 - 4 * (lon - haDeg) - eqTime) * 60000);
+                var nowMs = d.getTime();
+                return {
+                    sunriseMs: sunriseMs,
+                    sunsetMs: sunsetMs,
+                    isDay: nowMs >= sunriseMs && nowMs < sunsetMs
+                };
+            };
             try {
                 var hc = localStorage.getItem('grappa_high_contrast') === 'true';
-                var h = new Date().getHours();
-                try {
-                    var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hour12: false }).formatToParts(new Date());
-                    for (var i = 0; i < parts.length; i++) {
-                        if (parts[i].type === 'hour') {
-                            h = parseInt(parts[i].value, 10) % 24;
-                            break;
-                        }
-                    }
-                } catch (errTz) {}
-                var autoTheme = (h >= 6 && h < 18) ? 'day' : 'night';
+                var solar = window.__getYahelDaylightWindow(new Date());
+                var autoTheme = solar.isDay ? 'day' : 'night';
                 document.documentElement.setAttribute('data-theme', autoTheme);
                 if (hc) {
                     document.documentElement.setAttribute('data-contrast', 'high');
@@ -462,6 +493,10 @@
         .icon-gradient-text {
             color: var(--accent-primary);
             display: inline-block;
+        }
+
+        .badge-champagne .icon-gradient-text {
+            color: var(--badge-champagne-text);
         }
 
         /* Review Carousel Transition */
@@ -1663,18 +1698,23 @@
     <!-- Application Script -->
     <script>
         // =========================================================================
-        // 1. AUTOMATIC DAY/NIGHT SCHEDULE (06:00-17:59 / 18:00-05:59) & HIGH CONTRAST (HC-2)
+        // 1. AUTOMATIC DAY/NIGHT SCHEDULE (KIBBUTZ YAHEL SUNRISE/SUNSET) & HIGH CONTRAST (HC-2)
         // =========================================================================
         const HIGH_CONTRAST_STORAGE_KEY = 'grappa_high_contrast';
 
-        const getAutoTheme = () => {
-            let hour = new Date().getHours();
+        const getAutoTheme = (dateObj = new Date()) => {
+            try {
+                if (typeof window.__getYahelDaylightWindow === 'function') {
+                    return window.__getYahelDaylightWindow(dateObj).isDay ? 'day' : 'night';
+                }
+            } catch (e) {}
+            let hour = dateObj.getHours();
             try {
                 const parts = new Intl.DateTimeFormat('en-US', {
                     timeZone: 'Asia/Jerusalem',
                     hour: 'numeric',
                     hourCycle: 'h23'
-                }).formatToParts(new Date());
+                }).formatToParts(dateObj);
                 const hPart = parts.find(p => p.type === 'hour');
                 if (hPart) hour = parseInt(hPart.value, 10) % 24;
             } catch (e) {}
@@ -2256,6 +2296,7 @@
         const getChefIcon = () => `<span class="material-symbols-outlined icon-gradient-text" style="font-size: 28px;">room_service</span>`;
         const getCafeIcon = () => `<span class="material-symbols-outlined icon-gradient-text" style="font-size: 28px;">local_cafe</span>`;
         const getGrillIcon = () => `<span class="material-symbols-outlined icon-gradient-text" style="font-size: 28px;">outdoor_grill</span>`;
+        const getDinnerIcon = () => `<span class="material-symbols-outlined icon-gradient-text" style="font-size: 28px;">dinner_dining</span>`;
         const getRestaurantIcon = () => `
             <svg class="w-7 h-7" viewBox="0 0 24 24" fill="url(#iconGradient)">
                 <path d="M8.1 13.34l2.83-2.83L3.91 3.5c-1.56 1.56-1.56 4.09 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/>
@@ -2328,6 +2369,14 @@
                 getIcon: getRestaurantIcon
             },
             {
+                id: 'yinon_beeri',
+                titleEn: 'Chef Yinon Beeri',
+                titleHe: 'שף ינון בארי',
+                subtitleEn: 'Seasonal Dinners · Moshav Paran',
+                subtitleHe: 'ארוחות שף עונתיות · מושב פארן',
+                getIcon: getDinnerIcon
+            },
+            {
                 id: 'cafe_kartosh',
                 titleEn: 'Cafe Kartosh · Breakfast',
                 titleHe: 'קפה קרטוש · ארוחות בוקר',
@@ -2341,7 +2390,8 @@
                 titleHe: 'שף במדבר · רוברט ביטון',
                 subtitleEn: 'Smoked Meats Food Truck & Events',
                 subtitleHe: 'פודטראק מעושנים ואירוח מדברי',
-                getIcon: getGrillIcon
+                getIcon: getGrillIcon,
+                fullWidth: true
             },
             {
                 id: 'spa',
@@ -2427,7 +2477,7 @@
                 titleEn: 'Culinary & Dining',
                 titleHe: 'קולינריה',
                 icon: 'restaurant',
-                cardIds: ['sushi', 'private_chef', 'cafe_kartosh', 'chef_bamidbar']
+                cardIds: ['sushi', 'yinon_beeri', 'private_chef', 'cafe_kartosh', 'chef_bamidbar']
             },
             {
                 id: 'exploration',
@@ -2984,6 +3034,96 @@
                                 <span class="material-symbols-outlined" style="font-size: 22px;">location_on</span>
                                 <span>${isHe ? 'ניווט למסעדת הסושי ב-Google Maps' : 'Navigate to Sushi Restaurant on Google Maps'}</span>
                             </a>
+                        </div>
+                    `;
+                }
+
+                case 'yinon_beeri': {
+                    return `
+                        <div class="space-y-3 ${alignClass}" dir="${dirAttr}">
+                            <!-- Hero & Booking Card -->
+                            <div class="surface-subtle p-3.5 rounded-2xl space-y-3 text-center">
+                                <div class="w-12 h-12 rounded-2xl icon-badge mx-auto flex items-center justify-center">
+                                    ${getDinnerIcon()}
+                                </div>
+                                <div>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full badge-champagne text-xs sm:text-sm font-bold mb-1.5">
+                                        <span class="material-symbols-outlined" style="font-size: 15px;" aria-hidden="true">location_on</span>
+                                        <span>${isHe ? 'מושב פארן · הערבה התיכונה' : 'Moshav Paran · Central Arava'}</span>
+                                    </span>
+                                    <h4 class="font-bold text-2xl text-theme-primary leading-tight">
+                                        ${isHe ? 'שף ינון בארי' : 'Chef Yinon Beeri'}
+                                    </h4>
+                                    <p class="text-base sm:text-lg text-theme-secondary mt-1 leading-snug">
+                                        ${isHe ? 'ארוחות שף עונתיות בחצר הבית בפארן' : 'Seasonal farm-to-table chef dinners in Paran'}
+                                    </p>
+                                </div>
+
+                                <!-- Dinner Schedule & Pricing -->
+                                <div class="surface-elevated p-3 rounded-xl space-y-1.5 ${alignClass}">
+                                    <p class="font-bold text-base text-theme-primary flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined icon-gradient-text" style="font-size: 19px;" aria-hidden="true">schedule</span>
+                                        <span>${isHe ? 'זמנים ומחירים' : 'Schedule & Pricing'}</span>
+                                    </p>
+                                    <div class="space-y-1 text-sm sm:text-base text-theme-secondary leading-snug">
+                                        <div class="flex justify-between items-center gap-2">
+                                            <strong class="text-theme-primary">${isHe ? 'שני, רביעי ושישי' : 'Mon, Wed & Fri'}</strong>
+                                            <span class="font-mono"><bdi dir="ltr">19:30</bdi> ${isHe ? '(כ-2.5 שעות)' : '(~2.5 hrs)'}</span>
+                                        </div>
+                                        <div class="flex justify-between items-center gap-2">
+                                            <strong class="text-theme-primary">${isHe ? 'מחיר לסועד/ת' : 'Price per Guest'}</strong>
+                                            <span>${isHe ? '330 ₪ (מ-1.1.2027: 360 ₪)' : '330 ILS (360 ILS from Jan 1, 2027)'}</span>
+                                        </div>
+                                        <p class="text-xs sm:text-sm text-theme-secondary pt-0.5">
+                                            ${isHe ? 'בהזמנה מראש בלבד · מקדמה 200 ₪ לסועד/ת (מקוזזת בסיום הארוחה). אלכוהול זמין בתשלום נפרד.' : 'Advance reservation required · 200 ILS deposit per guest (deducted from final bill). Alcohol available separately.'}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Primary Reservation Website CTA -->
+                                <a href="https://yinonbeeri.co.il/" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl btn-terracotta font-bold text-base sm:text-lg btn-premium haptic flex items-center justify-center gap-2 shadow-md">
+                                    <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">calendar_month</span>
+                                    <span>${isHe ? 'הזמנת שולחן באתר · yinonbeeri.co.il' : 'Reserve Online · yinonbeeri.co.il'}</span>
+                                </a>
+
+                                <!-- Google Maps & Phone Row -->
+                                <div class="grid grid-cols-2 gap-2">
+                                    <a href="https://maps.app.goo.gl/LeRWCQbvADG2kDSs8" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl btn-taupe font-bold text-sm sm:text-base btn-premium haptic flex items-center justify-center gap-1.5 shadow-sm">
+                                        <span class="material-symbols-outlined" style="font-size: 19px;" aria-hidden="true">map</span>
+                                        <span>Google Maps</span>
+                                    </a>
+                                    <a href="tel:052-4260327" class="py-2.5 px-3 rounded-xl btn-taupe font-bold text-sm sm:text-base btn-premium haptic flex items-center justify-center gap-1.5 shadow-sm">
+                                        <span class="material-symbols-outlined" style="font-size: 19px;" aria-hidden="true">call</span>
+                                        <span><bdi dir="ltr">052-4260327</bdi></span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- About, Stargazing & Good to Know -->
+                            <div class="surface-subtle p-3.5 rounded-2xl space-y-2.5">
+                                <h4 class="font-bold text-lg sm:text-xl text-theme-primary flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined icon-gradient-text" style="font-size: 22px;" aria-hidden="true">dinner_dining</span>
+                                    <span>${isHe ? 'על הארוחה' : 'About the Dinner'}</span>
+                                </h4>
+                                <p class="text-base sm:text-lg text-theme-secondary leading-snug">
+                                    ${isHe ? 'ינון בארי, בן פארן ויוצא מסעדות הפאלומר והברברי בלונדון, מארח בחצר ביתו תפריט הפתעה עונתי המוגש למרכז השולחן (בשולחנות פרטיים), על בסיס תנובת חקלאי המושב והשדות המשפחתיים.' : 'Paran-born chef Yinon Beeri (formerly of The Palomar and The Barbary in London) hosts a seasonal surprise menu served sharing-style at private tables in his home courtyard, built around local Moshav Paran farm produce.'}
+                                </p>
+                                <div class="surface-elevated p-3 rounded-xl space-y-0.5">
+                                    <p class="font-bold text-base text-theme-primary flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined icon-gradient-text" style="font-size: 18px;" aria-hidden="true">nights_stay</span>
+                                        <span>${isHe ? 'אפשרות לתצפית כוכבים לפני הארוחה' : 'Optional Pre-Dinner Stargazing'}</span>
+                                    </p>
+                                    <p class="text-sm sm:text-base text-theme-secondary leading-snug">
+                                        ${isHe ? 'התחלה ב-18:00 (כשעה, 100 ₪ לאדם, תשלום בסיום הארוחה) - צפייה בשמי המדבר ובטלסקופ לפני הארוחה. מומלץ להגיע בלבוש חם.' : 'Starts at 18:00 (~1 hr, 100 ILS per person, paid after dinner) - desert sky stories and telescope viewing before dinner. Bring warm layers.'}
+                                    </p>
+                                </div>
+                                <div class="surface-elevated p-3 rounded-xl space-y-0.5">
+                                    <p class="font-bold text-base text-theme-primary">${isHe ? 'כדאי לדעת' : 'Good to Know'}</p>
+                                    <p class="text-sm sm:text-base text-theme-secondary leading-snug">
+                                        ${isHe ? 'הארוחה אינה מתאימה לילדים ולא לנמנעים מגלוטן או לקטוז · ניתן להתחשב בצמחונות ובהיריון בלבד · לשומרי כשרות מוגש חלבי ודגים · אפשר להזמין גם לזוג (הארוחה מתקיימת מ-6 סועדים בסך הכול באותו ערב).' : 'Not suitable for children or gluten/lactose-free diets · Vegetarian and pregnancy adaptations available · Dairy & fish served for kosher-keeping guests · Couples welcome (dinner runs with at least 6 total guests that evening).'}
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                     `;
                 }
@@ -4513,17 +4653,18 @@
                 0.002697 * Math.cos(3 * gamma) +
                 0.00148 * Math.sin(3 * gamma);
 
-            const calcEventUtcMs = (zenithDeg) => {
+            const calcEventUtcMs = (zenithDeg, isSunrise = false) => {
                 const cosHa = (Math.cos(zenithDeg * rad) / (Math.cos(lat * rad) * Math.cos(decl))) -
                     Math.tan(lat * rad) * Math.tan(decl);
                 const clamped = Math.max(-0.999, Math.min(0.999, cosHa));
                 const haDeg = Math.acos(clamped) * deg;
-                const sunsetUtcMin = 720 - 4 * (lon - haDeg) - eqTime;
-                return utcMidnight + Math.round(sunsetUtcMin * 60000);
+                const eventUtcMin = 720 - 4 * (isSunrise ? (lon + haDeg) : (lon - haDeg)) - eqTime;
+                return utcMidnight + Math.round(eventUtcMin * 60000);
             };
 
-            const sunsetMs = calcEventUtcMs(90.833);
-            const civilDuskMs = calcEventUtcMs(96.0);
+            const sunriseMs = calcEventUtcMs(90.833, true);
+            const sunsetMs = calcEventUtcMs(90.833, false);
+            const civilDuskMs = calcEventUtcMs(96.0, false);
             const nowMs = dateObj.getTime();
             const remainingSunsetMin = Math.round((sunsetMs - nowMs) / 60000);
             const remainingDuskMin = Math.round((civilDuskMs - nowMs) / 60000);
@@ -4556,8 +4697,10 @@
             };
 
             return {
+                sunriseMs,
                 sunsetMs,
                 civilDuskMs,
+                sunriseLocal: fmtTime(sunriseMs),
                 sunsetLocal: fmtTime(sunsetMs),
                 duskLocal: fmtTime(civilDuskMs),
                 remainingSunsetMin,
