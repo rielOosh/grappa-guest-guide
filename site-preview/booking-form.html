@@ -719,6 +719,48 @@
       flex-shrink: 0;
     }
 
+    .btn-next.needs-scroll {
+      opacity: 0.65;
+    }
+
+    .scroll-hint {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 55;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.16);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      padding: 0;
+    }
+    .scroll-hint.visible {
+      opacity: 0.92;
+      pointer-events: auto;
+      animation: scrollHintBob 1.7s ease-in-out infinite;
+    }
+    .scroll-hint .material-symbols-outlined {
+      font-size: 22px;
+      line-height: 1;
+    }
+    @keyframes scrollHintBob {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, 5px); }
+    }
+
     .btn-back {
       height: 50px;
       padding: 0 16px;
@@ -920,7 +962,7 @@
         --status-open-bg: #EBF5EE !important;
         --status-open-text: #15572E !important;
       }
-      .app-bar, .stepper-wrap, .app-main, .bottom-bar, .modal-actions, .no-print { display: none !important; }
+      .app-bar, .stepper-wrap, .app-main, .bottom-bar, .scroll-hint, .modal-actions, .no-print { display: none !important; }
       body {
         background: #FFFFFF !important;
         color: #111418 !important;
@@ -1520,6 +1562,10 @@
     </form>
   </main>
 
+  <button type="button" class="scroll-hint" id="scrollHintBtn" aria-label="גללו למטה">
+    <span class="material-symbols-outlined">keyboard_arrow_down</span>
+  </button>
+
   <!-- Sticky Bottom Bar -->
   <div class="bottom-bar">
     <div class="bottom-inner">
@@ -1714,6 +1760,7 @@
           errEmailLang: 'יש להזין כתובת דוא"ל באנגלית בלבד.',
           errEmail: 'אנא הזינו כתובת דוא"ל תקינה באנגלית כולל סיומת (למשל name@gmail.com).',
           errDuplicate: 'הזמנה זו כבר נשלחה בהצלחה. אין צורך לשלוח שוב.',
+          errScrollBottom: 'יש לגלול עד לתחתית העמוד לפני המעבר לשלב הבא.',
           errTerms: 'יש לאשר את כל 7 תנאי האירוח לפני ההמשך.',
           errPay: 'אנא בחרו אמצעי תשלום מועדף.',
           errSig: 'אנא הוסיפו חתימה לפני שליחת הטופס.'
@@ -1821,6 +1868,7 @@
           errEmailLang: 'Please enter your email address in English characters only.',
           errEmail: 'Please enter a valid English email address with a valid suffix (e.g. name@gmail.com).',
           errDuplicate: 'This booking has already been submitted. No need to send again.',
+          errScrollBottom: 'Please scroll to the bottom of the page before continuing.',
           errTerms: 'Please accept all 7 stay terms to continue.',
           errPay: 'Please select a preferred payment method.',
           errSig: 'Please add your signature before submitting.'
@@ -2446,6 +2494,42 @@
         return true;
       }
 
+      const stepReachedBottom = {};
+      const scrollHintBtn = document.getElementById('scrollHintBtn');
+      const nextBtnEl = document.getElementById('nextBtn');
+
+      function isAtPageBottom() {
+        const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+        return (docH - (window.scrollY + window.innerHeight)) <= 48;
+      }
+
+      function updateScrollHint() {
+        const atBottom = isAtPageBottom();
+        if (atBottom) stepReachedBottom[currentStep] = true;
+        if (scrollHintBtn) scrollHintBtn.classList.toggle('visible', !atBottom);
+        if (nextBtnEl) nextBtnEl.classList.toggle('needs-scroll', currentStep < 5 && !stepReachedBottom[currentStep]);
+      }
+
+      function requireScrollToBottom() {
+        updateScrollHint();
+        if (currentStep < 5 && !stepReachedBottom[currentStep]) {
+          const b = document.getElementById('errorBanner');
+          b.textContent = I18N[lang].errScrollBottom;
+          b.style.display = 'block';
+          window.scrollBy({ top: Math.round(window.innerHeight * 0.72), behavior: 'smooth' });
+          return false;
+        }
+        return true;
+      }
+
+      if (scrollHintBtn) {
+        scrollHintBtn.addEventListener('click', function () {
+          window.scrollBy({ top: Math.round(window.innerHeight * 0.72), behavior: 'smooth' });
+        });
+      }
+      window.addEventListener('scroll', updateScrollHint, { passive: true });
+      window.addEventListener('resize', updateScrollHint);
+
       function goToStep(step) {
         currentStep = step;
         hideError();
@@ -2462,8 +2546,10 @@
         document.getElementById('nextBtnText').textContent = step === 5 ? I18N[lang].submitBtn : I18N[lang].nextBtn;
         document.getElementById('nextBtnIcon').textContent = step === 5 ? 'send' : (lang === 'he' ? 'arrow_back' : 'arrow_forward');
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo(0, 0);
         if (step === 5) setTimeout(resizeCanvas, 60);
+        requestAnimationFrame(updateScrollHint);
+        setTimeout(updateScrollHint, 120);
       }
 
       document.getElementById('prevBtn').addEventListener('click', function () {
@@ -2472,6 +2558,7 @@
 
       document.getElementById('nextBtn').addEventListener('click', function () {
         if (isSubmitting) return;
+        if (!requireScrollToBottom()) return;
         if (!validateStep(currentStep)) return;
         if (currentStep < 5) {
           goToStep(currentStep + 1);
@@ -2486,7 +2573,7 @@
           const target = Number(tab.getAttribute('data-step'));
           if (target < currentStep) {
             goToStep(target);
-          } else if (target === currentStep + 1 && validateStep(currentStep)) {
+          } else if (target === currentStep + 1 && requireScrollToBottom() && validateStep(currentStep)) {
             goToStep(target);
           }
         });
@@ -2854,6 +2941,8 @@
       calculateTotals();
       loadLiveAvailability();
       loadGovCities();
+      requestAnimationFrame(updateScrollHint);
+      setTimeout(updateScrollHint, 150);
     })();
   </script>
 </body>
