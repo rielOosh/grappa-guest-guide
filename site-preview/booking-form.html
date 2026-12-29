@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Secular+One&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
 
   <style>
     :root {
@@ -139,7 +139,7 @@
     }
 
     html[lang="en"] body {
-      font-family: 'Comfortaa', 'Candara', 'Segoe UI', sans-serif;
+      font-family: 'Outfit', 'Candara', 'Segoe UI', sans-serif;
     }
 
     /* Sticky Glass App Bar */
@@ -180,7 +180,7 @@
     }
 
     .brand-wordmark {
-      font-family: 'Comfortaa', 'Candara', 'Segoe UI', sans-serif;
+      font-family: 'Outfit', 'Candara', 'Segoe UI', sans-serif;
       font-size: 26px;
       font-weight: 700;
       line-height: 1.05;
@@ -656,6 +656,12 @@
       padding: 14px 16px;
       margin-bottom: 14px;
       font-size: 16.5px;
+    }
+    #errorBanner {
+      position: sticky;
+      top: 76px;
+      z-index: 45;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
     }
 
     /* Sticky Bottom Action Bar */
@@ -2309,11 +2315,21 @@
       window.addEventListener('resize', resizeCanvas);
 
       // Stepper Navigation & Validation
-      function showError(msg) {
+      function showError(msg, targetEl) {
         const b = document.getElementById('errorBanner');
         b.textContent = msg;
         b.style.display = 'block';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const target = targetEl || document.querySelector('.step-panel.active .invalid');
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (typeof target.focus === 'function' && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(target.tagName)) {
+            setTimeout(function () {
+              try { target.focus({ preventScroll: true }); } catch (e) {}
+            }, 320);
+          }
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       }
       function hideError() {
         document.getElementById('errorBanner').style.display = 'none';
@@ -2328,33 +2344,33 @@
           if (!ci || !co || co <= ci) {
             if (!ci) document.getElementById('checkIn').classList.add('invalid');
             if (!co || co <= ci) document.getElementById('checkOut').classList.add('invalid');
-            showError(I18N[lang].errDates);
+            showError(I18N[lang].errDates, !ci ? document.getElementById('checkIn') : document.getElementById('checkOut'));
             return false;
           }
           const diff = Math.round((new Date(co + 'T12:00:00') - new Date(ci + 'T12:00:00')) / 86400000);
           if (diff < 2) {
             document.getElementById('checkOut').classList.add('invalid');
-            showError(I18N[lang].errMinNights);
+            showError(I18N[lang].errMinNights, document.getElementById('checkOut'));
             return false;
           }
           if (qty.weekdayNights + qty.weekendNights < 2) {
-            showError(I18N[lang].errNights);
+            showError(I18N[lang].errNights, document.getElementById('val-weekdayNights') || document.getElementById('checkOut'));
             return false;
           }
           const conflictMsg = getAvailabilityConflict();
           if (conflictMsg) {
             document.getElementById('checkIn').classList.add('invalid');
             document.getElementById('checkOut').classList.add('invalid');
-            showError(conflictMsg);
+            showError(conflictMsg, document.getElementById('checkIn'));
             return false;
           }
           if (selectedSuite === 'both' && children > 0 && adults < 2) {
-            showError(I18N[lang].errMinorNoAdult);
+            showError(I18N[lang].errMinorNoAdult, document.getElementById('minorBlockBanner'));
             return false;
           }
           if (selectedSuite === 'both' && children > 0 && adults >= 2 && !document.getElementById('minorSupervisionCb').checked) {
             document.getElementById('minorSupervisionTile').classList.add('invalid');
-            showError(I18N[lang].errMinorConfirm);
+            showError(I18N[lang].errMinorConfirm, document.getElementById('minorSupervisionTile'));
             return false;
           }
         }
@@ -2416,12 +2432,13 @@
         }
         if (step === 5) {
           if (!document.querySelector('input[name="paymentMethod"]:checked')) {
-            showError(I18N[lang].errPay);
+            document.querySelectorAll('#paymentGroup .choice-tile').forEach(function (t) { t.classList.add('invalid'); });
+            showError(I18N[lang].errPay, document.getElementById('paymentGroup'));
             return false;
           }
           if (!hasSig) {
             document.getElementById('sigBox').classList.add('invalid');
-            showError(I18N[lang].errSig);
+            showError(I18N[lang].errSig, document.getElementById('sigBox'));
             return false;
           }
         }
