@@ -929,7 +929,7 @@
 
           <div class="stepper-row active-item">
             <div class="stepper-info">
-              <div class="stepper-name" data-i18n="adultsLabel">אורחים מבוגרים</div>
+              <div class="stepper-name" data-i18n="adultsLabel">מבוגרים (מעל גיל 18)</div>
             </div>
             <div class="counter">
               <button type="button" class="counter-btn" data-guest="adults" data-op="dec">-</button>
@@ -940,7 +940,7 @@
 
           <div class="stepper-row">
             <div class="stepper-info">
-              <div class="stepper-name" data-i18n="childrenLabel">ילדים (מגיל 5 ומעלה)</div>
+              <div class="stepper-name" data-i18n="childrenLabel">ילדים ובני נוער (גיל 5 עד 17)</div>
               <div class="stepper-meta" data-i18n="childrenMeta">אין אירוח לילדים מתחת לגיל 5</div>
             </div>
             <div class="counter">
@@ -981,6 +981,19 @@
               <div class="suite-cap" data-i18n="suiteBothCap">עד 7 אורחים (בסיס לעד 4 אורחים, תוספת לאורחים 5-7)</div>
               <div class="suite-rate" data-i18n="suiteBothRate">א'-ד': 1,520 ₪ ללילה | ה'-ש' וחגים: 1,780 ₪ ללילה</div>
             </div>
+          </div>
+
+          <div class="error-banner" id="minorBlockBanner" style="margin-top:14px;margin-bottom:0;" data-i18n="errMinorNoAdult"></div>
+
+          <div id="minorSupervisionBox" style="display:none;margin-top:14px;">
+            <div class="chip-banner" style="margin-top:0;margin-bottom:10px;">
+              <span class="material-symbols-outlined">family_restroom</span>
+              <span data-i18n="minorPolicyNote">לתשומת לבכם: על פי מדיניות הצימר, לא ניתן לארח ילדים ובני נוער מתחת לגיל 18 ביחידה נפרדת ללא השגחת מבוגר (מעל גיל 18).</span>
+            </div>
+            <label class="choice-tile" id="minorSupervisionTile" style="margin-bottom:0;">
+              <input type="checkbox" id="minorSupervisionCb">
+              <span class="choice-text" data-i18n="minorConfirmText">אני מאשר/ת כי בכל יחידה שבה לנים קטינים מתחת לגיל 18 ישהה מבוגר מעל גיל 18.</span>
+            </label>
           </div>
         </div>
 
@@ -1435,8 +1448,8 @@
           checkIn: 'תאריך הגעה', checkOut: 'תאריך עזיבה',
           s1GuestsTitle: 'הרכב האורחים',
           s1GuestsSub: 'מבוגרים וילדים מגיל 5 ומעלה בלבד',
-          adultsLabel: 'אורחים מבוגרים',
-          childrenLabel: 'ילדים (מגיל 5 ומעלה)',
+          adultsLabel: 'מבוגרים (מעל גיל 18)',
+          childrenLabel: 'ילדים ובני נוער (גיל 5 עד 17)',
           childrenMeta: 'אין אירוח לילדים מתחת לגיל 5',
           s1SuiteTitle: 'בחירת יחידת אירוח',
           s1SuiteSub: 'מחיר ללילה לזוג (אורחים נוספים ביחידה המשפחתית)',
@@ -1508,6 +1521,10 @@
           capSwitchedBoth: 'למעלה מ-5 אורחים - נבחרו אוטומטית שתי היחידות יחד (עד 7 אורחים).',
           capExceeded: 'מספר האורחים המקסימלי בשתי היחידות יחד הוא 7.',
           openMenuBtn: 'לצפייה בתפריט ארוחת הערב',
+          minorPolicyNote: 'לתשומת לבכם: על פי מדיניות הצימר, לא ניתן לארח ילדים ובני נוער מתחת לגיל 18 ביחידה נפרדת ללא השגחת מבוגר (מעל גיל 18).',
+          minorConfirmText: 'אני מאשר/ת כי בכל יחידה שבה לנים קטינים מתחת לגיל 18 ישהה מבוגר מעל גיל 18.',
+          errMinorNoAdult: 'על פי מדיניות הצימר, לא ניתן לארח ילדים ובני נוער מתחת לגיל 18 ביחידה נפרדת ללא השגחת מבוגר (מעל גיל 18). מאחר שהזמנה זו כוללת שתי יחידות ומבוגר אחד בלבד, לא ניתן לבצע את ההזמנה במתכונת זו.',
+          errMinorConfirm: 'כדי להמשיך בהזמנת שתי יחידות עם ילדים או בני נוער מתחת לגיל 18, יש לאשר את ההתחייבות להשגחת מבוגר מעל גיל 18 בכל יחידה.',
           errDates: 'אנא בחרו תאריכי הגעה ועזיבה תקינים.',
           errMinNights: 'מינימום ההזמנה בצימר גראפה הוא 2 לילות. אנא בחרו תאריך עזיבה לפחות 2 לילות לאחר ההגעה.',
           errNights: 'מינימום ההזמנה הוא 2 לילות ביחידת האירוח.',
@@ -1526,8 +1543,8 @@
           checkIn: 'Check-in Date', checkOut: 'Check-out Date',
           s1GuestsTitle: 'Guests',
           s1GuestsSub: 'Adults and children age 5 and above only',
-          adultsLabel: 'Adults',
-          childrenLabel: 'Children (age 5+)',
+          adultsLabel: 'Adults (18+)',
+          childrenLabel: 'Children & Teens (ages 5-17)',
           childrenMeta: 'Children under age 5 are not accepted',
           s1SuiteTitle: 'Choose Your Suite',
           s1SuiteSub: 'Per night for 2 guests (extra guests in Family Suite)',
@@ -1599,6 +1616,10 @@
           capSwitchedBoth: 'More than 5 guests - Both Suites Together (up to 7 guests) selected automatically.',
           capExceeded: 'Maximum capacity across both suites is 7 guests.',
           openMenuBtn: 'Open Dinner Menu',
+          minorPolicyNote: 'Please note: Per our hosting policy, guests under age 18 cannot stay in a separate suite without an adult (18+).',
+          minorConfirmText: 'I confirm that an adult (18+) will stay in every suite occupied by guests under age 18.',
+          errMinorNoAdult: 'Per our hosting policy, guests under age 18 cannot stay in a separate suite without an adult (18+). Because this two-suite booking includes only one adult, it cannot be completed in this configuration.',
+          errMinorConfirm: 'To continue booking two suites with guests under age 18, please confirm that an adult (18+) will stay in every suite with minors.',
           errDates: 'Please choose valid check-in and check-out dates.',
           errMinNights: 'Minimum stay at GrappA is 2 nights. Please choose a check-out date at least 2 nights after check-in.',
           errNights: 'Minimum booking is 2 nights.',
@@ -1735,8 +1756,28 @@
             if (ex === 3) qty.extra3 = totalNights;
           }
         }
+        updateMinorSupervisionUI();
         syncQtyUI();
         calculateTotals();
+      }
+
+      function updateMinorSupervisionUI() {
+        const blockBanner = document.getElementById('minorBlockBanner');
+        const supBox = document.getElementById('minorSupervisionBox');
+        const needsBothWithMinors = (selectedSuite === 'both' && children > 0);
+        if (needsBothWithMinors && adults < 2) {
+          blockBanner.textContent = I18N[lang].errMinorNoAdult;
+          blockBanner.style.display = 'block';
+          supBox.style.display = 'none';
+        } else if (needsBothWithMinors && adults >= 2) {
+          blockBanner.style.display = 'none';
+          supBox.style.display = 'block';
+        } else {
+          blockBanner.style.display = 'none';
+          supBox.style.display = 'none';
+          const cb = document.getElementById('minorSupervisionCb');
+          if (cb) { cb.checked = false; }
+        }
       }
 
       function updateFromDates() {
@@ -1959,6 +2000,15 @@
           }
           if (qty.weekdayNights + qty.weekendNights < 2) {
             showError(I18N[lang].errNights);
+            return false;
+          }
+          if (selectedSuite === 'both' && children > 0 && adults < 2) {
+            showError(I18N[lang].errMinorNoAdult);
+            return false;
+          }
+          if (selectedSuite === 'both' && children > 0 && adults >= 2 && !document.getElementById('minorSupervisionCb').checked) {
+            document.getElementById('minorSupervisionTile').classList.add('invalid');
+            showError(I18N[lang].errMinorConfirm);
             return false;
           }
         }
