@@ -1780,6 +1780,88 @@
         }
       }
 
+      const hebrewFmt = (typeof Intl !== 'undefined' && Intl.DateTimeFormat)
+        ? new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long', year: 'numeric' })
+        : null;
+
+      function getHebrewParts(d) {
+        if (!hebrewFmt) return null;
+        try {
+          const parts = hebrewFmt.formatToParts(d);
+          let day = 0, month = '', year = 0;
+          parts.forEach(function (p) {
+            if (p.type === 'day') day = parseInt(p.value, 10);
+            if (p.type === 'month') month = p.value.toLowerCase();
+            if (p.type === 'year') year = parseInt(p.value, 10);
+          });
+          return { day: day, month: month, year: year };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function isHolidayOrVacationNight(d) {
+        // August (all month)
+        if (d.getMonth() === 7) return { he: 'חודש אוגוסט', en: 'August' };
+        // Dec 31
+        if (d.getMonth() === 11 && d.getDate() === 31) return { he: '31/12', en: 'Dec 31' };
+
+        const h = getHebrewParts(d);
+        if (!h) return null;
+
+        // Rosh Hashanah: Erev (29 Elul) + Day 1 night (1 Tishri)
+        if ((h.month === 'elul' && h.day === 29) || (h.month === 'tishri' && h.day === 1)) {
+          return { he: 'ראש השנה', en: 'Rosh Hashanah' };
+        }
+
+        // Yom Kippur through Simchat Torah: Erev Yom Kippur (9 Tishri) through Leil Simchat Torah (21 Tishri)
+        if (h.month === 'tishri' && h.day >= 9 && h.day <= 21) {
+          return { he: 'כיפור - סוכות - שמחת תורה', en: 'Yom Kippur - Sukkot - Simchat Torah' };
+        }
+
+        // Hanukkah: 8 nights starting Erev Hanukkah (24 Kislev)
+        for (let back = 0; back <= 7; back++) {
+          const prevH = getHebrewParts(new Date(d.getTime() - back * 86400000));
+          if (prevH && prevH.month === 'kislev' && prevH.day === 24) {
+            return { he: 'חנוכה', en: 'Hanukkah' };
+          }
+        }
+
+        // Passover including Isru Chag: 14 Nisan through 22 Nisan
+        if (h.month === 'nisan' && h.day >= 14 && h.day <= 22) {
+          return { he: 'פסח ואיסרו חג', en: 'Passover & Isru Chag' };
+        }
+
+        // Yom HaZikaron & Yom HaAtzmaut (with Israeli weekday shift rules)
+        if (h.month === 'iyar' && h.day >= 1 && h.day <= 7) {
+          let iyar5 = null;
+          for (let off = -5; off <= 5; off++) {
+            const cand = new Date(d.getTime() + off * 86400000);
+            const ch = getHebrewParts(cand);
+            if (ch && ch.month === 'iyar' && ch.day === 5) { iyar5 = cand; break; }
+          }
+          if (iyar5) {
+            let atz = new Date(iyar5.getTime());
+            const dow = iyar5.getDay();
+            if (dow === 5) atz = new Date(iyar5.getTime() - 86400000);       // Fri -> Thu (4 Iyar)
+            else if (dow === 6) atz = new Date(iyar5.getTime() - 2 * 86400000); // Sat -> Thu (3 Iyar)
+            else if (dow === 1) atz = new Date(iyar5.getTime() + 86400000);     // Mon -> Tue (6 Iyar)
+            const diffFromAtz = Math.round((d.getTime() - atz.getTime()) / 86400000);
+            // Night of Erev Yom HaZikaron (-2) and night of Erev Yom HaAtzmaut (-1)
+            if (diffFromAtz === -2 || diffFromAtz === -1) {
+              return { he: 'יום הזיכרון והעצמאות', en: 'Memorial & Independence Day' };
+            }
+          }
+        }
+
+        // Shavuot: Erev Shavuot (5 Sivan)
+        if (h.month === 'sivan' && h.day === 5) {
+          return { he: 'שבועות', en: 'Shavuot' };
+        }
+
+        return null;
+      }
+
       function updateFromDates() {
         const ci = document.getElementById('checkIn').value;
         const co = document.getElementById('checkOut').value;
@@ -1800,16 +1882,29 @@
         }
 
         let wd = 0, we = 0;
+        const matchedHolidays = [];
         for (let i = 0; i < diff; i++) {
-          const day = new Date(d1.getTime() + i * 86400000).getDay();
-          if (day >= 4) we++; else wd++;
+          const cur = new Date(d1.getTime() + i * 86400000);
+          const hol = isHolidayOrVacationNight(cur);
+          if (cur.getDay() >= 4 || hol) {
+            we++;
+            if (hol) {
+              const lbl = lang === 'he' ? hol.he : hol.en;
+              if (matchedHolidays.indexOf(lbl) === -1) matchedHolidays.push(lbl);
+            }
+          } else {
+            wd++;
+          }
         }
         qty.weekdayNights = Math.min(10, wd);
         qty.weekendNights = Math.min(10, we);
 
-        const txt = lang === 'he'
-          ? 'סה"כ ' + diff + ' לילות (' + wd + ' אמצע שבוע, ' + we + ' סופ"ש)'
-          : 'Total ' + diff + ' nights (' + wd + ' midweek, ' + we + ' weekend)';
+        const holSuffix = matchedHolidays.length > 0
+          ? (lang === 'he' ? ' - כולל תעריף חג: ' : ' - includes holiday rate: ') + matchedHolidays.join(', ')
+          : '';
+        const txt = (lang === 'he'
+          ? 'סה"כ ' + diff + ' לילות (' + wd + ' אמצע שבוע, ' + we + ' סופ"ש וחגים)'
+          : 'Total ' + diff + ' nights (' + wd + ' midweek, ' + we + ' weekend/holiday)') + holSuffix;
         document.getElementById('nightsSummaryText').textContent = txt;
         chip.style.display = 'flex';
 
