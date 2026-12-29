@@ -920,6 +920,7 @@
             <span class="material-symbols-outlined">nights_stay</span>
             <span id="nightsSummaryText"></span>
           </div>
+          <div class="error-banner" id="availErrorBanner" style="margin-top:12px;margin-bottom:0;"></div>
         </div>
 
         <div class="app-card">
@@ -1386,15 +1387,15 @@
     </div>
   </div>
 
-  <!-- Confirmation Preview Modal -->
+  <!-- Confirmation Modal -->
   <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-pill">
         <span class="material-symbols-outlined" style="font-size:18px;">check_circle</span>
-        <span data-i18n="modalBadge">תצוגה מקדימה - ההזמנה תקינה</span>
+        <span data-i18n="modalBadge">ההזמנה נשלחה בהצלחה</span>
       </div>
       <h3 style="margin:0 0 6px;font-size:22px;" data-i18n="modalTitle">סיכום ההזמנה</h3>
-      <p style="margin:0;font-size:14.5px;color:var(--text-secondary);" data-i18n="modalSub">כך תיראה ההזמנה שתישלח אליך מיד לאחר שנחבר את הטופס למייל ולטבלת ההזמנות.</p>
+      <p style="margin:0;font-size:14.5px;color:var(--text-secondary);" data-i18n="modalSub">אישור הזמנה נשלח לכתובת הדוא"ל שהזנתם. ניצור אתכם קשר בהקדם עם קישור מאובטח לאישור סופי.</p>
       <div class="receipt-box" id="receiptContent"></div>
       <div class="modal-actions">
         <button type="button" class="btn-back" id="printBtn" data-i18n="printBtn">הדפסה / PDF</button>
@@ -1403,6 +1404,7 @@
     </div>
   </div>
 
+  <script src="booking-config.js"></script>
   <script>
     (function () {
       'use strict';
@@ -1419,6 +1421,7 @@
         bfChild: 75
       };
 
+      const API_URL = (typeof window.GRAPPA_API_URL === 'string' && window.GRAPPA_API_URL.indexOf('http') === 0) ? window.GRAPPA_API_URL.trim() : '';
       const DISCOUNT_RATE = 0.0697675;
       const CREDIT_FEE_RATE = 0.03;
       const VALID_CODES = ['R3JhcHBhKw=='];
@@ -1430,6 +1433,8 @@
       let children = 0;
       let couponApplied = false;
       let appliedCode = '';
+      let isSubmitting = false;
+      let bookedRanges = { couples: [], family: [], loaded: false };
 
       const qty = {
         weekdayNights: 0,
@@ -1513,10 +1518,10 @@
           sigClear: 'ניקוי',
           barTotal: 'סה"כ משוער',
           barDiscActive: 'כולל הנחת קוד על הלינה',
-          backBtn: 'חזרה', nextBtn: 'המשך', submitBtn: 'אישור ושליחה',
-          modalBadge: 'תצוגה מקדימה - ההזמנה תקינה',
+          backBtn: 'חזרה', nextBtn: 'המשך', submitBtn: 'אישור ושליחה', sendingBtn: 'שולח הזמנה...',
+          modalBadge: 'ההזמנה נשלחה בהצלחה',
           modalTitle: 'סיכום ההזמנה',
-          modalSub: 'כך תיראה ההזמנה שתישלח אליך מיד לאחר שנחבר את הטופס למייל ולטבלת ההזמנות.',
+          modalSub: 'אישור הזמנה נשלח לכתובת הדוא"ל שהזנתם. ניצור אתכם קשר בהקדם עם קישור מאובטח לאישור סופי.',
           printBtn: 'הדפסה / PDF', closeBtn: 'סגירה',
           currency: '₪', perNight: 'ללילה',
           couponOk: 'קוד ההטבה הופעל בהצלחה (חל על הלינה בלבד).',
@@ -1532,6 +1537,9 @@
           errDates: 'אנא בחרו תאריכי הגעה ועזיבה תקינים.',
           errMinNights: 'מינימום ההזמנה בצימר גראפה הוא 2 לילות. אנא בחרו תאריך עזיבה לפחות 2 לילות לאחר ההגעה.',
           errNights: 'מינימום ההזמנה הוא 2 לילות ביחידת האירוח.',
+          errDateUnavailable: 'התאריכים שבחרתם אינם פנויים ביחידה זו. אנא בחרו תאריכים אחרים.',
+          errDateUnavailableAlt: 'התאריכים שבחרתם תפוסים ביחידה זו, אך היחידה השנייה פנויה בתאריכים אלו.',
+          errSendFailed: 'אירעה תקלה בשליחת ההזמנה. אנא נסו שוב בעוד רגע.',
           errFields: 'אנא השלימו את כל שדות החובה.',
           errId: 'מספר תעודת הזהות צריך להכיל 9 ספרות.',
           errTerms: 'יש לאשר את כל 7 תנאי האירוח לפני ההמשך.',
@@ -1608,10 +1616,10 @@
           sigClear: 'Clear',
           barTotal: 'Estimated Total',
           barDiscActive: 'Includes accommodation discount',
-          backBtn: 'Back', nextBtn: 'Continue', submitBtn: 'Confirm & Send',
-          modalBadge: 'Preview Mode - Validated',
+          backBtn: 'Back', nextBtn: 'Continue', submitBtn: 'Confirm & Send', sendingBtn: 'Sending booking...',
+          modalBadge: 'Booking Sent Successfully',
           modalTitle: 'Booking Summary',
-          modalSub: 'This is the summary that will be sent to your email and booking sheet once connected.',
+          modalSub: 'A confirmation email has been sent to your address. We will follow up shortly with a secure link for final confirmation.',
           printBtn: 'Print / PDF', closeBtn: 'Close',
           currency: 'ILS', perNight: '/ night',
           couponOk: 'Discount code applied (accommodation only).',
@@ -1627,6 +1635,9 @@
           errDates: 'Please choose valid check-in and check-out dates.',
           errMinNights: 'Minimum stay at GrappA is 2 nights. Please choose a check-out date at least 2 nights after check-in.',
           errNights: 'Minimum booking is 2 nights.',
+          errDateUnavailable: 'Your selected dates are unavailable for this suite. Please choose different dates.',
+          errDateUnavailableAlt: 'Your selected dates are booked for this suite, however the other suite is available.',
+          errSendFailed: 'There was an error sending your booking. Please try again in a moment.',
           errFields: 'Please fill in all required fields.',
           errId: 'ID number must contain 9 digits.',
           errTerms: 'Please accept all 7 stay terms to continue.',
@@ -1685,6 +1696,60 @@
         document.querySelectorAll('.extra-row').forEach(function (row) {
           row.style.display = showExtras ? 'flex' : 'none';
         });
+        updateAvailabilityBanner();
+      }
+
+      function rangesOverlap(s1, e1, s2, e2) {
+        return s1 < e2 && s2 < e1;
+      }
+
+      function isSuiteBooked(suiteKey, ci, co) {
+        const list = bookedRanges[suiteKey] || [];
+        return list.some(function (r) { return rangesOverlap(ci, co, r.start, r.end); });
+      }
+
+      function getAvailabilityConflict() {
+        if (!bookedRanges.loaded) return null;
+        const ci = document.getElementById('checkIn').value;
+        const co = document.getElementById('checkOut').value;
+        if (!ci || !co || co <= ci) return null;
+        const cBooked = isSuiteBooked('couples', ci, co);
+        const fBooked = isSuiteBooked('family', ci, co);
+        if (selectedSuite === 'couples' && cBooked) {
+          return (!fBooked) ? I18N[lang].errDateUnavailableAlt : I18N[lang].errDateUnavailable;
+        }
+        if (selectedSuite === 'family' && fBooked) {
+          return (!cBooked && (adults + children) <= 2) ? I18N[lang].errDateUnavailableAlt : I18N[lang].errDateUnavailable;
+        }
+        if (selectedSuite === 'both' && (cBooked || fBooked)) {
+          return I18N[lang].errDateUnavailable;
+        }
+        return null;
+      }
+
+      function updateAvailabilityBanner() {
+        const banner = document.getElementById('availErrorBanner');
+        if (!banner) return;
+        const msg = getAvailabilityConflict();
+        if (msg) {
+          banner.textContent = msg;
+          banner.style.display = 'block';
+        } else {
+          banner.style.display = 'none';
+        }
+      }
+
+      function loadLiveAvailability() {
+        if (!API_URL) return;
+        fetch(API_URL)
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res && res.ok) {
+              bookedRanges = { couples: res.couples || [], family: res.family || [], loaded: true };
+              updateAvailabilityBanner();
+            }
+          })
+          .catch(function () {});
       }
 
       function syncQtyUI() {
@@ -1913,6 +1978,7 @@
         chip.style.display = 'flex';
 
         syncGuestsAndExtras();
+        updateAvailabilityBanner();
       }
 
       // Guest counters (up to 7 guests across both suites)
@@ -2101,6 +2167,13 @@
             showError(I18N[lang].errNights);
             return false;
           }
+          const conflictMsg = getAvailabilityConflict();
+          if (conflictMsg) {
+            document.getElementById('checkIn').classList.add('invalid');
+            document.getElementById('checkOut').classList.add('invalid');
+            showError(conflictMsg);
+            return false;
+          }
           if (selectedSuite === 'both' && children > 0 && adults < 2) {
             showError(I18N[lang].errMinorNoAdult);
             return false;
@@ -2175,16 +2248,18 @@
       });
 
       document.getElementById('nextBtn').addEventListener('click', function () {
+        if (isSubmitting) return;
         if (!validateStep(currentStep)) return;
         if (currentStep < 5) {
           goToStep(currentStep + 1);
         } else {
-          openSummaryModal();
+          submitBooking();
         }
       });
 
       document.querySelectorAll('.step-tab').forEach(function (tab) {
         tab.addEventListener('click', function () {
+          if (isSubmitting) return;
           const target = Number(tab.getAttribute('data-step'));
           if (target < currentStep) {
             goToStep(target);
@@ -2194,7 +2269,95 @@
         });
       });
 
-      function openSummaryModal() {
+      function submitBooking() {
+        if (!API_URL) {
+          openSummaryModal('');
+          return;
+        }
+        isSubmitting = true;
+        const nextBtn = document.getElementById('nextBtn');
+        nextBtn.disabled = true;
+        nextBtn.style.opacity = '0.7';
+        document.getElementById('nextBtnText').textContent = I18N[lang].sendingBtn;
+        hideError();
+
+        const totals = calculateTotals();
+        const isHe = lang === 'he';
+        const suiteName = getSuiteLabel();
+        const payVal = document.querySelector('input[name="paymentMethod"]:checked').value;
+        const payNames = { cash: I18N[lang].payCash, bank: I18N[lang].payBank, bit: I18N[lang].payBit, credit: I18N[lang].payCredit };
+        const dinnerVal = document.querySelector('input[name="dinnerOption"]:checked').value;
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const addr = [
+          document.getElementById('street').value.trim(),
+          document.getElementById('city').value.trim(),
+          document.getElementById('zip').value.trim(),
+          document.getElementById('poBox').value.trim() ? (isHe ? 'ת.ד. ' : 'P.O. Box ') + document.getElementById('poBox').value.trim() : '',
+          document.getElementById('country').value.trim()
+        ].filter(Boolean).join(', ');
+
+        const payload = {
+          lang: lang,
+          firstName: firstName,
+          fullName: firstName + ' ' + lastName,
+          idNumber: document.getElementById('idNumber').value.replace(/\D/g, ''),
+          phone: document.getElementById('phone').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          address: addr,
+          suite: selectedSuite,
+          suiteLabel: suiteName,
+          checkIn: document.getElementById('checkIn').value,
+          checkOut: document.getElementById('checkOut').value,
+          weekdayNights: qty.weekdayNights,
+          weekendNights: qty.weekendNights,
+          adults: adults,
+          children: children,
+          accomSubtotal: totals.accomSubtotal,
+          couponCode: couponApplied ? appliedCode : '',
+          discountAmt: totals.discountAmt,
+          mealsSubtotal: totals.mealsSubtotal,
+          creditFee: totals.creditFee,
+          grandTotal: totals.grandTotal,
+          dinnerOption: dinnerVal,
+          menuUrl: new URL('dinner-menu.html', window.location.href).href,
+          paymentMethod: payVal,
+          paymentLabel: payNames[payVal],
+          notes: document.getElementById('notes').value.trim(),
+          signatureDataUrl: canvas.toDataURL('image/png')
+        };
+
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            isSubmitting = false;
+            nextBtn.disabled = false;
+            nextBtn.style.opacity = '';
+            document.getElementById('nextBtnText').textContent = I18N[lang].submitBtn;
+            if (res && res.ok) {
+              openSummaryModal(res.bookingRef || '');
+              loadLiveAvailability();
+            } else if (res && res.code === 'DATE_UNAVAILABLE') {
+              showError(I18N[lang].errDateUnavailable);
+              loadLiveAvailability();
+            } else {
+              showError(I18N[lang].errSendFailed);
+            }
+          })
+          .catch(function () {
+            isSubmitting = false;
+            nextBtn.disabled = false;
+            nextBtn.style.opacity = '';
+            document.getElementById('nextBtnText').textContent = I18N[lang].submitBtn;
+            showError(I18N[lang].errSendFailed);
+          });
+      }
+
+      function openSummaryModal(bookingRef) {
         const totals = calculateTotals();
         const isHe = lang === 'he';
         const esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
@@ -2215,6 +2378,9 @@
         ].filter(Boolean).join(', ');
 
         let html = '';
+        if (bookingRef) {
+          html += '<div style="margin-bottom:10px;font-size:17px;"><strong>' + (isHe ? 'מספר אסמכתא: ' : 'Booking Ref: ') + esc(bookingRef) + '</strong></div>';
+        }
         html += '<h4>' + (isHe ? 'פרטי האורח/ת' : 'Guest Details') + '</h4>';
         html += '<div>' + fullName + ' | ' + (isHe ? 'ת"ז: ' : 'ID: ') + idNum + '</div>';
         html += '<div>' + esc(document.getElementById('phone').value.trim()) + ' | ' + esc(document.getElementById('email').value.trim()) + '</div>';
@@ -2291,6 +2457,7 @@
       syncQtyUI();
       syncChoiceTiles();
       calculateTotals();
+      loadLiveAvailability();
     })();
   </script>
 </body>
