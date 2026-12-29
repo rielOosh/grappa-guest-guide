@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GrappA - סגנון 1: מגזין מדברי יוקרתי</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/png" href="./images/grappa_icon_192px.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-sand: #F5EFE6;
+            --bg-cream: #FCF9F4;
+            --bg-stone: #EAE1D3;
+            --ink-deep: #2B211B;
+            --ink-muted: #5C4D43;
+            --accent-bronze: #9C7248;
+            --accent-bronze-dark: #7C5834;
+            --line-soft: rgba(43, 33, 27, 0.14);
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: var(--bg-sand);
+            color: var(--ink-deep);
+            font-family: "Heebo", -apple-system, BlinkMacSystemFont, sans-serif;
+            padding-bottom: 76px;
+        }
+        .font-serif-editorial {
+            font-family: "Cormorant Garamond", "David", Georgia, serif;
+        }
+        .editorial-hero {
+            background: linear-gradient(155deg, #3A2C23 0%, #594436 45%, #8A6A4B 100%);
+            color: #FCF9F4;
+        }
+        .photo-editorial {
+            background: linear-gradient(135deg, #E7DCCB 0%, #D7C5AC 100%);
+            border: 1px solid var(--line-soft);
+        }
+        .btn-bronze {
+            background-color: var(--accent-bronze);
+            color: #FFFFFF;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+        .btn-bronze:hover { background-color: var(--accent-bronze-dark); }
+        .btn-ink {
+            background-color: var(--ink-deep);
+            color: #FCF9F4;
+            transition: opacity 0.2s ease;
+        }
+        .btn-ink:hover { opacity: 0.9; }
+        .cal-day {
+            height: 44px;
+            border-radius: 6px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+            border: 1px solid transparent;
+        }
+        .cal-free { background: #FCF9F4; color: #2B211B; cursor: pointer; }
+        .cal-free:hover { border-color: #9C7248; }
+        .cal-booked { background: rgba(153, 27, 27, 0.10); color: #991B1B; text-decoration: line-through; cursor: not-allowed; }
+        .cal-past { color: #A89A8E; opacity: 0.45; cursor: not-allowed; }
+        .cal-sel { background: #2B211B !important; color: #FCF9F4 !important; font-weight: 700; }
+        .cal-range { background: #E3D3BE !important; color: #2B211B !important; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Minimal Transparent-feel Top Bar -->
+    <header class="sticky top-0 z-40 bg-[#F5EFE6]/95 backdrop-blur-md border-b border-[#2B211B]/10">
+        <div class="max-w-6xl mx-auto px-5 py-3.5 flex items-center justify-between gap-4">
+            <a href="#top" class="flex items-center gap-3">
+                <img src="./images/grappa_icon_192px.png" alt="GrappA" class="w-10 h-10 rounded-full object-cover border border-[#2B211B]/15">
+                <div>
+                    <div class="font-serif-editorial text-2xl font-bold tracking-wide leading-none">GrappA</div>
+                    <div id="hdr-sub" class="text-sm text-[#5C4D43]">קיבוץ יהל · הערבה הדרומית</div>
+                </div>
+            </a>
+            <nav class="hidden md:flex items-center gap-7 text-base text-[#5C4D43]">
+                <a href="#suites" id="nav-1" class="hover:text-[#2B211B]">הסוויטות</a>
+                <a href="#culinary" id="nav-2" class="hover:text-[#2B211B]">קולינריה ומדבר</a>
+                <a href="#reviews" id="nav-3" class="hover:text-[#2B211B]">חוויות אורחים</a>
+                <a href="#booking" id="nav-4" class="hover:text-[#2B211B]">זמינות והזמנה</a>
+            </nav>
+            <div class="flex items-center gap-2.5">
+                <button id="lang-btn" type="button" class="px-3.5 py-2 rounded-full border border-[#2B211B]/25 text-sm font-medium hover:bg-[#EAE1D3]">EN</button>
+                <a href="#booking" id="hdr-cta" class="hidden sm:inline-flex items-center gap-1.5 px-5 py-2 rounded-full btn-ink text-sm font-medium">בקשת הזמנה</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Full-Bleed Editorial Hero -->
+    <section id="top" class="editorial-hero relative overflow-hidden">
+        <div class="max-w-6xl mx-auto px-5 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7 space-y-6">
+                <div id="hero-kicker" class="inline-flex items-center gap-2 text-sm tracking-widest uppercase text-[#E5CFAF]">
+                    <span>קיבוץ יהל · הערבה הדרומית · ציון 9.9</span>
+                </div>
+                <h1 id="hero-title" class="font-serif-editorial text-4xl sm:text-6xl font-bold leading-tight">
+                    שקט של מדבר, קולינריה ביתית ושתי סוויטות מול הרי אדום
+                </h1>
+                <p id="hero-desc" class="text-lg sm:text-xl text-[#F5EFE6]/90 leading-relaxed max-w-2xl">
+                    בפאתי קיבוץ יהל, מול המצוק והרי אדום, מחכות לכם שתי יחידות אירוח מוקפדות עם ג׳קוזי פרטי, מרפסת רחבה וארוחות בוקר הנאפות במקום בכל בוקר.
+                </p>
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <a href="#booking" id="hero-btn-1" class="px-7 py-3.5 rounded-full btn-bronze text-base font-medium inline-flex items-center gap-2">
+                        <span class="material-symbols-outlined text-xl">calendar_month</span>
+                        <span>בדיקת זמינות והזמנה ישירה</span>
+                    </a>
+                    <a href="#suites" id="hero-btn-2" class="px-7 py-3.5 rounded-full border border-[#FCF9F4]/40 text-[#FCF9F4] hover:bg-[#FCF9F4]/10 text-base font-medium">
+                        גלו את הסוויטות
+                    </a>
+                </div>
+            </div>
+            <div class="lg:col-span-5">
+                <div class="aspect-[4/5] rounded-2xl overflow-hidden border border-[#FCF9F4]/20 bg-[#2B211B]/40 flex flex-col items-center justify-center p-8 text-center space-y-3">
+                    <img src="./images/grappa_icon_512px.png" alt="GrappA" class="w-24 h-24 rounded-full shadow-lg border-2 border-[#E5CFAF]/40">
+                    <div id="hero-frame-title" class="font-serif-editorial text-2xl text-[#FCF9F4]">מקום לצילום שער רחב</div>
+                    <div id="hero-frame-sub" class="text-base text-[#E5CFAF]/90">תמונת המרפסת מול הרי אדום או שקיעה במדבר תופיע כאן במלוא העוצמה</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Editorial Numbers Strip -->
+    <section class="bg-[#FCF9F4] border-b border-[#2B211B]/10">
+        <div id="stats-strip" class="max-w-6xl mx-auto px-5 py-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center"></div>
+    </section>
+
+    <!-- Alternating Full-Width Suite Chapters -->
+    <section id="suites" class="max-w-6xl mx-auto px-5 py-16 sm:py-24 space-y-20">
+        <div class="max-w-2xl space-y-3">
+            <div id="suites-kicker" class="text-sm font-medium tracking-widest text-[#9C7248]">המרחב הפרטי שלכם</div>
+            <h2 id="suites-title" class="font-serif-editorial text-3xl sm:text-5xl font-bold">שתי סוויטות בלבד, תשומת לב מלאה לכל פרט</h2>
+        </div>
+
+        <!-- Chapter 1: Couples' Suite -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-6 aspect-[4/3] rounded-2xl photo-editorial flex flex-col items-center justify-center p-8 text-center space-y-2">
+                <span class="material-symbols-outlined text-4xl text-[#9C7248]">photo_camera</span>
+                <div class="font-serif-editorial text-2xl font-bold">Couples' Suite</div>
+                <div id="c-ph" class="text-base text-[#5C4D43]">גלריית צילומים מלאה לסוויטה הזוגית</div>
+            </div>
+            <div class="lg:col-span-6 space-y-5">
+                <div id="c-meta" class="text-sm font-medium tracking-wider text-[#9C7248]">22 מ״ר · עד 2 אורחים · קומה ראשונה</div>
+                <h3 class="font-serif-editorial text-3xl sm:text-4xl font-bold">Couples' Suite</h3>
+                <p id="c-desc" class="text-lg text-[#5C4D43] leading-relaxed">
+                    מפלט שקט לזוגות בלב הערבה - מיטה זוגית גדולה עם מזרן אורתופדי, שכבת נוחות ומצעי כותנה סאטן, ג׳קוזי מפנק, מטבחון עם מכונת אספרסו ומרפסת מול הרי אדום.
+                </p>
+                <ul id="c-list" class="space-y-2.5 text-base text-[#2B211B] border-t border-[#2B211B]/10 pt-4"></ul>
+                <div class="pt-2">
+                    <button type="button" onclick="pickSuite('couples')" id="c-btn" class="px-6 py-3 rounded-full btn-ink text-base font-medium inline-flex items-center gap-2">
+                        <span>בדיקת תאריכים ל-Couples' Suite</span>
+                        <span class="material-symbols-outlined text-lg">arrow_downward</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 2: Family Suite -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-6 lg:order-2 aspect-[4/3] rounded-2xl photo-editorial flex flex-col items-center justify-center p-8 text-center space-y-2">
+                <span class="material-symbols-outlined text-4xl text-[#9C7248]">photo_camera</span>
+                <div class="font-serif-editorial text-2xl font-bold">Family Suite</div>
+                <div id="f-ph" class="text-base text-[#5C4D43]">גלריית צילומים מלאה לסוויטה המשפחתית</div>
+            </div>
+            <div class="lg:col-span-6 lg:order-1 space-y-5">
+                <div id="f-meta" class="text-sm font-medium tracking-wider text-[#9C7248]">39 מ״ר · עד 5 אורחים · חדר שינה + סלון</div>
+                <h3 class="font-serif-editorial text-3xl sm:text-4xl font-bold">Family Suite</h3>
+                <p id="f-desc" class="text-lg text-[#5C4D43] leading-relaxed">
+                    מרחב משפחתי מרווח ונפרד שבו כולם ישנים בנוחות אמיתית - חדר שינה להורים, וסלון עם ספה הנפתחת למיטה זוגית וכורסה הנפתחת למיטת יחיד, שתיהן עם שכבת נוחות איכותית.
+                </p>
+                <ul id="f-list" class="space-y-2.5 text-base text-[#2B211B] border-t border-[#2B211B]/10 pt-4"></ul>
+                <div class="pt-2">
+                    <button type="button" onclick="pickSuite('family')" id="f-btn" class="px-6 py-3 rounded-full btn-ink text-base font-medium inline-flex items-center gap-2">
+                        <span>בדיקת תאריכים ל-Family Suite</span>
+                        <span class="material-symbols-outlined text-lg">arrow_downward</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Culinary & Desert Editorial Band -->
+    <section id="culinary" class="bg-[#2B211B] text-[#FCF9F4] py-16 sm:py-24">
+        <div class="max-w-6xl mx-auto px-5 space-y-12">
+            <div class="max-w-2xl space-y-3">
+                <div id="cul-kicker" class="text-sm tracking-widest text-[#E5CFAF]">קולינריה וטבע</div>
+                <h2 id="cul-title" class="font-serif-editorial text-3xl sm:text-5xl font-bold">נופש קולינרי באירוח אישי</h2>
+                <p id="cul-desc" class="text-lg text-[#F5EFE6]/85 leading-relaxed">
+                    לחמים שנאפים במקום, מתבלים שנרקחים בקפידה ואפשרות לארוחות ערב עשירות בתיאום מראש - לצד בריכת הקיבוץ בעונה, טיפולי ספא ומסלולי מדבר בתוליים.
+                </p>
+            </div>
+            <div id="cul-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8 border-t border-[#FCF9F4]/15 pt-10"></div>
+        </div>
+    </section>
+
+    <!-- Editorial Quotes -->
+    <section id="reviews" class="bg-[#FCF9F4] py-16 sm:py-20 border-b border-[#2B211B]/10">
+        <div class="max-w-6xl mx-auto px-5 space-y-10">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <div id="rev-kicker" class="text-sm font-medium text-[#9C7248]">37 חוות דעת מאומתות</div>
+                    <h2 id="rev-title" class="font-serif-editorial text-3xl sm:text-4xl font-bold">אורחים שהתארחו אצלנו</h2>
+                </div>
+                <div id="rev-score" class="font-serif-editorial text-3xl font-bold text-[#9C7248]">9.9 / 10</div>
+            </div>
+            <div id="rev-list" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+        </div>
+    </section>
+
+    <!-- Direct Booking Calendar -->
+    <section id="booking" class="max-w-6xl mx-auto px-5 py-16 sm:py-24 space-y-8">
+        <div class="max-w-2xl space-y-2">
+            <div id="bk-kicker" class="text-sm font-medium text-[#9C7248]">הזמנה ישירה ללא עמלות</div>
+            <h2 id="bk-title" class="font-serif-editorial text-3xl sm:text-5xl font-bold">בדקו זמינות ושלחו בקשה</h2>
+            <p id="bk-sub" class="text-base text-[#5C4D43]">הלוח מותאם לסנכרון אוטומטי מול יומן בוקינג - הבקשה מגיעה אלינו לאישור אישי.</p>
+        </div>
+
+        <div class="bg-[#FCF9F4] rounded-2xl border border-[#2B211B]/12 p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="inline-flex rounded-full bg-[#EAE1D3] p-1 gap-1">
+                    <button type="button" id="t-couples" onclick="setUnit('couples')" class="px-5 py-2 rounded-full text-base font-medium">Couples' Suite</button>
+                    <button type="button" id="t-family" onclick="setUnit('family')" class="px-5 py-2 rounded-full text-base font-medium">Family Suite</button>
+                </div>
+                <span id="bk-hours" class="text-sm text-[#5C4D43]">צ׳ק-אין 15:00 - 22:00 · צ׳ק-אאוט עד 11:00</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <button type="button" onclick="moveMonth(-1)" class="w-10 h-10 rounded-full border border-[#2B211B]/20 flex items-center justify-center"><span id="p-ic" class="material-symbols-outlined">chevron_right</span></button>
+                        <div id="cal-title" class="font-serif-editorial text-2xl font-bold"></div>
+                        <button type="button" onclick="moveMonth(1)" class="w-10 h-10 rounded-full border border-[#2B211B]/20 flex items-center justify-center"><span id="n-ic" class="material-symbols-outlined">chevron_left</span></button>
+                    </div>
+                    <div id="cal-wk" class="grid grid-cols-7 gap-1.5 text-center text-sm font-medium text-[#5C4D43]"></div>
+                    <div id="cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+                    <div class="flex flex-wrap gap-4 text-sm text-[#5C4D43] pt-2">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#FCF9F4] border border-[#2B211B]/25"></span><span id="lg-1">פנוי</span></span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#991B1B]/15"></span><span id="lg-2">תפוס</span></span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#2B211B]"></span><span id="lg-3">בחירה שלכם</span></span>
+                    </div>
+                </div>
+
+                <form onsubmit="submitReq(event)" class="lg:col-span-6 space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label id="l-in" class="block text-sm font-medium text-[#5C4D43] mb-1">צ׳ק-אין</label>
+                            <input id="f-in" type="text" readonly class="w-full px-4 py-2.5 rounded-xl bg-[#F5EFE6] border border-[#2B211B]/15 text-base">
+                        </div>
+                        <div>
+                            <label id="l-out" class="block text-sm font-medium text-[#5C4D43] mb-1">צ׳ק-אאוט</label>
+                            <input id="f-out" type="text" readonly class="w-full px-4 py-2.5 rounded-xl bg-[#F5EFE6] border border-[#2B211B]/15 text-base">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label id="l-guests" class="block text-sm font-medium text-[#5C4D43] mb-1">אורחים</label>
+                            <select id="f-guests" class="w-full px-4 py-2.5 rounded-xl bg-[#F5EFE6] border border-[#2B211B]/15 text-base"></select>
+                        </div>
+                        <div>
+                            <label id="l-phone" class="block text-sm font-medium text-[#5C4D43] mb-1">טלפון</label>
+                            <input id="f-phone" type="tel" required placeholder="050-0000000" class="w-full px-4 py-2.5 rounded-xl bg-[#F5EFE6] border border-[#2B211B]/15 text-base">
+                        </div>
+                    </div>
+                    <div>
+                        <label id="l-name" class="block text-sm font-medium text-[#5C4D43] mb-1">שם מלא</label>
+                        <input id="f-name" type="text" required class="w-full px-4 py-2.5 rounded-xl bg-[#F5EFE6] border border-[#2B211B]/15 text-base">
+                    </div>
+                    <button type="submit" id="f-submit" class="w-full py-3.5 rounded-full btn-bronze text-base font-medium">שליחת בקשת הזמנה לאישור</button>
+                    <div id="f-res" class="hidden p-4 rounded-xl bg-[#F5EFE6] border border-[#9C7248] text-base whitespace-pre-line"></div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="max-w-6xl mx-auto px-5 pb-10 text-center text-sm text-[#5C4D43] border-t border-[#2B211B]/10 pt-8">
+        <div class="font-serif-editorial text-2xl font-bold text-[#2B211B]">GrappA · קיבוץ יהל</div>
+        <div id="ft-line" class="mt-1">בית ראשון במולדת 144, קיבוץ יהל · כ-40 דקות מאילת · ללא עישון וללא חיות מחמד</div>
+    </footer>
+
+    <!-- Floating Design Comparison Switcher -->
+    <div class="fixed bottom-3 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
+        <div class="pointer-events-auto bg-[#1E2328]/95 text-white backdrop-blur-md rounded-full px-2 py-1.5 shadow-2xl border border-white/15 flex items-center gap-1 text-xs sm:text-sm overflow-x-auto max-w-full">
+            <a href="./index.html" class="px-3 py-1.5 rounded-full hover:bg-white/10 whitespace-nowrap">מקורי</a>
+            <a href="./style1.html" class="px-3 py-1.5 rounded-full bg-[#E2E4A8] text-[#1E2328] font-bold whitespace-nowrap">1. מגזין מדברי</a>
+            <a href="./style2.html" class="px-3 py-1.5 rounded-full hover:bg-white/10 whitespace-nowrap">2. מלון קלאסי</a>
+            <a href="./style3.html" class="px-3 py-1.5 rounded-full hover:bg-white/10 whitespace-nowrap">3. אירוח אישי</a>
+        </div>
+    </div>
+
+    <script>
+        let lang = 'he', unit = 'couples';
+        const today = new Date();
+        let vy = today.getFullYear(), vm = today.getMonth(), ci = null, co = null;
+        const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        const fmt = s => s ? s.split('-').reverse().join('/') : '';
+        const BOOKED = { couples: new Set(), family: new Set() };
+        [3,4,5,12,13,20,21].forEach(o => BOOKED.couples.add(iso(new Date(today.getFullYear(), today.getMonth(), today.getDate()+o))));
+        [2,3,10,11,18,19,25].forEach(o => BOOKED.family.add(iso(new Date(today.getFullYear(), today.getMonth(), today.getDate()+o))));
+
+        const T = {
+            he: {
+                hdrSub: 'קיבוץ יהל · הערבה הדרומית', nav1: 'הסוויטות', nav2: 'קולינריה ומדבר', nav3: 'חוויות אורחים', nav4: 'זמינות והזמנה', hdrCta: 'בקשת הזמנה', langBtn: 'EN',
+                kicker: 'קיבוץ יהל · הערבה הדרומית · ציון 9.9',
+                title: 'שקט של מדבר, קולינריה ביתית ושתי סוויטות מול הרי אדום',
+                desc: 'בפאתי קיבוץ יהל, מול המצוק והרי אדום, מחכות לכם שתי יחידות אירוח מוקפדות עם ג׳קוזי פרטי, מרפסת רחבה וארוחות בוקר הנאפות במקום בכל בוקר.',
+                b1: 'בדיקת זמינות והזמנה ישירה', b2: 'גלו את הסוויטות',
+                ft1: 'מקום לצילום שער רחב', ft2: 'תמונת המרפסת מול הרי אדום או שקיעה במדבר תופיע כאן במלוא העוצמה',
+                stats: [['9.9', 'ציון אורחים מאומת'], ['10.0', 'אירוח וניקיון'], ['2', 'סוויטות בוטיק בלבד'], ['40 דק׳', 'צפונית לאילת']],
+                sk: 'המרחב הפרטי שלכם', st: 'שתי סוויטות בלבד, תשומת לב מלאה לכל פרט',
+                cPh: 'גלריית צילומים מלאה לסוויטה הזוגית', cMeta: '22 מ״ר · עד 2 אורחים · קומה ראשונה',
+                cDesc: 'מפלט שקט לזוגות בלב הערבה - מיטה זוגית גדולה עם מזרן אורתופדי, שכבת נוחות ומצעי כותנה סאטן, ג׳קוזי מפנק, מטבחון עם מכונת אספרסו ומרפסת מול הרי אדום.',
+                cList: ['ג׳קוזי פרטי בחדר הרחצה', 'מטבחון מאובזר מלא + מכונת אספרסו ומקציף', 'מרפסת פרטית מול הרי אדום + עמדת ברביקיו', 'טלוויזיה חכמה עם YES ו-WiFi מהיר (98 Mbps)'],
+                cBtn: "בדיקת תאריכים ל-Couples' Suite",
+                fPh: 'גלריית צילומים מלאה לסוויטה המשפחתית', fMeta: '39 מ״ר · עד 5 אורחים · חדר שינה + סלון',
+                fDesc: 'מרחב משפחתי מרווח ונפרד שבו כולם ישנים בנוחות אמיתית - חדר שינה להורים, וסלון עם ספה הנפתחת למיטה זוגית וכורסה הנפתחת למיטת יחיד, שתיהן עם שכבת נוחות איכותית.',
+                fList: ['חדר שינה נפרד עם מזרן אורתופדי ושכבת נוחות', 'ספה נפתחת למיטה זוגית + כורסה נפתחת ליחיד (שתיהן עם שכבת נוחות)', 'ג׳קוזי פרטי, מטבחון מאובזר ומרפסת עם ברביקיו', 'טלוויזיה חכמה עם YES בכל חדר + WiFi מהיר'],
+                fBtn: 'בדיקת תאריכים ל-Family Suite',
+                culK: 'קולינריה וטבע', culT: 'נופש קולינרי באירוח אישי',
+                culD: 'לחמים שנאפים במקום, מתבלים שנרקחים בקפידה ואפשרות לארוחות ערב עשירות בתיאום מראש - לצד בריכת הקיבוץ בעונה, טיפולי ספא ומסלולי מדבר בתוליים.',
+                culItems: [
+                    ['בוקר של לחמים טריים', 'ארוחות בוקר עשירות מחומרי גלם משובחים, לחמים שנאפים במקום ומתבלים ביתיים.'],
+                    ['ארוחות ערב בהזמנה', 'אפשרות לארוחות ערב יוקרתיות בתיאום מראש, או ברביקיו פרטי במרפסת מול המצוק.'],
+                    ['המדבר והקיבוץ', 'בריכה גדולה בעונה, טיפולי ספא, שבילי הבולבוס, נחל יעלון, פארק תמנע והקניון האדום.']
+                ],
+                revK: '37 חוות דעת מאומתות', revT: 'אורחים שהתארחו אצלנו',
+                revs: [
+                    ['שרון · ישראל', 'היחידה מאוד נקייה, העיצוב מקסים, הכל בחן וטוב טעם. המרפסת מדהימה וארוחת הבוקר מעולה ומגוונת.'],
+                    ['טל · ישראל', 'נוף מדהים למדבר, שקט, מאובזר בסטנדרט גבוה מאוד (ג׳קוזי בחדר, מכונת קפה ומקציף). מארח מסביר פנים וקשוב.'],
+                    ['יואב · ישראל', 'רמת תחזוקה וגימור יוצאים מן הכלל. גיא בעל הבית דאג לנו לכל דבר קטן כגדול. מומלץ בחום!']
+                ],
+                bkK: 'הזמנה ישירה ללא עמלות', bkT: 'בדקו זמינות ושלחו בקשה', bkS: 'הלוח מותאם לסנכרון אוטומטי מול יומן בוקינג - הבקשה מגיעה אלינו לאישור אישי.',
+                bkH: 'צ׳ק-אין 15:00 - 22:00 · צ׳ק-אאוט עד 11:00',
+                wk: ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'], mo: ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],
+                lg: ['פנוי','תפוס','בחירה שלכם'], lIn: 'צ׳ק-אין', lOut: 'צ׳ק-אאוט', lG: 'אורחים', lP: 'טלפון', lN: 'שם מלא', sub: 'שליחת בקשת הזמנה לאישור',
+                gLbl: n => n === 1 ? 'אורח/ת 1' : `${n} אורחים`,
+                ft: 'בית ראשון במולדת 144, קיבוץ יהל · כ-40 דקות מאילת · ללא עישון וללא חיות מחמד'
+            },
+            en: {
+                hdrSub: 'Kibbutz Yahel · Southern Arava', nav1: 'Suites', nav2: 'Culinary & Desert', nav3: 'Guest Notes', nav4: 'Availability', hdrCta: 'Request Stay', langBtn: 'עב',
+                kicker: 'Kibbutz Yahel · Southern Arava · Rated 9.9',
+                title: 'Desert Stillness, Homemade Cuisine & Two Suites Facing the Edom Mountains',
+                desc: 'On the quiet edge of Kibbutz Yahel, two thoughtfully crafted boutique suites await with private spa jacuzzis, desert-view balconies, and freshly baked morning breakfasts.',
+                b1: 'Check Availability & Request', b2: 'Explore the Suites',
+                ft1: 'Wide Editorial Cover Photo', ft2: 'Your signature Edom Mountains terrace or desert sunset shot takes center stage here',
+                stats: [['9.9', 'Verified Guest Score'], ['10.0', 'Host & Cleanliness'], ['2', 'Private Suites Only'], ['40 min', 'North of Eilat']],
+                sk: 'Your Private Space', st: 'Just Two Suites, Unhurried Attention to Every Detail',
+                cPh: "Full gallery for Couples' Suite", cMeta: '22 m² · Up to 2 Guests · First Floor',
+                cDesc: 'A quiet Arava retreat for couples - large double bed with orthopedic mattress, comfort topper & cotton satin linens, private jacuzzi, espresso kitchenette, and Edom Mountains terrace.',
+                cList: ['Private bathroom with spa jacuzzi', 'Equipped kitchenette with espresso machine & frother', 'Balcony facing the Edom Mountains & BBQ station', 'Smart TV with YES & fast WiFi (98 Mbps)'],
+                cBtn: "Check Couples' Suite Dates",
+                fPh: 'Full gallery for Family Suite', fMeta: '39 m² · Up to 5 Guests · Bedroom + Living Room',
+                fDesc: 'A generous family suite where everyone sleeps comfortably - separate main bedroom, plus a living room with a pull-out double sofa bed and single armchair bed, both upgraded with comfort toppers.',
+                fList: ['Separate bedroom with orthopedic mattress & comfort topper', 'Pull-out double sofa bed + single armchair bed (both with comfort toppers)', 'Private jacuzzi, full kitchenette & BBQ terrace', 'Smart TV with YES in every room & fast WiFi'],
+                fBtn: 'Check Family Suite Dates',
+                culK: 'Culinary & Desert', culT: 'A Culinary Retreat Hosted Personally',
+                culD: 'Breads baked on-site, carefully crafted spreads, and optional gourmet dinners by advance reservation - paired with the seasonal kibbutz pool, spa treatments, and untouched desert trails.',
+                culItems: [
+                    ['Freshly Baked Mornings', 'Rich breakfasts crafted from fine ingredients, breads baked on-site, and homemade spreads.'],
+                    ['Gourmet Dinners by Request', 'Reserve an evening dinner menu in advance, or enjoy your private terrace BBQ facing the cliffs.'],
+                    ['Desert & Kibbutz Life', 'Seasonal outdoor pool, spa massages, Bulbus trails, Nahal Yaalon, Timna Park & Red Canyon.']
+                ],
+                revK: '37 Verified Reviews', revT: 'Words from Past Guests',
+                revs: [
+                    ['Daniel · France', 'We appreciated the quietness of the place and the surrounding beauty of the Arava valley. Resting on the terrace facing the cliff was delightful.'],
+                    ['Yaron · Israel', 'High quality family unit, fully equipped and highly maintained. The owner was very responsive for any question or need.'],
+                    ['Avi · United States', 'Guy the host was super attentive, house was wonderful. Plenty of room, nice desert view, convenient pool and great hiking trails.']
+                ],
+                bkK: 'Direct Request · Zero Commissions', bkT: 'Check Availability & Request Your Dates', bkS: 'Built for automatic calendar sync - your request goes straight to us for personal confirmation.',
+                bkH: 'Check-in 15:00 - 22:00 · Check-out by 11:00',
+                wk: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], mo: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+                lg: ['Available','Booked','Selected'], lIn: 'Check-in', lOut: 'Check-out', lG: 'Guests', lP: 'Phone', lN: 'Full Name', sub: 'Send Booking Request for Approval',
+                gLbl: n => n === 1 ? '1 Guest' : `${n} Guests`,
+                ft: 'Beit Rishon BaMoledet 144, Kibbutz Yahel · ~40 min from Eilat · Non-smoking, no pets'
+            }
+        };
+
+        document.getElementById('lang-btn').onclick = () => { lang = lang === 'he' ? 'en' : 'he'; render(); };
+        function pickSuite(u) { setUnit(u); document.getElementById('booking').scrollIntoView({behavior:'smooth'}); }
+        function setUnit(u) { unit = u; ci = co = null; document.getElementById('f-res').classList.add('hidden'); render(); }
+        function moveMonth(d) { vm += d; if (vm > 11) { vm = 0; vy++; } if (vm < 0) { vm = 11; vy--; } renderCal(); }
+
+        function render() {
+            const c = T[lang], isHe = lang === 'he';
+            document.documentElement.lang = lang; document.documentElement.dir = isHe ? 'rtl' : 'ltr';
+            const s = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+            s('hdr-sub', c.hdrSub); s('nav-1', c.nav1); s('nav-2', c.nav2); s('nav-3', c.nav3); s('nav-4', c.nav4); s('hdr-cta', c.hdrCta); s('lang-btn', c.langBtn);
+            s('hero-kicker', c.kicker); s('hero-title', c.title); s('hero-desc', c.desc);
+            document.getElementById('hero-btn-1').querySelector('span:last-child').textContent = c.b1; s('hero-btn-2', c.b2);
+            s('hero-frame-title', c.ft1); s('hero-frame-sub', c.ft2);
+            document.getElementById('stats-strip').innerHTML = c.stats.map(([n, l]) => `<div><div class="font-serif-editorial text-3xl sm:text-4xl font-bold text-[#9C7248]">${n}</div><div class="text-sm text-[#5C4D43] mt-1">${l}</div></div>`).join('');
+            s('suites-kicker', c.sk); s('suites-title', c.st);
+            s('c-ph', c.cPh); s('c-meta', c.cMeta); s('c-desc', c.cDesc);
+            document.getElementById('c-list').innerHTML = c.cList.map(x => `<li class="flex items-center gap-2"><span class="text-[#9C7248]">•</span><span>${x}</span></li>`).join('');
+            document.getElementById('c-btn').querySelector('span:first-child').textContent = c.cBtn;
+            s('f-ph', c.fPh); s('f-meta', c.fMeta); s('f-desc', c.fDesc);
+            document.getElementById('f-list').innerHTML = c.fList.map(x => `<li class="flex items-center gap-2"><span class="text-[#9C7248]">•</span><span>${x}</span></li>`).join('');
+            document.getElementById('f-btn').querySelector('span:first-child').textContent = c.fBtn;
+            s('cul-kicker', c.culK); s('cul-title', c.culT); s('cul-desc', c.culD);
+            document.getElementById('cul-grid').innerHTML = c.culItems.map(([t, d]) => `<div class="space-y-2"><h3 class="font-serif-editorial text-2xl font-bold text-[#E5CFAF]">${t}</h3><p class="text-base text-[#F5EFE6]/85 leading-relaxed">${d}</p></div>`).join('');
+            s('rev-kicker', c.revK); s('rev-title', c.revT);
+            document.getElementById('rev-list').innerHTML = c.revs.map(([a, q]) => `<div class="space-y-3 border-t border-[#2B211B]/15 pt-5"><p class="text-base text-[#5C4D43] leading-relaxed">"${q}"</p><div class="text-sm font-bold text-[#2B211B]">${a}</div></div>`).join('');
+            s('bk-kicker', c.bkK); s('bk-title', c.bkT); s('bk-sub', c.bkS); s('bk-hours', c.bkH);
+            s('lg-1', c.lg[0]); s('lg-2', c.lg[1]); s('lg-3', c.lg[2]);
+            s('l-in', c.lIn); s('l-out', c.lOut); s('l-guests', c.lG); s('l-phone', c.lP); s('l-name', c.lN); s('f-submit', c.sub); s('ft-line', c.ft);
+            document.getElementById('p-ic').textContent = isHe ? 'chevron_right' : 'chevron_left';
+            document.getElementById('n-ic').textContent = isHe ? 'chevron_left' : 'chevron_right';
+            document.getElementById('t-couples').className = unit === 'couples' ? 'px-5 py-2 rounded-full text-base font-medium btn-ink' : 'px-5 py-2 rounded-full text-base font-medium text-[#5C4D43]';
+            document.getElementById('t-family').className = unit === 'family' ? 'px-5 py-2 rounded-full text-base font-medium btn-ink' : 'px-5 py-2 rounded-full text-base font-medium text-[#5C4D43]';
+            const sel = document.getElementById('f-guests'), maxG = unit === 'couples' ? 2 : 5;
+            sel.innerHTML = ''; for (let i = 1; i <= maxG; i++) { const o = document.createElement('option'); o.value = i; o.textContent = c.gLbl(i); sel.appendChild(o); }
+            sel.value = Math.min(2, maxG);
+            renderCal();
+        }
+
+        function renderCal() {
+            const c = T[lang];
+            document.getElementById('cal-title').textContent = `${c.mo[vm]} ${vy}`;
+            document.getElementById('cal-wk').innerHTML = c.wk.map(w => `<div>${w}</div>`).join('');
+            const first = new Date(vy, vm, 1).getDay(), days = new Date(vy, vm + 1, 0).getDate(), tIso = iso(today), bSet = BOOKED[unit];
+            const g = document.getElementById('cal-grid'); g.innerHTML = '';
+            for (let i = 0; i < first; i++) g.appendChild(document.createElement('div'));
+            for (let d = 1; d <= days; d++) {
+                const cur = `${vy}-${String(vm+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const b = document.createElement('button'); b.type = 'button'; b.textContent = d;
+                if (cur < tIso) { b.className = 'cal-day cal-past'; b.disabled = true; }
+                else if (bSet.has(cur)) { b.className = 'cal-day cal-booked'; b.disabled = true; }
+                else {
+                    let cls = 'cal-day cal-free';
+                    if (cur === ci || cur === co) cls += ' cal-sel';
+                    else if (ci && co && cur > ci && cur < co) cls += ' cal-range';
+                    b.className = cls;
+                    b.onclick = () => {
+                        if (!ci || (ci && co) || cur <= ci) { ci = cur; co = null; } else { co = cur; }
+                        document.getElementById('f-in').value = fmt(ci);
+                        document.getElementById('f-out').value = fmt(co);
+                        renderCal();
+                    };
+                }
+                g.appendChild(b);
+            }
+            document.getElementById('f-in').value = fmt(ci);
+            document.getElementById('f-out').value = fmt(co);
+        }
+
+        function submitReq(e) {
+            e.preventDefault();
+            const box = document.getElementById('f-res'); box.classList.remove('hidden');
+            if (!ci || !co) { box.textContent = lang === 'he' ? 'אנא בחרו תאריכים ביומן תחילה.' : 'Please select dates on the calendar first.'; return; }
+            const sn = unit === 'couples' ? "Couples' Suite" : 'Family Suite';
+            box.textContent = lang === 'he'
+                ? `הדמיית בקשה מוכנה!\n${sn} | ${fmt(ci)} - ${fmt(co)} | ${document.getElementById('f-guests').value} אורחים\n${document.getElementById('f-name').value} (${document.getElementById('f-phone').value})`
+                : `Preview request ready!\n${sn} | ${fmt(ci)} - ${fmt(co)} | ${document.getElementById('f-guests').value} guests\n${document.getElementById('f-name').value} (${document.getElementById('f-phone').value})`;
+        }
+
+        render();
+    </script>
+</body>
+</html>
