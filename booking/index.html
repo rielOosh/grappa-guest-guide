@@ -1,0 +1,2949 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#E6E8EA" id="theme-color-meta">
+  <title>GrappA - הזמנת אירוח</title>
+  <link rel="icon" type="image/png" href="images/grappa_icon_192px.png">
+  <link rel="apple-touch-icon" href="images/grappa_icon_192px.png">
+
+  <script>
+    (function () {
+      // Astronomical sunrise/sunset for Kibbutz Yahel (30.085N, 35.126E)
+      function isYahelDaylight(d) {
+        var lat = 30.085, lon = 35.126, rad = Math.PI / 180, deg = 180 / Math.PI;
+        var startOfYear = Date.UTC(d.getUTCFullYear(), 0, 1);
+        var utcMidnight = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+        var dayOfYear = Math.floor((utcMidnight - startOfYear) / 86400000) + 1;
+        var gamma = (2 * Math.PI / 365) * (dayOfYear - 1);
+        var eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+        var decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+        var cosHa = (Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl))) - Math.tan(lat * rad) * Math.tan(decl);
+        var haDeg = Math.acos(Math.max(-0.999, Math.min(0.999, cosHa))) * deg;
+        var sunriseMs = utcMidnight + Math.round((720 - 4 * (lon + haDeg) - eqTime) * 60000);
+        var sunsetMs = utcMidnight + Math.round((720 - 4 * (lon - haDeg) - eqTime) * 60000);
+        var nowMs = d.getTime();
+        return nowMs >= sunriseMs && nowMs < sunsetMs;
+      }
+      try {
+        var saved = localStorage.getItem('grappa_booking_theme');
+        var theme = saved || (isYahelDaylight(new Date()) ? 'day' : 'night');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('theme-color-meta');
+        if (meta) meta.content = theme === 'night' ? '#5B5F64' : '#E6E8EA';
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Secular+One&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-canvas: #E6E8EA;
+      --surface-card: #FFFFFF;
+      --surface-elevated: #F7F8FA;
+      --surface-subtle: #EAEDF0;
+      --surface-glass: rgba(255, 255, 255, 0.94);
+
+      --border-hairline: rgba(46, 53, 59, 0.18);
+      --border-strong: rgba(46, 53, 59, 0.42);
+
+      --text-primary: #1E2328;
+      --text-secondary: #464D54;
+      --text-tertiary: #687078;
+
+      --brand-champagne: #E2E4A8;
+      --brand-champagne-soft: rgba(226, 228, 168, 0.38);
+      --badge-champagne-text: #1E2328;
+
+      --accent-primary: #3B4249;
+      --accent-primary-hover: #2B3137;
+      --btn-primary-text: #FFFFFF;
+
+      --status-open-text: #1E6B38;
+      --status-open-bg: #E6F4EA;
+      --status-open-border: rgba(30, 107, 56, 0.25);
+
+      --status-closed-text: #991B1B;
+      --status-closed-bg: #FEF2F2;
+      --status-closed-border: rgba(153, 27, 27, 0.25);
+
+      --status-amber-text: #78350F;
+      --status-amber-bg: #FEF3C7;
+      --status-amber-border: rgba(146, 64, 14, 0.3);
+
+      --shadow-card: 0 4px 18px rgba(46, 53, 59, 0.08);
+      --shadow-bar: 0 -4px 20px rgba(46, 53, 59, 0.10);
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    [data-theme="night"] {
+      --bg-canvas: #5B5F64;
+      --surface-card: #6E7276;
+      --surface-elevated: #64686D;
+      --surface-subtle: #55595E;
+      --surface-glass: rgba(91, 95, 100, 0.94);
+
+      --border-hairline: rgba(255, 255, 255, 0.20);
+      --border-strong: rgba(226, 228, 168, 0.55);
+
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(255, 255, 255, 0.88);
+      --text-tertiary: rgba(255, 255, 255, 0.72);
+
+      --brand-champagne: #E2E4A8;
+      --brand-champagne-soft: rgba(226, 228, 168, 0.18);
+      --badge-champagne-text: #2A2E33;
+
+      --accent-primary: #E2E4A8;
+      --accent-primary-hover: #D4D795;
+      --btn-primary-text: #2A2E33;
+
+      --status-open-text: #E2E4A8;
+      --status-open-bg: rgba(226, 228, 168, 0.16);
+      --status-open-border: rgba(226, 228, 168, 0.38);
+
+      --status-closed-text: #FECACA;
+      --status-closed-bg: rgba(153, 27, 27, 0.32);
+      --status-closed-border: rgba(252, 165, 165, 0.38);
+
+      --status-amber-text: #FDE68A;
+      --status-amber-bg: rgba(146, 64, 14, 0.32);
+      --status-amber-border: rgba(253, 230, 138, 0.38);
+
+      --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.18);
+      --shadow-bar: 0 -4px 20px rgba(0, 0, 0, 0.24);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Secular One', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 18px;
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-bottom: 114px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    html[lang="en"] body {
+      font-family: 'Outfit', 'Candara', 'Segoe UI', sans-serif;
+    }
+
+    /* Sticky Glass App Bar */
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .app-bar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .brand-wordmark {
+      font-family: 'Comfortaa', 'Outfit', 'Candara', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-size: 15px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .pill-btn:active { transform: scale(0.96); }
+    .pill-btn .material-symbols-outlined { font-size: 22px; }
+
+    /* Stepper Strip */
+    .stepper-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 16px 4px;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .step-tab {
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 10px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 14.5px;
+      transition: all 0.18s ease;
+    }
+
+    .step-tab .material-symbols-outlined {
+      font-size: 22px;
+    }
+
+    .step-tab.active {
+      background: var(--brand-champagne);
+      color: var(--badge-champagne-text);
+      border-color: var(--border-strong);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.10);
+    }
+
+    .step-tab.done {
+      border-color: var(--status-open-border);
+      color: var(--status-open-text);
+    }
+
+    .step-label {
+      font-size: 14px;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    /* Main App Container */
+    .app-main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 16px 24px;
+    }
+
+    .step-panel {
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .step-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* App Cards */
+    .app-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      padding: 20px 18px;
+      margin-bottom: 14px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--brand-champagne);
+      color: var(--badge-champagne-text);
+      border: 1px solid var(--border-hairline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-badge .material-symbols-outlined {
+      font-size: 24px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 22px;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .card-sub {
+      margin: 3px 0 0;
+      font-size: 16px;
+      color: var(--text-secondary);
+    }
+
+    /* Form Fields */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .grid-2 .field { margin-bottom: 0; }
+    .mb-12 { margin-bottom: 14px; }
+
+    .field-label {
+      font-size: 16.5px;
+      color: var(--text-secondary);
+    }
+
+    .req { color: var(--status-closed-text); margin-inline-start: 3px; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 14px 15px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-hairline);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 18px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background: var(--surface-card);
+    }
+
+    .invalid {
+      border-color: #DC2626 !important;
+      background: var(--status-closed-bg) !important;
+    }
+
+    /* Tactile Stepper Rows */
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      margin-bottom: 10px;
+      transition: border-color 0.15s ease;
+    }
+
+    .stepper-row.active-item {
+      border-color: var(--accent-primary);
+      background: var(--surface-card);
+    }
+
+    .stepper-info { flex: 1; min-width: 0; }
+    .stepper-name { font-size: 18px; color: var(--text-primary); line-height: 1.35; }
+    .stepper-meta { font-size: 15.5px; color: var(--text-secondary); margin-top: 2px; }
+
+    .counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .counter-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-hairline);
+      background: var(--surface-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 22px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .counter-btn:active { transform: scale(0.92); }
+    .counter-val { min-width: 30px; text-align: center; font-size: 19px; }
+
+    /* Suite Selection Tiles */
+    .suite-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .suite-tile {
+      position: relative;
+      padding: 16px 14px;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border-hairline);
+      background: var(--surface-elevated);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .suite-tile.selected {
+      border-color: var(--accent-primary);
+      background: var(--surface-card);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10);
+    }
+
+    .suite-check {
+      position: absolute;
+      top: 12px;
+      inset-inline-end: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-hairline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: transparent;
+    }
+
+    .suite-tile.selected .suite-check {
+      background: var(--brand-champagne);
+      border-color: var(--border-strong);
+      color: var(--badge-champagne-text);
+    }
+
+    .suite-name { font-size: 20px; margin-bottom: 4px; padding-inline-end: 30px; }
+    .suite-cap { font-size: 16px; color: var(--text-secondary); margin-bottom: 10px; }
+    .suite-rate { font-size: 16px; color: var(--text-primary); line-height: 1.55; }
+
+    /* Info & Policy Chips */
+    .chip-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--brand-champagne-soft);
+      border: 1px solid var(--border-hairline);
+      font-size: 16px;
+      color: var(--text-primary);
+      margin-top: 14px;
+    }
+
+    .chip-banner .material-symbols-outlined {
+      font-size: 22px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .warn-chip {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      background: var(--status-amber-bg);
+      border: 1px solid var(--status-amber-border);
+      color: var(--status-amber-text);
+      font-size: 16px;
+    }
+
+    /* Choice Tiles (Radio & Checkbox) */
+    .choice-tile {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 15px;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--border-hairline);
+      background: var(--surface-elevated);
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .choice-tile.checked {
+      border-color: var(--accent-primary);
+      background: var(--surface-card);
+    }
+
+    .choice-tile input {
+      width: 24px;
+      height: 24px;
+      margin-top: 3px;
+      accent-color: var(--accent-primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .choice-text {
+      font-size: 17.5px;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    /* Coupon Box */
+    .coupon-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-accent {
+      background: var(--accent-primary);
+      color: var(--btn-primary-text);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 0 20px;
+      height: 54px;
+      font-family: inherit;
+      font-size: 17px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-accent:hover { background: var(--accent-primary-hover); }
+    .btn-accent:active { transform: scale(0.97); }
+
+    .coupon-msg {
+      margin-top: 8px;
+      font-size: 16px;
+      min-height: 22px;
+    }
+    .coupon-msg.ok { color: var(--status-open-text); }
+    .coupon-msg.err { color: var(--status-closed-text); }
+
+    /* Price Breakdown Box */
+    .breakdown-box {
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .b-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 17px;
+      color: var(--text-secondary);
+    }
+
+    .b-row.disc { color: var(--status-open-text); }
+    .b-row.total {
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 21px;
+      color: var(--text-primary);
+    }
+
+    /* Signature Pad */
+    .sig-box {
+      border: 1.5px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    #signatureCanvas {
+      width: 100%;
+      height: 165px;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+      background: #FFFFFF;
+    }
+
+    .sig-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 15.5px;
+    }
+
+    /* Validation Error Toast */
+    .error-banner {
+      display: none;
+      background: var(--status-closed-bg);
+      border: 1.5px solid var(--status-closed-border);
+      color: var(--status-closed-text);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-size: 16.5px;
+    }
+    #errorBanner {
+      position: sticky;
+      top: 76px;
+      z-index: 45;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Sticky Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-bar);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bottom-total {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .bottom-total-label {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+
+    .bottom-total-val {
+      font-size: 22px;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .bottom-disc-pill {
+      display: none;
+      font-size: 13.5px;
+      color: var(--status-open-text);
+    }
+
+    .bottom-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-next.needs-scroll {
+      opacity: 0.65;
+    }
+
+    .scroll-hint {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 55;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.16);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      padding: 0;
+    }
+    .scroll-hint.visible {
+      opacity: 0.92;
+      pointer-events: auto;
+      animation: scrollHintBob 1.7s ease-in-out infinite;
+    }
+    .scroll-hint .material-symbols-outlined {
+      font-size: 22px;
+      line-height: 1;
+    }
+    @keyframes scrollHintBob {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, 5px); }
+    }
+
+    .btn-back {
+      height: 50px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-hairline);
+      background: var(--surface-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 17px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-next {
+      height: 50px;
+      padding: 0 22px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent-primary);
+      color: var(--btn-primary-text);
+      font-family: inherit;
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-next:hover { background: var(--accent-primary-hover); }
+
+    /* Terms Progress Pill */
+    .terms-progress {
+      margin-inline-start: auto;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 15px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .terms-progress.done {
+      background: var(--status-open-bg);
+      color: var(--status-open-text);
+    }
+
+    /* Confirmation Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(20, 24, 28, 0.65);
+      padding: 16px;
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      max-width: 620px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--status-open-bg);
+      color: var(--status-open-text);
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .receipt-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      font-size: 16.5px;
+      line-height: 1.65;
+      margin: 14px 0 18px;
+    }
+
+    .receipt-box h4 {
+      margin: 14px 0 5px;
+      font-size: 17.5px;
+      color: var(--text-primary);
+    }
+    .receipt-box h4:first-child { margin-top: 0; }
+
+    .receipt-sig {
+      max-width: 240px;
+      max-height: 84px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      margin-top: 8px;
+      display: block;
+    }
+
+    .modal-brand-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1.5px solid var(--border-hairline);
+    }
+
+    .modal-brand-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .modal-brand-name {
+      font-size: 20px;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .modal-brand-meta {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .phone-row {
+      display: flex;
+      gap: 8px;
+      direction: ltr;
+    }
+
+    .phone-code {
+      width: 132px;
+      flex-shrink: 0;
+      padding: 12px 8px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-hairline);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 16.5px;
+      direction: ltr;
+    }
+
+    .field-hint {
+      font-size: 14px;
+      margin-top: 5px;
+      color: var(--status-closed-text);
+      display: none;
+    }
+
+    .id-note {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin: -2px 0 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 560px) {
+      .grid-2, .suite-grid { grid-template-columns: 1fr; }
+      .step-label { font-size: 13.5px; }
+      .brand-sub { display: none; }
+    }
+
+    @media print {
+      :root, [data-theme="night"] {
+        --bg-canvas: #FFFFFF !important;
+        --surface-card: #FFFFFF !important;
+        --surface-elevated: #F5F6F8 !important;
+        --surface-subtle: #EAECEF !important;
+        --border-hairline: #B8BFC7 !important;
+        --border-strong: #7A828B !important;
+        --text-primary: #111418 !important;
+        --text-secondary: #2B3138 !important;
+        --status-open-bg: #EBF5EE !important;
+        --status-open-text: #15572E !important;
+      }
+      .app-bar, .stepper-wrap, .app-main, .bottom-bar, .scroll-hint, .modal-actions, .no-print { display: none !important; }
+      body {
+        background: #FFFFFF !important;
+        color: #111418 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: auto !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .modal-backdrop {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .modal-card {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        padding: 8px 14px !important;
+        max-width: 100% !important;
+        background: #FFFFFF !important;
+        color: #111418 !important;
+      }
+      .receipt-box {
+        background: #FFFFFF !important;
+        border: 1.5px solid #B8BFC7 !important;
+        color: #111418 !important;
+        font-size: 15px !important;
+        line-height: 1.55 !important;
+        margin: 10px 0 0 !important;
+      }
+      .receipt-box h4, .receipt-box div, .modal-brand-name, .modal-brand-meta {
+        color: #111418 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky App Bar -->
+  <header class="app-bar">
+    <div class="app-bar-inner">
+      <div class="brand-cluster">
+        <img src="images/grappa_icon_192px.png" alt="GrappA" class="brand-icon">
+        <div>
+          <div class="brand-wordmark">GrappA</div>
+          <div class="brand-sub" data-i18n="appSub">הזמנת אירוח - קיבוץ יהל</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="pill-btn" id="themeToggle" aria-label="Toggle Day/Night">
+          <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+        </button>
+        <button type="button" class="pill-btn" id="langToggle">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 5-Step App Stepper -->
+  <nav class="stepper-wrap" aria-label="Booking steps">
+    <div class="stepper" id="stepper">
+      <button type="button" class="step-tab active" data-step="1">
+        <span class="material-symbols-outlined">calendar_month</span>
+        <span class="step-label" data-i18n="st1">תאריכים</span>
+      </button>
+      <button type="button" class="step-tab" data-step="2">
+        <span class="material-symbols-outlined">restaurant</span>
+        <span class="step-label" data-i18n="st2">ארוחות</span>
+      </button>
+      <button type="button" class="step-tab" data-step="3">
+        <span class="material-symbols-outlined">person</span>
+        <span class="step-label" data-i18n="st3">פרטים</span>
+      </button>
+      <button type="button" class="step-tab" data-step="4">
+        <span class="material-symbols-outlined">verified_user</span>
+        <span class="step-label" data-i18n="st4">תנאים</span>
+      </button>
+      <button type="button" class="step-tab" data-step="5">
+        <span class="material-symbols-outlined">draw</span>
+        <span class="step-label" data-i18n="st5">חתימה</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="app-main">
+    <div class="error-banner" id="errorBanner" role="alert"></div>
+
+    <form id="bookingForm" novalidate>
+      <!-- STEP 1: Dates, Guests & Suite -->
+      <section class="step-panel active" data-step="1">
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">calendar_month</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="s1DatesTitle">מתי תרצו להתארח?</h2>
+              <p class="card-sub" data-i18n="s1DatesSub">הגעה מהשעה 15:00, עזיבה עד 11:00 - מינימום 2 לילות להזמנה</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="checkIn"><span data-i18n="checkIn">תאריך הגעה</span><span class="req">*</span></label>
+              <input type="date" id="checkIn" required>
+            </div>
+            <div class="field">
+              <label class="field-label" for="checkOut"><span data-i18n="checkOut">תאריך עזיבה</span><span class="req">*</span></label>
+              <input type="date" id="checkOut" required>
+            </div>
+          </div>
+
+          <div class="chip-banner" id="nightsSummaryChip" style="display:none;">
+            <span class="material-symbols-outlined">nights_stay</span>
+            <span id="nightsSummaryText"></span>
+          </div>
+          <div class="error-banner" id="availErrorBanner" style="margin-top:12px;margin-bottom:0;"></div>
+        </div>
+
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">bed</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="s1SuiteTitle">בחירת יחידת אירוח</h2>
+              <p class="card-sub" data-i18n="s1SuiteSub">מחיר ללילה לזוג (אורחים נוספים ביחידה המשפחתית)</p>
+            </div>
+          </div>
+
+          <div class="suite-grid">
+            <div class="suite-tile selected" id="tileCouples" data-suite="couples">
+              <span class="suite-check"><span class="material-symbols-outlined" style="font-size:16px;">check</span></span>
+              <div class="suite-name" data-i18n="suiteCouples">היחידה הזוגית</div>
+              <div class="suite-cap" data-i18n="suiteCouplesCap">עד 2 אורחים</div>
+              <div class="suite-rate" data-i18n="suiteCouplesRate">א'-ד': 730 ₪<br>ה'-ש' וחגים: 860 ₪</div>
+            </div>
+            <div class="suite-tile" id="tileFamily" data-suite="family">
+              <span class="suite-check"><span class="material-symbols-outlined" style="font-size:16px;">check</span></span>
+              <div class="suite-name" data-i18n="suiteFamily">היחידה המשפחתית</div>
+              <div class="suite-cap" data-i18n="suiteFamilyCap">2 עד 5 אורחים</div>
+              <div class="suite-rate" data-i18n="suiteFamilyRate">א'-ד': 790 ₪<br>ה'-ש' וחגים: 920 ₪</div>
+            </div>
+            <div class="suite-tile" id="tileBoth" data-suite="both" style="grid-column: 1 / -1;">
+              <span class="suite-check"><span class="material-symbols-outlined" style="font-size:16px;">check</span></span>
+              <div class="suite-name" data-i18n="suiteBoth">שתי היחידות יחד (הזוגית + המשפחתית)</div>
+              <div class="suite-cap" data-i18n="suiteBothCap">עד 7 אורחים (בסיס לעד 4 אורחים, תוספת לאורחים 5-7)</div>
+              <div class="suite-rate" data-i18n="suiteBothRate">א'-ד': 1,520 ₪ ללילה | ה'-ש' וחגים: 1,780 ₪ ללילה</div>
+            </div>
+          </div>
+
+          <div class="error-banner" id="minorBlockBanner" style="margin-top:14px;margin-bottom:0;" data-i18n="errMinorNoAdult"></div>
+
+          <div id="minorSupervisionBox" style="display:none;margin-top:14px;">
+            <div class="chip-banner" style="margin-top:0;margin-bottom:10px;">
+              <span class="material-symbols-outlined">family_restroom</span>
+              <span data-i18n="minorPolicyNote">לתשומת לבכם: על פי מדיניות הצימר, לא ניתן לארח ילדים ובני נוער מתחת לגיל 18 ביחידה נפרדת ללא השגחת מבוגר (מעל גיל 18).</span>
+            </div>
+            <label class="choice-tile" id="minorSupervisionTile" style="margin-bottom:0;">
+              <input type="checkbox" id="minorSupervisionCb">
+              <span class="choice-text" data-i18n="minorConfirmText">אני מאשר/ת כי בכל יחידה שבה לנים קטינים מתחת לגיל 18 ישהה מבוגר מעל גיל 18.</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">group</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="s1GuestsTitle">הרכב האורחים</h2>
+              <p class="card-sub" data-i18n="s1GuestsSub">מבוגרים וילדים מגיל 5 ומעלה בלבד</p>
+            </div>
+          </div>
+
+          <div class="stepper-row active-item">
+            <div class="stepper-info">
+              <div class="stepper-name" data-i18n="adultsLabel">מבוגרים (מעל גיל 18)</div>
+            </div>
+            <div class="counter">
+              <button type="button" class="counter-btn" data-guest="adults" data-op="dec">-</button>
+              <span class="counter-val" id="val-adults">2</span>
+              <button type="button" class="counter-btn" data-guest="adults" data-op="inc">+</button>
+            </div>
+          </div>
+
+          <div class="stepper-row">
+            <div class="stepper-info">
+              <div class="stepper-name" data-i18n="childrenLabel">ילדים ובני נוער (גיל 5 עד 17)</div>
+              <div class="stepper-meta" data-i18n="childrenMeta">אין אירוח לילדים מתחת לגיל 5</div>
+            </div>
+            <div class="counter">
+              <button type="button" class="counter-btn" data-guest="children" data-op="dec">-</button>
+              <span class="counter-val" id="val-children">0</span>
+              <button type="button" class="counter-btn" data-guest="children" data-op="inc">+</button>
+            </div>
+          </div>
+
+          <div class="warn-chip" id="capacityWarn"></div>
+        </div>
+
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">hotel</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="s2AccomTitle">לילות ותוספת אורחים</h2>
+              <p class="card-sub" data-i18n="s2AccomSub">מחושב אוטומטית מהתאריכים (ניתן להתאים בחגים)</p>
+            </div>
+          </div>
+
+          <div class="stepper-row" data-key="weekdayNights">
+            <div class="stepper-info">
+              <div class="stepper-name" id="lblWeekday">לילה לזוג באמצע השבוע (א'-ד')</div>
+              <div class="stepper-meta" id="prcWeekday">730 ₪ ללילה</div>
+            </div>
+            <div class="counter">
+              <button type="button" class="counter-btn" data-qty="weekdayNights" data-op="dec">-</button>
+              <span class="counter-val" id="qty-weekdayNights">0</span>
+              <button type="button" class="counter-btn" data-qty="weekdayNights" data-op="inc">+</button>
+            </div>
+          </div>
+
+          <div class="stepper-row" data-key="weekendNights">
+            <div class="stepper-info">
+              <div class="stepper-name" id="lblWeekend">לילה לזוג בסופ"ש (ה'-ש'), חופשות וחגים</div>
+              <div class="stepper-meta" id="prcWeekend">860 ₪ ללילה</div>
+            </div>
+            <div class="counter">
+              <button type="button" class="counter-btn" data-qty="weekendNights" data-op="dec">-</button>
+              <span class="counter-val" id="qty-weekendNights">0</span>
+              <button type="button" class="counter-btn" data-qty="weekendNights" data-op="inc">+</button>
+            </div>
+          </div>
+
+          <div class="stepper-row extra-row" data-key="extra1">
+            <div class="stepper-info">
+              <div class="stepper-name" data-i18n="extra1">תוספת למבוגר / לילד בחדר (אורח 3)</div>
+              <div class="stepper-meta" data-i18n="extra1p">110 ₪ ללילה</div>
+            </div>
+            <div class="counter">
+              <button type="button" class="counter-btn" data-qty="extra1" data-op="dec">-</button>
+              <span class="counter-val" id="qty-extra1">0</span>
+              <button type="button" class="counter-btn" data-qty="extra1" data-op="inc">+</button>
+            </div>
+          </div>
+
+          <div class="stepper-row extra-row" data-key="extra2">
+            <div class="stepper-info">
+              <div class="stepper-name" data-i18n="extra2">תוספת לשניים בחדר (אורחים 3-4)</div>
+              <div class="stepper-meta" data-i18n="extra2p">220 ₪ ללילה</div>
+            </div>
+            <div class="counter">
+              <button type="button" class="counter-btn" data-qty="extra2" data-op="dec">-</button>
+              <span class="counter-val" id="qty-extra2">0</span>
+              <button type="button" class="counter-btn" data-qty="extra2" data-op="inc">+</button>
+            </div>
+          </div>
+
+          <div class="stepper-row extra-row" data-key="extra3">
+            <div class="stepper-info">
+              <div class="stepper-name" data-i18n="extra3">תוספת לשלושה בחדר (אורחים 3-5)</div>
+              <div class="stepper-meta" data-i18n="extra3p">330 ₪ ללילה</div>
+            </div>
+            <div class="counter">
+              <button type="button" class="counter-btn" data-qty="extra3" data-op="dec">-</button>
+              <span class="counter-val" id="qty-extra3">0</span>
+              <button type="button" class="counter-btn" data-qty="extra3" data-op="inc">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">confirmation_number</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="couponTitle">קוד הטבה</h2>
+            </div>
+          </div>
+          <div class="coupon-row">
+            <input type="text" id="couponInput" autocomplete="off">
+            <button type="button" class="btn-accent" id="applyCouponBtn" data-i18n="applyBtn">החל</button>
+          </div>
+          <div class="coupon-msg" id="couponMsg" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- STEP 2: Breakfasts & Dinner -->
+      <section class="step-panel" data-step="2">
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">bakery_dining</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="s2MealsTitle">ארוחות בוקר (לפי מספר ימים)</h2>
+              <p class="card-sub" data-i18n="s2MealsSub">מוגשות טריות ליחידה</p>
+            </div>
+          </div>
+
+          <div class="stepper-row" data-key="bfCouple">
+            <div class="stepper-info">
+              <div class="stepper-name" data-i18n="bfCouple">ארוחת בוקר לזוג</div>
+              <div class="stepper-meta" data-i18n="bfCoupleP">250 ₪ ליום</div>
+            </div>
+            <div class="counter">
+              <button type="button" class="counter-btn" data-qty="bfCouple" data-op="dec">-</button>
+              <span class="counter-val" id="qty-bfCouple">0</span>
+              <button type="button" class="counter-btn" data-qty="bfCouple" data-op="inc">+</button>
+            </div>
+          </div>
+
+          <div class="stepper-row" data-key="bfTrio">
+            <div class="stepper-info">
+              <div class="stepper-name" data-i18n="bfTrio">ארוחת בוקר לשלושה</div>
+              <div class="stepper-meta" data-i18n="bfTrioP">375 ₪ ליום</div>
+            </div>
+            <div class="counter">
+              <button type="button" class="counter-btn" data-qty="bfTrio" data-op="dec">-</button>
+              <span class="counter-val" id="qty-bfTrio">0</span>
+              <button type="button" class="counter-btn" data-qty="bfTrio" data-op="inc">+</button>
+            </div>
+          </div>
+
+          <div class="stepper-row" data-key="bfChild">
+            <div class="stepper-info">
+              <div class="stepper-name" data-i18n="bfChild">ארוחת בוקר לילד עד גיל 12</div>
+              <div class="stepper-meta" data-i18n="bfChildP">75 ₪ ליום</div>
+            </div>
+            <div class="counter">
+              <button type="button" class="counter-btn" data-qty="bfChild" data-op="dec">-</button>
+              <span class="counter-val" id="qty-bfChild">0</span>
+              <button type="button" class="counter-btn" data-qty="bfChild" data-op="inc">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">dinner_dining</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="dinnerTitle">אפשרות לארוחת ערב פרטית</h2>
+              <p class="card-sub" data-i18n="dinnerSub">לפי זמינות, בתיאום 7 ימים מראש לפחות, מינימום 350 ₪ לסועד</p>
+            </div>
+          </div>
+
+          <label class="choice-tile">
+            <input type="radio" name="dinnerOption" value="send_menu">
+            <span class="choice-text" data-i18n="dinnerYes">אבקש שתשלחו אליי כעת את תפריט ארוחות הערב, כדי שאוכל להזמין מראש</span>
+          </label>
+          <label class="choice-tile checked">
+            <input type="radio" name="dinnerOption" value="no_need" checked>
+            <span class="choice-text" data-i18n="dinnerNo">אין צורך</span>
+          </label>
+        </div>
+
+      </section>
+
+      <!-- STEP 3: Guest Details -->
+      <section class="step-panel" data-step="3">
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">person</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="s3Title">פרטי האורח/ת המזמינ/ה</h2>
+              <p class="card-sub" data-i18n="s3Sub">לצורך אישור ההזמנה ושליחת מסמך הביטחון</p>
+            </div>
+          </div>
+
+          <div class="grid-2 mb-12">
+            <div class="field">
+              <label class="field-label" for="firstName"><span data-i18n="firstName">שם פרטי</span><span class="req">*</span></label>
+              <input type="text" id="firstName" autocomplete="given-name" required>
+            </div>
+            <div class="field">
+              <label class="field-label" for="lastName"><span data-i18n="lastName">שם משפחה</span><span class="req">*</span></label>
+              <input type="text" id="lastName" autocomplete="family-name" required>
+            </div>
+          </div>
+
+          <div class="id-note" data-i18n="idOrPassportNote">יש למלא מספר תעודת זהות או מספר דרכון (אחד מהשניים חובה)</div>
+          <div class="grid-2 mb-12">
+            <div class="field">
+              <label class="field-label" for="idNumber"><span data-i18n="idNumber">מספר תעודת זהות</span></label>
+              <input type="text" id="idNumber" dir="ltr" inputmode="numeric" maxlength="9" placeholder="000000000" data-ph-he="000000000" data-ph-en="000000000">
+            </div>
+            <div class="field">
+              <label class="field-label" for="passportNumber"><span data-i18n="passportNumber">מספר דרכון</span></label>
+              <input type="text" id="passportNumber" dir="ltr" maxlength="12" placeholder="A12345678" data-ph-he="A12345678" data-ph-en="A12345678">
+            </div>
+          </div>
+
+          <div class="field mb-12">
+            <label class="field-label" for="phone"><span data-i18n="phone">טלפון נייד</span><span class="req">*</span></label>
+            <div class="phone-row">
+              <select id="phoneCode" class="phone-code" aria-label="Country code">
+                <option value="+972" selected>+972 (IL)</option>
+                <option value="+1">+1 (US/CA)</option>
+                <option value="+44">+44 (UK)</option>
+                <option value="+33">+33 (FR)</option>
+                <option value="+49">+49 (DE)</option>
+                <option value="+39">+39 (IT)</option>
+                <option value="+34">+34 (ES)</option>
+                <option value="+31">+31 (NL)</option>
+                <option value="+41">+41 (CH)</option>
+                <option value="+61">+61 (AU)</option>
+                <option value="+7">+7 (RU)</option>
+                <option value="+">+ Other</option>
+              </select>
+              <input type="tel" id="phone" dir="ltr" inputmode="tel" autocomplete="tel-national" placeholder="050-123-4567" data-ph-he="050-123-4567" data-ph-en="050-123-4567" required>
+            </div>
+            <div class="field-hint" id="phoneHint"></div>
+          </div>
+
+          <div class="field mb-12">
+            <label class="field-label" for="email"><span data-i18n="email">כתובת דוא"ל</span><span class="req">*</span></label>
+            <input type="email" id="email" dir="ltr" autocomplete="email" placeholder="name@example.com" data-ph-he="name@example.com" data-ph-en="name@example.com" required>
+            <div class="field-hint" id="emailHint"></div>
+          </div>
+        </div>
+
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">home_pin</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="s3AddrTitle">כתובת מגורים</h2>
+            </div>
+          </div>
+
+          <div class="grid-2 mb-12">
+            <div class="field">
+              <label class="field-label" for="city"><span data-i18n="city">עיר / יישוב</span><span class="req">*</span></label>
+              <input type="text" id="city" list="ilCitiesList" autocomplete="address-level2" required>
+              <datalist id="ilCitiesList">
+                <option value="תל אביב - יפו"><option value="ירושלים"><option value="חיפה"><option value="ראשון לציון"><option value="פתח תקווה"><option value="אשדוד"><option value="נתניה"><option value="באר שבע"><option value="חולון"><option value="בני ברק">
+                <option value="רמת גן"><option value="אשקלון"><option value="רחובות"><option value="בת ים"><option value="בית שמש"><option value="כפר סבא"><option value="הרצליה"><option value="חדרה"><option value="מודיעין-מכבים-רעות"><option value="לוד">
+                <option value="רמלה"><option value="רעננה"><option value="נצרת"><option value="אילת"><option value="יהל"><option value="לוטן"><option value="קטורה"><option value="גרופית"><option value="יוטבתה"><option value="סמר">
+              </datalist>
+            </div>
+            <div class="field">
+              <label class="field-label" for="country"><span data-i18n="country">מדינה</span><span class="req">*</span></label>
+              <input type="text" id="country" value="ישראל" required>
+            </div>
+          </div>
+
+          <div class="grid-2 mb-12">
+            <div class="field">
+              <label class="field-label" for="street"><span data-i18n="street">רחוב</span><span class="req">*</span></label>
+              <input type="text" id="street" list="ilStreetsList" autocomplete="address-line1" required>
+              <datalist id="ilStreetsList"></datalist>
+            </div>
+            <div class="field">
+              <label class="field-label" for="houseNumber"><span data-i18n="houseNumber">מספר בית</span></label>
+              <input type="text" id="houseNumber" maxlength="10" placeholder="למשל 12" data-ph-he="למשל 12" data-ph-en="e.g. 12">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="zip"><span data-i18n="zip">מיקוד (אופציונלי)</span></label>
+              <input type="text" id="zip" dir="ltr" inputmode="numeric" maxlength="7" autocomplete="postal-code">
+            </div>
+            <div class="field">
+              <label class="field-label" for="poBox" data-i18n="poBox">תא דואר (אופציונלי)</label>
+              <input type="text" id="poBox">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4: Mandatory Terms -->
+      <section class="step-panel" data-step="4">
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">verified_user</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="s4Title">ידוע לי ואני מאשר/ת כי:</h2>
+              <p class="card-sub" data-i18n="s4Sub">יש לסמן אישור על כל 7 הסעיפים</p>
+            </div>
+            <span class="terms-progress" id="termsProgress">0 / 7</span>
+          </div>
+
+          <label class="choice-tile term-tile">
+            <input type="checkbox" class="term-cb">
+            <span class="choice-text" data-i18n="t1">אנו מתארחים בשכונת מגורים, עריכת מסיבות אסורה ועלינו לשמור על התנהגות שקטה ומכבדת</span>
+          </label>
+          <label class="choice-tile term-tile">
+            <input type="checkbox" class="term-cb">
+            <span class="choice-text" data-i18n="t2">אסור לעשן בתוך היחידה, אלא רק מחוצה לה או במרפסת המיועדת לכך, תוך התחשבות באורחים האחרים ושמירה על היחידה מחדירת עשן לתוכה</span>
+          </label>
+          <label class="choice-tile term-tile">
+            <input type="checkbox" class="term-cb">
+            <span class="choice-text" data-i18n="t3">אין להביא בעלי חיים</span>
+          </label>
+          <label class="choice-tile term-tile">
+            <input type="checkbox" class="term-cb">
+            <span class="choice-text" data-i18n="t4">אין להזמין אורחים אל יחידת האירוח אלא בתיאום מראש ורק לאחר קבלת אישור לכך</span>
+          </label>
+          <label class="choice-tile term-tile">
+            <input type="checkbox" class="term-cb">
+            <span class="choice-text" data-i18n="t5">בקשה לתוספת להזמנה זו ו/או יציאה מאוחרת במידה שאפשר, דורשת תאום ואישור מראש, בתוספת תשלום</span>
+          </label>
+          <label class="choice-tile term-tile">
+            <input type="checkbox" class="term-cb">
+            <span class="choice-text" data-i18n="t6">בהמשך לאישור הזמנה זו, יישלח מסמך מאובטח למילוי פרטי כרטיס אשראי לבטחון (לא לגביה!). ההזמנה הינה ללא חיוב עד עשרה ימים לפני האירוח. לאחר מכן, ייגבה תשלום דמי ביטול בסך 30% מגובה העסקה</span>
+          </label>
+          <label class="choice-tile term-tile" style="margin-bottom:0;">
+            <input type="checkbox" class="term-cb">
+            <span class="choice-text" data-i18n="t7">אנחנו משקיעים אהבה רבה בעיצוב ובטיפוח הצימר כדי להעניק לכם חוויה יוקרתית ונעימה. האורח המזמין נושא באחריות לשלמות הצימר ותכולתו במהלך השהות (כולל נזקים שנגרמו על ידי מי מהמתארחים עמו). במקרה של נזק, קלקול או אובדן מעבר לבלאי סביר, האורח מתחייב לעדכן אותנו בהקדם, ומסכים כי עלויות התיקון או הרכישה מחדש יחויבו באמצעות כרטיס האשראי שיימסר כביטחון, גם לאחר העזיבה.</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- STEP 5: Payment, Summary, Notes & Signature -->
+      <section class="step-panel" data-step="5">
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">payments</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="s5PayTitle">אמצעי תשלום מועדף</h2>
+            </div>
+          </div>
+
+          <div id="paymentGroup">
+            <label class="choice-tile">
+              <input type="radio" name="paymentMethod" value="cash">
+              <span class="choice-text" data-i18n="payCash">מזומן</span>
+            </label>
+            <label class="choice-tile">
+              <input type="radio" name="paymentMethod" value="bank">
+              <span class="choice-text" data-i18n="payBank">העברה בנקאית</span>
+            </label>
+            <label class="choice-tile">
+              <input type="radio" name="paymentMethod" value="bit">
+              <span class="choice-text" data-i18n="payBit">אפליקציית ביט (במידה שאפשר ובהתאם להגבלה החודשית בתכנית "ביט")</span>
+            </label>
+            <label class="choice-tile" style="margin-bottom:0;">
+              <input type="radio" name="paymentMethod" value="credit">
+              <span class="choice-text" data-i18n="payCredit">כרטיס אשראי, בתוספת עמלת סליקה של 3%, עד שלושה תשלומים שווים</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">receipt_long</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="s5SumTitle">פירוט העסקה</h2>
+            </div>
+          </div>
+          <div class="breakdown-box">
+            <div class="b-row">
+              <span data-i18n="sumAccom">סה"כ לינה</span>
+              <span id="sumAccomVal">0 ₪</span>
+            </div>
+            <div class="b-row disc" id="sumDiscountRow" style="display:none;">
+              <span data-i18n="sumDiscount">הנחת קוד הטבה (לינה בלבד)</span>
+              <span id="sumDiscountVal">-0 ₪</span>
+            </div>
+            <div class="b-row" id="sumMealsRow" style="display:none;">
+              <span data-i18n="sumMeals">ארוחות בוקר</span>
+              <span id="sumMealsVal">0 ₪</span>
+            </div>
+            <div class="b-row" id="sumFeeRow" style="display:none;">
+              <span data-i18n="sumFee">עמלת סליקה בכרטיס אשראי (3%)</span>
+              <span id="sumFeeVal">+0 ₪</span>
+            </div>
+            <div class="b-row total">
+              <span data-i18n="sumTotal">סה"כ לתשלום</span>
+              <span id="sumTotalVal">0 ₪</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">edit_note</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="notesTitle">הערות ובקשות מיוחדות</h2>
+            </div>
+          </div>
+          <textarea id="notes" rows="3" placeholder="שעת הגעה משוערת, העדפות אוכל, חגיגה מיוחדת..." data-ph-he="שעת הגעה משוערת, העדפות אוכל, חגיגה מיוחדת..." data-ph-en="Estimated arrival time, dietary notes, special occasion..."></textarea>
+        </div>
+
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">draw</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="sigTitle">הנני מאשר/ת את ההזמנה הנ"ל</h2>
+              <p class="card-sub" data-i18n="sigSub">חתמו באמצעות האצבע או העכבר</p>
+            </div>
+          </div>
+          <div class="sig-box" id="sigBox">
+            <canvas id="signatureCanvas"></canvas>
+            <div class="sig-footer">
+              <span data-i18n="sigRequired">חתימה דיגיטלית (חובה)</span>
+              <button type="button" class="pill-btn" id="clearSigBtn" style="height:32px;font-size:13.5px;" data-i18n="sigClear">ניקוי</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <button type="button" class="scroll-hint" id="scrollHintBtn" aria-label="גללו למטה">
+    <span class="material-symbols-outlined">keyboard_arrow_down</span>
+  </button>
+
+  <!-- Sticky Bottom Bar -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div class="bottom-total">
+        <span class="bottom-total-label" data-i18n="barTotal">סה"כ משוער</span>
+        <span class="bottom-total-val" id="barTotalVal">0 ₪</span>
+        <span class="bottom-disc-pill" id="barDiscPill" data-i18n="barDiscActive">כולל הנחת קוד על הלינה</span>
+      </div>
+      <div class="bottom-btns">
+        <button type="button" class="btn-back" id="prevBtn" style="display:none;">
+          <span class="material-symbols-outlined" style="font-size:18px;">arrow_forward</span>
+          <span data-i18n="backBtn">חזרה</span>
+        </button>
+        <button type="button" class="btn-next" id="nextBtn">
+          <span id="nextBtnText" data-i18n="nextBtn">המשך</span>
+          <span class="material-symbols-outlined" id="nextBtnIcon" style="font-size:19px;">arrow_back</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-brand-header">
+        <img src="images/grappa_icon_192px.png" alt="GrappA" class="modal-brand-logo">
+        <div>
+          <div class="modal-brand-name" data-i18n="brandHeaderName">GrappA - צימר גראפה בערבה</div>
+          <div class="modal-brand-meta" data-i18n="brandHeaderMeta">קיבוץ יהל, הערבה הדרומית | grappa.inn@gmail.com</div>
+        </div>
+      </div>
+      <div class="modal-pill">
+        <span class="material-symbols-outlined" style="font-size:18px;">check_circle</span>
+        <span data-i18n="modalBadge">ההזמנה נשלחה בהצלחה</span>
+      </div>
+      <h3 style="margin:0 0 6px;font-size:22px;" data-i18n="modalTitle">סיכום ההזמנה</h3>
+      <p style="margin:0;font-size:14.5px;color:var(--text-secondary);" data-i18n="modalSub">אישור הזמנה נשלח לכתובת הדוא"ל שהזנתם. ניצור אתכם קשר בהקדם עם קישור מאובטח לאישור סופי.</p>
+      <div class="receipt-box" id="receiptContent"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-back" id="printBtn" data-i18n="printBtn">הדפסה / PDF</button>
+        <button type="button" class="btn-next" id="closeModalBtn" data-i18n="closeBtn">סגירה</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="booking-config.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const RATES = {
+        couples: { weekday: 730, weekend: 860 },
+        family: { weekday: 790, weekend: 920 },
+        both: { weekday: 1520, weekend: 1780 },
+        extra1: 110,
+        extra2: 220,
+        extra3: 330,
+        bfCouple: 250,
+        bfTrio: 375,
+        bfChild: 75
+      };
+
+      const API_URL = (typeof window.GRAPPA_API_URL === 'string' && window.GRAPPA_API_URL.indexOf('http') === 0) ? window.GRAPPA_API_URL.trim() : '';
+      const DISCOUNT_RATE = 0.0697675;
+      const CREDIT_FEE_RATE = 0.03;
+      const VALID_CODES = ['R3JhcHBhKw=='];
+
+      let lang = 'he';
+      let currentStep = 1;
+      let selectedSuite = 'couples';
+      let adults = 2;
+      let children = 0;
+      let couponApplied = false;
+      let appliedCode = '';
+      let isSubmitting = false;
+      let lastSubmittedFingerprint = '';
+      let lastBookingRef = '';
+      let bookedRanges = { couples: [], family: [], loaded: false };
+
+      const qty = {
+        weekdayNights: 0,
+        weekendNights: 0,
+        extra1: 0,
+        extra2: 0,
+        extra3: 0,
+        bfCouple: 0,
+        bfTrio: 0,
+        bfChild: 0
+      };
+
+      const I18N = {
+        he: {
+          langBtn: 'EN',
+          appSub: 'הזמנת אירוח - קיבוץ יהל',
+          st1: 'תאריכים', st2: 'ארוחות', st3: 'פרטים', st4: 'תנאים', st5: 'חתימה',
+          s1DatesTitle: 'מתי תרצו להתארח?',
+          s1DatesSub: 'הגעה מהשעה 15:00, עזיבה עד 11:00 - מינימום 2 לילות להזמנה',
+          checkIn: 'תאריך הגעה', checkOut: 'תאריך עזיבה',
+          s1GuestsTitle: 'הרכב האורחים',
+          s1GuestsSub: 'מבוגרים וילדים מגיל 5 ומעלה בלבד',
+          adultsLabel: 'מבוגרים (מעל גיל 18)',
+          childrenLabel: 'ילדים ובני נוער (גיל 5 עד 17)',
+          childrenMeta: 'אין אירוח לילדים מתחת לגיל 5',
+          s1SuiteTitle: 'בחירת יחידת אירוח',
+          s1SuiteSub: 'מחיר ללילה לזוג (אורחים נוספים ביחידה המשפחתית)',
+          suiteCouples: 'היחידה הזוגית', suiteCouplesCap: 'עד 2 אורחים',
+          suiteCouplesRate: 'א\'-ד\': 730 ₪<br>ה\'-ש\' וחגים: 860 ₪',
+          suiteFamily: 'היחידה המשפחתית', suiteFamilyCap: '2 עד 5 אורחים',
+          suiteFamilyRate: 'א\'-ד\': 790 ₪<br>ה\'-ש\' וחגים: 920 ₪',
+          suiteBoth: 'שתי היחידות יחד (הזוגית + המשפחתית)', suiteBothCap: 'עד 7 אורחים (בסיס לעד 4 אורחים, תוספת לאורחים 5-7)',
+          suiteBothRate: 'א\'-ד\': 1,520 ₪ ללילה | ה\'-ש\' וחגים: 1,780 ₪ ללילה',
+          s2AccomTitle: 'לילות ותוספת אורחים',
+          s2AccomSub: 'מחושב אוטומטית מהתאריכים (ניתן להתאים בחגים)',
+          extra1: 'תוספת למבוגר / לילד בחדר (אורח 3)', extra1p: '110 ₪ ללילה',
+          extra2: 'תוספת לשניים בחדר (אורחים 3-4)', extra2p: '220 ₪ ללילה',
+          extra3: 'תוספת לשלושה בחדר (אורחים 3-5)', extra3p: '330 ₪ ללילה',
+          s2MealsTitle: 'ארוחות בוקר (לפי מספר ימים)',
+          s2MealsSub: 'מוגשות טריות ליחידה',
+          bfCouple: 'ארוחת בוקר לזוג', bfCoupleP: '250 ₪ ליום',
+          bfTrio: 'ארוחת בוקר לשלושה', bfTrioP: '375 ₪ ליום',
+          bfChild: 'ארוחת בוקר לילד עד גיל 12', bfChildP: '75 ₪ ליום',
+          dinnerTitle: 'אפשרות לארוחת ערב פרטית',
+          dinnerSub: 'לפי זמינות, בתיאום 7 ימים מראש לפחות, מינימום 350 ₪ לסועד',
+          dinnerYes: 'אבקש שתשלחו אליי כעת את תפריט ארוחות הערב, כדי שאוכל להזמין מראש',
+          dinnerNo: 'אין צורך',
+          couponTitle: 'קוד הטבה',
+          couponSub: 'אם קיבלתם מאיתנו קוד אישי, הזינו אותו כאן (חל על הלינה בלבד)',
+          applyBtn: 'החל',
+          s3Title: 'פרטי האורח/ת המזמינ/ה',
+          s3Sub: 'לצורך אישור ההזמנה ושליחת מסמך הביטחון',
+          firstName: 'שם פרטי', lastName: 'שם משפחה',
+          idOrPassportNote: 'יש למלא מספר תעודת זהות או מספר דרכון (אחד מהשניים חובה)',
+          idNumber: 'מספר תעודת זהות', passportNumber: 'מספר דרכון', phone: 'טלפון נייד', email: 'כתובת דוא"ל',
+          s3AddrTitle: 'כתובת מגורים',
+          street: 'רחוב', houseNumber: 'מספר בית', city: 'עיר / יישוב', zip: 'מיקוד (אופציונלי)', country: 'מדינה', poBox: 'תא דואר (אופציונלי)',
+          s4Title: 'ידוע לי ואני מאשר/ת כי:',
+          s4Sub: 'יש לסמן אישור על כל 7 הסעיפים',
+          t1: 'אנו מתארחים בשכונת מגורים, עריכת מסיבות אסורה ועלינו לשמור על התנהגות שקטה ומכבדת',
+          t2: 'אסור לעשן בתוך היחידה, אלא רק מחוצה לה או במרפסת המיועדת לכך, תוך התחשבות באורחים האחרים ושמירה על היחידה מחדירת עשן לתוכה',
+          t3: 'אין להביא בעלי חיים',
+          t4: 'אין להזמין אורחים אל יחידת האירוח אלא בתיאום מראש ורק לאחר קבלת אישור לכך',
+          t5: 'בקשה לתוספת להזמנה זו ו/או יציאה מאוחרת במידה שאפשר, דורשת תאום ואישור מראש, בתוספת תשלום',
+          t6: 'בהמשך לאישור הזמנה זו, יישלח מסמך מאובטח למילוי פרטי כרטיס אשראי לבטחון (לא לגביה!). ההזמנה הינה ללא חיוב עד עשרה ימים לפני האירוח. לאחר מכן, ייגבה תשלום דמי ביטול בסך 30% מגובה העסקה',
+          t7: 'אנחנו משקיעים אהבה רבה בעיצוב ובטיפוח הצימר כדי להעניק לכם חוויה יוקרתית ונעימה. האורח המזמין נושא באחריות לשלמות הצימר ותכולתו במהלך השהות (כולל נזקים שנגרמו על ידי מי מהמתארחים עמו). במקרה של נזק, קלקול או אובדן מעבר לבלאי סביר, האורח מתחייב לעדכן אותנו בהקדם, ומסכים כי עלויות התיקון או הרכישה מחדש יחויבו באמצעות כרטיס האשראי שיימסר כביטחון, גם לאחר העזיבה.',
+          s5PayTitle: 'אמצעי תשלום מועדף',
+          payCash: 'מזומן',
+          payBank: 'העברה בנקאית',
+          payBit: 'אפליקציית ביט (במידה שאפשר ובהתאם להגבלה החודשית בתכנית "ביט")',
+          payCredit: 'כרטיס אשראי, בתוספת עמלת סליקה של 3%, עד שלושה תשלומים שווים',
+          s5SumTitle: 'פירוט העסקה',
+          sumAccom: 'סה"כ לינה',
+          sumDiscount: 'הנחת קוד הטבה (לינה בלבד)',
+          sumMeals: 'ארוחות בוקר',
+          sumFee: 'עמלת סליקה בכרטיס אשראי (3%)',
+          sumTotal: 'סה"כ לתשלום',
+          notesTitle: 'הערות ובקשות מיוחדות',
+          sigTitle: 'הנני מאשר/ת את ההזמנה הנ"ל',
+          sigSub: 'חתמו באמצעות האצבע או העכבר',
+          sigRequired: 'חתימה דיגיטלית (חובה)',
+          sigClear: 'ניקוי',
+          barTotal: 'סה"כ משוער',
+          barDiscActive: 'כולל הנחת קוד על הלינה',
+          backBtn: 'חזרה', nextBtn: 'המשך', submitBtn: 'אישור ושליחה', sendingBtn: 'שולח הזמנה...',
+          brandHeaderName: 'GrappA - צימר גראפה בערבה',
+          brandHeaderMeta: 'קיבוץ יהל, הערבה הדרומית | grappa.inn@gmail.com',
+          modalBadge: 'ההזמנה נשלחה בהצלחה',
+          modalTitle: 'סיכום ההזמנה',
+          modalSub: 'אישור הזמנה נשלח לכתובת הדוא"ל שהזנתם. ניצור אתכם קשר בהקדם עם קישור מאובטח לאישור סופי.',
+          printBtn: 'הדפסה / PDF', closeBtn: 'סגירה',
+          currency: '₪', perNight: 'ללילה',
+          couponOk: 'קוד ההטבה הופעל בהצלחה.',
+          couponErr: 'קוד ההטבה אינו תקף.',
+          capSwitched: 'למעלה מ-2 אורחים - היחידה המשפחתית (עד 5 אורחים) נבחרה אוטומטית.',
+          capSwitchedBoth: 'למעלה מ-5 אורחים - נבחרו אוטומטית שתי היחידות יחד (עד 7 אורחים).',
+          capExceeded: 'מספר האורחים המקסימלי בשתי היחידות יחד הוא 7.',
+          openMenuBtn: 'לצפייה בתפריט ארוחת הערב',
+          minorPolicyNote: 'לתשומת לבכם: על פי מדיניות הצימר, לא ניתן לארח ילדים ובני נוער מתחת לגיל 18 ביחידה נפרדת ללא השגחת מבוגר (מעל גיל 18).',
+          minorConfirmText: 'אני מאשר/ת כי בכל יחידה שבה לנים קטינים מתחת לגיל 18 ישהה מבוגר מעל גיל 18.',
+          errMinorNoAdult: 'על פי מדיניות הצימר, לא ניתן לארח ילדים ובני נוער מתחת לגיל 18 ביחידה נפרדת ללא השגחת מבוגר (מעל גיל 18). מאחר שהזמנה זו כוללת שתי יחידות ומבוגר אחד בלבד, לא ניתן לבצע את ההזמנה במתכונת זו.',
+          errMinorConfirm: 'כדי להמשיך בהזמנת שתי יחידות עם ילדים או בני נוער מתחת לגיל 18, יש לאשר את ההתחייבות להשגחת מבוגר מעל גיל 18 בכל יחידה.',
+          errDates: 'אנא בחרו תאריכי הגעה ועזיבה תקינים.',
+          errMinNights: 'מינימום ההזמנה בצימר גראפה הוא 2 לילות. אנא בחרו תאריך עזיבה לפחות 2 לילות לאחר ההגעה.',
+          errNights: 'מינימום ההזמנה הוא 2 לילות ביחידת האירוח.',
+          errDateUnavailable: 'התאריכים שבחרתם אינם פנויים ביחידה זו. אנא בחרו תאריכים אחרים.',
+          errDateUnavailableAlt: 'התאריכים שבחרתם תפוסים ביחידה זו, אך היחידה השנייה פנויה בתאריכים אלו.',
+          errSendFailed: 'אירעה תקלה בשליחת ההזמנה. אנא נסו שוב בעוד רגע.',
+          errFields: 'אנא השלימו את כל שדות החובה.',
+          errIdOrPassport: 'יש להזין מספר תעודת זהות (9 ספרות) או מספר דרכון תקין (6-12 תווים).',
+          errId: 'מספר תעודת הזהות צריך להכיל 9 ספרות.',
+          errPassport: 'מספר הדרכון צריך להכיל 6 עד 12 אותיות באנגלית או ספרות.',
+          errPhone: 'מספר הטלפון אינו תקין. בישראל יש להזין 10 ספרות (כגון 050-123-4567) או 9 ספרות ללא ה-0 המוביל.',
+          errEmailLang: 'יש להזין כתובת דוא"ל באנגלית בלבד.',
+          errEmail: 'אנא הזינו כתובת דוא"ל תקינה באנגלית כולל סיומת (למשל name@gmail.com).',
+          errDuplicate: 'הזמנה זו כבר נשלחה בהצלחה. אין צורך לשלוח שוב.',
+          errScrollBottom: 'יש לגלול עד לתחתית העמוד לפני המעבר לשלב הבא.',
+          errTerms: 'יש לאשר את כל 7 תנאי האירוח לפני ההמשך.',
+          errPay: 'אנא בחרו אמצעי תשלום מועדף.',
+          errSig: 'אנא הוסיפו חתימה לפני שליחת הטופס.'
+        },
+        en: {
+          langBtn: 'עב',
+          appSub: 'Booking Form - Kibbutz Yahel',
+          st1: 'Dates', st2: 'Meals', st3: 'Details', st4: 'Terms', st5: 'Sign',
+          s1DatesTitle: 'When would you like to stay?',
+          s1DatesSub: 'Check-in from 15:00, check-out by 11:00 - 2-night minimum stay',
+          checkIn: 'Check-in Date', checkOut: 'Check-out Date',
+          s1GuestsTitle: 'Guests',
+          s1GuestsSub: 'Adults and children age 5 and above only',
+          adultsLabel: 'Adults (18+)',
+          childrenLabel: 'Children & Teens (ages 5-17)',
+          childrenMeta: 'Children under age 5 are not accepted',
+          s1SuiteTitle: 'Choose Your Suite',
+          s1SuiteSub: 'Per night for 2 guests (extra guests in Family Suite)',
+          suiteCouples: 'Couples Suite', suiteCouplesCap: 'Up to 2 guests',
+          suiteCouplesRate: 'Sun-Wed: 730 ILS<br>Thu-Sat & Holidays: 860 ILS',
+          suiteFamily: 'Family Suite', suiteFamilyCap: '2 to 5 guests',
+          suiteFamilyRate: 'Sun-Wed: 790 ILS<br>Thu-Sat & Holidays: 920 ILS',
+          suiteBoth: 'Both Suites Together (Couples + Family)', suiteBothCap: 'Up to 7 guests (base includes up to 4, extra for guests 5-7)',
+          suiteBothRate: 'Sun-Wed: 1,520 ILS / night | Thu-Sat & Holidays: 1,780 ILS / night',
+          s2AccomTitle: 'Nights & Extra Guests',
+          s2AccomSub: 'Auto-calculated from dates (adjustable for holidays)',
+          extra1: 'Extra Guest (3rd guest)', extra1p: '110 ILS / night',
+          extra2: 'Two Extra Guests (3rd-4th)', extra2p: '220 ILS / night',
+          extra3: 'Three Extra Guests (3rd-5th)', extra3p: '330 ILS / night',
+          s2MealsTitle: 'Breakfasts (by number of days)',
+          s2MealsSub: 'Served fresh to your suite',
+          bfCouple: 'Breakfast for Two', bfCoupleP: '250 ILS / day',
+          bfTrio: 'Breakfast for Three', bfTrioP: '375 ILS / day',
+          bfChild: 'Child Breakfast (up to age 12)', bfChildP: '75 ILS / day',
+          dinnerTitle: 'Private Dinner Option',
+          dinnerSub: 'Subject to availability, 7+ days notice, min 350 ILS per diner',
+          dinnerYes: 'Please send me the dinner menu now so I can order in advance',
+          dinnerNo: 'No need',
+          couponTitle: 'Discount Code',
+          couponSub: 'If you received a personal code, enter it here (applies to accommodation only)',
+          applyBtn: 'Apply',
+          s3Title: 'Guest Details',
+          s3Sub: 'For booking confirmation and security link',
+          firstName: 'First Name', lastName: 'Last Name',
+          idOrPassportNote: 'Please enter either an ID number or a Passport number (one required)',
+          idNumber: 'ID Number (9 digits)', passportNumber: 'Passport Number', phone: 'Mobile Phone', email: 'Email Address',
+          s3AddrTitle: 'Home Address',
+          street: 'Street', houseNumber: 'House No.', city: 'City', zip: 'Postal Code (optional)', country: 'Country', poBox: 'P.O. Box (optional)',
+          s4Title: 'I acknowledge and agree that:',
+          s4Sub: 'Please accept all 7 stay terms',
+          t1: 'We are staying in a residential neighborhood; parties are prohibited and we will maintain quiet, respectful conduct.',
+          t2: 'Smoking is prohibited inside the suite and permitted only outside or on the designated terrace, keeping smoke out of the suite.',
+          t3: 'No pets are allowed.',
+          t4: 'No outside visitors may be invited to the suite without prior coordination and approval.',
+          t5: 'Any additions to this booking and/or late check-out require prior coordination and approval, at additional cost.',
+          t6: 'Following confirmation, a secure link will be sent for credit card security details (not for charging). Free cancellation up to 10 days before arrival; thereafter a 30% cancellation fee applies.',
+          t7: 'The booking guest is responsible for the suite and its contents during the stay (including any damage caused by accompanying guests) and agrees to notify us promptly and authorize repair or replacement charges on the security card.',
+          s5PayTitle: 'Preferred Payment Method',
+          payCash: 'Cash',
+          payBank: 'Bank Transfer',
+          payBit: 'Bit App (subject to monthly Bit plan limits)',
+          payCredit: 'Credit Card (+3% processing fee, up to 3 equal installments)',
+          s5SumTitle: 'Price Breakdown',
+          sumAccom: 'Accommodation Subtotal',
+          sumDiscount: 'Discount Code (accommodation only)',
+          sumMeals: 'Breakfasts',
+          sumFee: 'Credit Card Processing Fee (3%)',
+          sumTotal: 'Total Amount',
+          notesTitle: 'Notes & Special Requests',
+          sigTitle: 'I confirm the above booking',
+          sigSub: 'Sign using your finger or mouse',
+          sigRequired: 'Digital Signature (required)',
+          sigClear: 'Clear',
+          barTotal: 'Estimated Total',
+          barDiscActive: 'Includes accommodation discount',
+          backBtn: 'Back', nextBtn: 'Continue', submitBtn: 'Confirm & Send', sendingBtn: 'Sending booking...',
+          brandHeaderName: 'GrappA Desert Suites',
+          brandHeaderMeta: 'Kibbutz Yahel, Southern Arava, Israel | grappa.inn@gmail.com',
+          modalBadge: 'Booking Sent Successfully',
+          modalTitle: 'Booking Summary',
+          modalSub: 'A confirmation email has been sent to your address. We will follow up shortly with a secure link for final confirmation.',
+          printBtn: 'Print / PDF', closeBtn: 'Close',
+          currency: 'ILS', perNight: '/ night',
+          couponOk: 'Discount code applied.',
+          couponErr: 'Invalid discount code.',
+          capSwitched: 'More than 2 guests - Family Suite (up to 5 guests) selected automatically.',
+          capSwitchedBoth: 'More than 5 guests - Both Suites Together (up to 7 guests) selected automatically.',
+          capExceeded: 'Maximum capacity across both suites is 7 guests.',
+          openMenuBtn: 'Open Dinner Menu',
+          minorPolicyNote: 'Please note: Per our hosting policy, guests under age 18 cannot stay in a separate suite without an adult (18+).',
+          minorConfirmText: 'I confirm that an adult (18+) will stay in every suite occupied by guests under age 18.',
+          errMinorNoAdult: 'Per our hosting policy, guests under age 18 cannot stay in a separate suite without an adult (18+). Because this two-suite booking includes only one adult, it cannot be completed in this configuration.',
+          errMinorConfirm: 'To continue booking two suites with guests under age 18, please confirm that an adult (18+) will stay in every suite with minors.',
+          errDates: 'Please choose valid check-in and check-out dates.',
+          errMinNights: 'Minimum stay at GrappA is 2 nights. Please choose a check-out date at least 2 nights after check-in.',
+          errNights: 'Minimum booking is 2 nights.',
+          errDateUnavailable: 'Your selected dates are unavailable for this suite. Please choose different dates.',
+          errDateUnavailableAlt: 'Your selected dates are booked for this suite, however the other suite is available.',
+          errSendFailed: 'There was an error sending your booking. Please try again in a moment.',
+          errFields: 'Please fill in all required fields.',
+          errIdOrPassport: 'Please enter either a 9-digit ID number or a valid Passport number (6-12 characters).',
+          errId: 'ID number must contain 9 digits.',
+          errPassport: 'Passport number must contain 6 to 12 English letters or digits.',
+          errPhone: 'Invalid phone number. For Israel (+972), enter 10 digits (e.g. 050-123-4567) or 9 digits without the leading 0.',
+          errEmailLang: 'Please enter your email address in English characters only.',
+          errEmail: 'Please enter a valid English email address with a valid suffix (e.g. name@gmail.com).',
+          errDuplicate: 'This booking has already been submitted. No need to send again.',
+          errScrollBottom: 'Please scroll to the bottom of the page before continuing.',
+          errTerms: 'Please accept all 7 stay terms to continue.',
+          errPay: 'Please select a preferred payment method.',
+          errSig: 'Please add your signature before submitting.'
+        }
+      };
+
+      function fmtMoney(n) {
+        const rounded = Math.round(n * 100) / 100;
+        const s = Number.isInteger(rounded)
+          ? rounded.toLocaleString('en-US')
+          : rounded.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return s + ' ' + I18N[lang].currency;
+      }
+
+      function updateThemeIcon() {
+        const isNight = document.documentElement.getAttribute('data-theme') === 'night';
+        document.getElementById('themeIcon').textContent = isNight ? 'light_mode' : 'dark_mode';
+        const meta = document.getElementById('theme-color-meta');
+        if (meta) meta.content = isNight ? '#5B5F64' : '#E6E8EA';
+      }
+
+      document.getElementById('themeToggle').addEventListener('click', function () {
+        const cur = document.documentElement.getAttribute('data-theme') === 'night' ? 'day' : 'night';
+        document.documentElement.setAttribute('data-theme', cur);
+        try { localStorage.setItem('grappa_booking_theme', cur); } catch (e) {}
+        updateThemeIcon();
+      });
+      updateThemeIcon();
+
+      function getSuiteLabel() {
+        if (selectedSuite === 'couples') return I18N[lang].suiteCouples;
+        if (selectedSuite === 'family') return I18N[lang].suiteFamily;
+        return I18N[lang].suiteBoth;
+      }
+
+      function updateSuiteUI() {
+        document.getElementById('tileCouples').classList.toggle('selected', selectedSuite === 'couples');
+        document.getElementById('tileFamily').classList.toggle('selected', selectedSuite === 'family');
+        document.getElementById('tileBoth').classList.toggle('selected', selectedSuite === 'both');
+
+        const r = RATES[selectedSuite];
+        const isHe = lang === 'he';
+        const name = getSuiteLabel();
+        document.getElementById('lblWeekday').textContent = isHe
+          ? name + ' - לילה באמצע השבוע (א\'-ד\')'
+          : name + ' - Midweek night (Sun-Wed)';
+        document.getElementById('prcWeekday').textContent = fmtMoney(r.weekday) + ' ' + I18N[lang].perNight;
+        document.getElementById('lblWeekend').textContent = isHe
+          ? name + ' - לילה בסופ"ש (ה\'-ש\') וחגים'
+          : name + ' - Weekend (Thu-Sat) & Holidays night';
+        document.getElementById('prcWeekend').textContent = fmtMoney(r.weekend) + ' ' + I18N[lang].perNight;
+
+        const showExtras = selectedSuite === 'family' || selectedSuite === 'both';
+        document.querySelectorAll('.extra-row').forEach(function (row) {
+          row.style.display = showExtras ? 'flex' : 'none';
+        });
+        updateAvailabilityBanner();
+      }
+
+      function rangesOverlap(s1, e1, s2, e2) {
+        return s1 < e2 && s2 < e1;
+      }
+
+      function isSuiteBooked(suiteKey, ci, co) {
+        const list = bookedRanges[suiteKey] || [];
+        return list.some(function (r) { return rangesOverlap(ci, co, r.start, r.end); });
+      }
+
+      function getAvailabilityConflict() {
+        if (!bookedRanges.loaded) return null;
+        const ci = document.getElementById('checkIn').value;
+        const co = document.getElementById('checkOut').value;
+        if (!ci || !co || co <= ci) return null;
+        const cBooked = isSuiteBooked('couples', ci, co);
+        const fBooked = isSuiteBooked('family', ci, co);
+        if (selectedSuite === 'couples' && cBooked) {
+          return (!fBooked) ? I18N[lang].errDateUnavailableAlt : I18N[lang].errDateUnavailable;
+        }
+        if (selectedSuite === 'family' && fBooked) {
+          return (!cBooked && (adults + children) <= 2) ? I18N[lang].errDateUnavailableAlt : I18N[lang].errDateUnavailable;
+        }
+        if (selectedSuite === 'both' && (cBooked || fBooked)) {
+          return I18N[lang].errDateUnavailable;
+        }
+        return null;
+      }
+
+      function updateAvailabilityBanner() {
+        const banner = document.getElementById('availErrorBanner');
+        if (!banner) return;
+        const msg = getAvailabilityConflict();
+        if (msg) {
+          banner.textContent = msg;
+          banner.style.display = 'block';
+        } else {
+          banner.style.display = 'none';
+        }
+      }
+
+      function loadLiveAvailability() {
+        if (!API_URL) return;
+        fetch(API_URL)
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res && res.ok) {
+              bookedRanges = { couples: res.couples || [], family: res.family || [], loaded: true };
+              updateAvailabilityBanner();
+            }
+          })
+          .catch(function () {});
+      }
+
+      function syncQtyUI() {
+        Object.keys(qty).forEach(function (k) {
+          const el = document.getElementById('qty-' + k);
+          if (el) el.textContent = String(qty[k]);
+          const row = document.querySelector('.stepper-row[data-key="' + k + '"]');
+          if (row) row.classList.toggle('active-item', qty[k] > 0);
+        });
+      }
+
+      function calculateTotals() {
+        const r = RATES[selectedSuite];
+        const baseAccom = (qty.weekdayNights * r.weekday) + (qty.weekendNights * r.weekend);
+        const allowExtras = selectedSuite === 'family' || selectedSuite === 'both';
+        const extrasAccom = allowExtras
+          ? (qty.extra1 * RATES.extra1) + (qty.extra2 * RATES.extra2) + (qty.extra3 * RATES.extra3)
+          : 0;
+        const accomSubtotal = baseAccom + extrasAccom;
+
+        const discountAmt = couponApplied ? Math.round(accomSubtotal * DISCOUNT_RATE * 100) / 100 : 0;
+        const accomAfter = Math.max(0, Math.round((accomSubtotal - discountAmt) * 100) / 100);
+        const mealsSubtotal = (qty.bfCouple * RATES.bfCouple) + (qty.bfTrio * RATES.bfTrio) + (qty.bfChild * RATES.bfChild);
+
+        const preFee = accomAfter + mealsSubtotal;
+        const pay = document.querySelector('input[name="paymentMethod"]:checked');
+        const creditFee = (pay && pay.value === 'credit') ? Math.round(preFee * CREDIT_FEE_RATE * 100) / 100 : 0;
+        const grandTotal = Math.round((preFee + creditFee) * 100) / 100;
+
+        document.getElementById('sumAccomVal').textContent = fmtMoney(accomSubtotal);
+        document.getElementById('sumDiscountRow').style.display = (couponApplied && discountAmt > 0) ? 'flex' : 'none';
+        document.getElementById('sumDiscountVal').textContent = '-' + fmtMoney(discountAmt);
+        document.getElementById('sumMealsRow').style.display = mealsSubtotal > 0 ? 'flex' : 'none';
+        document.getElementById('sumMealsVal').textContent = fmtMoney(mealsSubtotal);
+        document.getElementById('sumFeeRow').style.display = creditFee > 0 ? 'flex' : 'none';
+        document.getElementById('sumFeeVal').textContent = '+' + fmtMoney(creditFee);
+        document.getElementById('sumTotalVal').textContent = fmtMoney(grandTotal);
+
+        document.getElementById('barTotalVal').textContent = fmtMoney(grandTotal);
+        document.getElementById('barDiscPill').style.display = (couponApplied && discountAmt > 0) ? 'block' : 'none';
+
+        return { accomSubtotal, discountAmt, accomAfter, mealsSubtotal, creditFee, grandTotal };
+      }
+
+      function syncGuestsAndExtras() {
+        document.getElementById('val-adults').textContent = String(adults);
+        document.getElementById('val-children').textContent = String(children);
+        const totalGuests = adults + children;
+        const warn = document.getElementById('capacityWarn');
+
+        if (totalGuests > 5 && selectedSuite !== 'both') {
+          selectedSuite = 'both';
+          warn.textContent = I18N[lang].capSwitchedBoth;
+          warn.style.display = 'block';
+          updateSuiteUI();
+        } else if (totalGuests > 2 && selectedSuite === 'couples') {
+          selectedSuite = 'family';
+          warn.textContent = I18N[lang].capSwitched;
+          warn.style.display = 'block';
+          updateSuiteUI();
+        } else {
+          warn.style.display = 'none';
+        }
+
+        const totalNights = qty.weekdayNights + qty.weekendNights;
+        qty.extra1 = 0; qty.extra2 = 0; qty.extra3 = 0;
+        if (totalNights > 0) {
+          const baseCap = selectedSuite === 'both' ? 4 : 2;
+          if (selectedSuite === 'family' || selectedSuite === 'both') {
+            const ex = Math.min(3, Math.max(0, totalGuests - baseCap));
+            if (ex === 1) qty.extra1 = totalNights;
+            if (ex === 2) qty.extra2 = totalNights;
+            if (ex === 3) qty.extra3 = totalNights;
+          }
+        }
+        updateMinorSupervisionUI();
+        syncQtyUI();
+        calculateTotals();
+      }
+
+      function updateMinorSupervisionUI() {
+        const blockBanner = document.getElementById('minorBlockBanner');
+        const supBox = document.getElementById('minorSupervisionBox');
+        const needsBothWithMinors = (selectedSuite === 'both' && children > 0);
+        if (needsBothWithMinors && adults < 2) {
+          blockBanner.textContent = I18N[lang].errMinorNoAdult;
+          blockBanner.style.display = 'block';
+          supBox.style.display = 'none';
+        } else if (needsBothWithMinors && adults >= 2) {
+          blockBanner.style.display = 'none';
+          supBox.style.display = 'block';
+        } else {
+          blockBanner.style.display = 'none';
+          supBox.style.display = 'none';
+          const cb = document.getElementById('minorSupervisionCb');
+          if (cb) { cb.checked = false; }
+        }
+      }
+
+      const hebrewFmt = (typeof Intl !== 'undefined' && Intl.DateTimeFormat)
+        ? new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long', year: 'numeric' })
+        : null;
+
+      function getHebrewParts(d) {
+        if (!hebrewFmt) return null;
+        try {
+          const parts = hebrewFmt.formatToParts(d);
+          let day = 0, month = '', year = 0;
+          parts.forEach(function (p) {
+            if (p.type === 'day') day = parseInt(p.value, 10);
+            if (p.type === 'month') month = p.value.toLowerCase();
+            if (p.type === 'year') year = parseInt(p.value, 10);
+          });
+          return { day: day, month: month, year: year };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function isHolidayOrVacationNight(d) {
+        // August (all month)
+        if (d.getMonth() === 7) return { he: 'חודש אוגוסט', en: 'August' };
+        // Dec 31
+        if (d.getMonth() === 11 && d.getDate() === 31) return { he: '31/12', en: 'Dec 31' };
+
+        const h = getHebrewParts(d);
+        if (!h) return null;
+
+        // Rosh Hashanah: Erev (29 Elul) + Day 1 night (1 Tishri)
+        if ((h.month === 'elul' && h.day === 29) || (h.month === 'tishri' && h.day === 1)) {
+          return { he: 'ראש השנה', en: 'Rosh Hashanah' };
+        }
+
+        // Yom Kippur through Simchat Torah: Erev Yom Kippur (9 Tishri) through Leil Simchat Torah (21 Tishri)
+        if (h.month === 'tishri' && h.day >= 9 && h.day <= 21) {
+          return { he: 'כיפור - סוכות - שמחת תורה', en: 'Yom Kippur - Sukkot - Simchat Torah' };
+        }
+
+        // Hanukkah: 8 nights starting Erev Hanukkah (24 Kislev)
+        for (let back = 0; back <= 7; back++) {
+          const prevH = getHebrewParts(new Date(d.getTime() - back * 86400000));
+          if (prevH && prevH.month === 'kislev' && prevH.day === 24) {
+            return { he: 'חנוכה', en: 'Hanukkah' };
+          }
+        }
+
+        // Passover including Isru Chag: 14 Nisan through 22 Nisan
+        if (h.month === 'nisan' && h.day >= 14 && h.day <= 22) {
+          return { he: 'פסח ואיסרו חג', en: 'Passover & Isru Chag' };
+        }
+
+        // Yom HaZikaron & Yom HaAtzmaut (with Israeli weekday shift rules)
+        if (h.month === 'iyar' && h.day >= 1 && h.day <= 7) {
+          let iyar5 = null;
+          for (let off = -5; off <= 5; off++) {
+            const cand = new Date(d.getTime() + off * 86400000);
+            const ch = getHebrewParts(cand);
+            if (ch && ch.month === 'iyar' && ch.day === 5) { iyar5 = cand; break; }
+          }
+          if (iyar5) {
+            let atz = new Date(iyar5.getTime());
+            const dow = iyar5.getDay();
+            if (dow === 5) atz = new Date(iyar5.getTime() - 86400000);       // Fri -> Thu (4 Iyar)
+            else if (dow === 6) atz = new Date(iyar5.getTime() - 2 * 86400000); // Sat -> Thu (3 Iyar)
+            else if (dow === 1) atz = new Date(iyar5.getTime() + 86400000);     // Mon -> Tue (6 Iyar)
+            const diffFromAtz = Math.round((d.getTime() - atz.getTime()) / 86400000);
+            // Night of Erev Yom HaZikaron (-2) and night of Erev Yom HaAtzmaut (-1)
+            if (diffFromAtz === -2 || diffFromAtz === -1) {
+              return { he: 'יום הזיכרון והעצמאות', en: 'Memorial & Independence Day' };
+            }
+          }
+        }
+
+        // Shavuot: Erev Shavuot (5 Sivan)
+        if (h.month === 'sivan' && h.day === 5) {
+          return { he: 'שבועות', en: 'Shavuot' };
+        }
+
+        return null;
+      }
+
+      function updateFromDates() {
+        const ci = document.getElementById('checkIn').value;
+        const co = document.getElementById('checkOut').value;
+        const chip = document.getElementById('nightsSummaryChip');
+        if (!ci || !co) { chip.style.display = 'none'; return; }
+
+        const d1 = new Date(ci + 'T12:00:00');
+        const d2 = new Date(co + 'T12:00:00');
+        const diff = Math.round((d2 - d1) / 86400000);
+        if (diff < 2) {
+          qty.weekdayNights = 0;
+          qty.weekendNights = 0;
+          syncQtyUI();
+          calculateTotals();
+          document.getElementById('nightsSummaryText').textContent = I18N[lang].errMinNights;
+          chip.style.display = 'flex';
+          return;
+        }
+
+        let wd = 0, we = 0;
+        const matchedHolidays = [];
+        for (let i = 0; i < diff; i++) {
+          const cur = new Date(d1.getTime() + i * 86400000);
+          const hol = isHolidayOrVacationNight(cur);
+          if (cur.getDay() >= 4 || hol) {
+            we++;
+            if (hol) {
+              const lbl = lang === 'he' ? hol.he : hol.en;
+              if (matchedHolidays.indexOf(lbl) === -1) matchedHolidays.push(lbl);
+            }
+          } else {
+            wd++;
+          }
+        }
+        qty.weekdayNights = Math.min(10, wd);
+        qty.weekendNights = Math.min(10, we);
+
+        const holSuffix = matchedHolidays.length > 0
+          ? (lang === 'he' ? ' - כולל תעריף חג: ' : ' - includes holiday rate: ') + matchedHolidays.join(', ')
+          : '';
+        const txt = (lang === 'he'
+          ? 'סה"כ ' + diff + ' לילות (' + wd + ' אמצע שבוע, ' + we + ' סופ"ש וחגים)'
+          : 'Total ' + diff + ' nights (' + wd + ' midweek, ' + we + ' weekend/holiday)') + holSuffix;
+        document.getElementById('nightsSummaryText').textContent = txt;
+        chip.style.display = 'flex';
+
+        syncGuestsAndExtras();
+        updateAvailabilityBanner();
+      }
+
+      // Guest counters (up to 7 guests across both suites)
+      document.querySelectorAll('[data-guest]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const who = btn.getAttribute('data-guest');
+          const op = btn.getAttribute('data-op');
+          if (who === 'adults') {
+            if (op === 'inc' && adults + children < 7) adults++;
+            if (op === 'dec' && adults > 1) adults--;
+          } else {
+            if (op === 'inc' && adults + children < 7 && children < 5) children++;
+            if (op === 'dec' && children > 0) children--;
+          }
+          syncGuestsAndExtras();
+        });
+      });
+
+      // Suite tiles
+      function pickSuite(s) {
+        const totalGuests = adults + children;
+        const warn = document.getElementById('capacityWarn');
+        if (s === 'couples' && totalGuests > 2) {
+          warn.textContent = I18N[lang].capSwitched;
+          warn.style.display = 'block';
+          return;
+        }
+        if (s === 'family' && totalGuests > 5) {
+          warn.textContent = I18N[lang].capSwitchedBoth;
+          warn.style.display = 'block';
+          return;
+        }
+        selectedSuite = s;
+        if (s === 'couples') { qty.extra1 = 0; qty.extra2 = 0; qty.extra3 = 0; }
+        updateSuiteUI();
+        syncGuestsAndExtras();
+      }
+      document.getElementById('tileCouples').addEventListener('click', function () { pickSuite('couples'); });
+      document.getElementById('tileFamily').addEventListener('click', function () { pickSuite('family'); });
+      document.getElementById('tileBoth').addEventListener('click', function () { pickSuite('both'); });
+
+      // Quantity counters
+      document.querySelectorAll('[data-qty]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const k = btn.getAttribute('data-qty');
+          const op = btn.getAttribute('data-op');
+          if (op === 'inc' && qty[k] < 10) qty[k]++;
+          if (op === 'dec' && qty[k] > 0) qty[k]--;
+          syncQtyUI();
+          calculateTotals();
+        });
+      });
+
+      // Dates (minimum 2 nights)
+      const todayStr = new Date().toISOString().split('T')[0];
+      document.getElementById('checkIn').min = todayStr;
+      document.getElementById('checkIn').addEventListener('change', function () {
+        const ci = this.value;
+        const coEl = document.getElementById('checkOut');
+        if (ci) {
+          const minCo = new Date(new Date(ci + 'T12:00:00').getTime() + 2 * 86400000).toISOString().split('T')[0];
+          coEl.min = minCo;
+          if (!coEl.value || coEl.value < minCo) coEl.value = minCo;
+        }
+        updateFromDates();
+      });
+      document.getElementById('checkOut').addEventListener('change', updateFromDates);
+
+      // Choice tiles visual state
+      function syncChoiceTiles() {
+        document.querySelectorAll('.choice-tile input').forEach(function (inp) {
+          inp.closest('.choice-tile').classList.toggle('checked', inp.checked);
+        });
+        const checkedTerms = document.querySelectorAll('.term-cb:checked').length;
+        const prog = document.getElementById('termsProgress');
+        prog.textContent = checkedTerms + ' / 7';
+        prog.classList.toggle('done', checkedTerms === 7);
+      }
+
+      document.querySelectorAll('.choice-tile input').forEach(function (inp) {
+        inp.addEventListener('change', function () {
+          syncChoiceTiles();
+          calculateTotals();
+        });
+      });
+
+      // Coupon
+      document.getElementById('applyCouponBtn').addEventListener('click', function () {
+        const raw = document.getElementById('couponInput').value.trim();
+        const msg = document.getElementById('couponMsg');
+        if (!raw) {
+          couponApplied = false; appliedCode = '';
+          msg.textContent = ''; msg.className = 'coupon-msg';
+          calculateTotals(); return;
+        }
+        let enc = '';
+        try { enc = btoa(raw); } catch (e) { enc = ''; }
+        if (VALID_CODES.indexOf(enc) !== -1) {
+          couponApplied = true; appliedCode = raw;
+          msg.textContent = I18N[lang].couponOk;
+          msg.className = 'coupon-msg ok';
+        } else {
+          couponApplied = false; appliedCode = '';
+          msg.textContent = I18N[lang].couponErr;
+          msg.className = 'coupon-msg err';
+        }
+        calculateTotals();
+      });
+
+      // Signature Pad
+      const canvas = document.getElementById('signatureCanvas');
+      const ctx = canvas.getContext('2d');
+      let drawing = false, hasSig = false;
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width) return;
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        const prev = hasSig ? canvas.toDataURL() : null;
+        canvas.width = rect.width * ratio;
+        canvas.height = rect.height * ratio;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#1E2328';
+        if (prev) {
+          const img = new Image();
+          img.onload = function () { ctx.drawImage(img, 0, 0, rect.width, rect.height); };
+          img.src = prev;
+        }
+      }
+
+      canvas.addEventListener('pointerdown', function (e) {
+        drawing = true; hasSig = true;
+        document.getElementById('sigBox').classList.remove('invalid');
+        canvas.setPointerCapture(e.pointerId);
+        const r = canvas.getBoundingClientRect();
+        ctx.beginPath();
+        ctx.moveTo(e.clientX - r.left, e.clientY - r.top);
+      });
+      canvas.addEventListener('pointermove', function (e) {
+        if (!drawing) return;
+        const r = canvas.getBoundingClientRect();
+        ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
+        ctx.stroke();
+      });
+      canvas.addEventListener('pointerup', function () { drawing = false; });
+      canvas.addEventListener('pointercancel', function () { drawing = false; });
+      document.getElementById('clearSigBtn').addEventListener('click', function () {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hasSig = false;
+      });
+      window.addEventListener('resize', resizeCanvas);
+
+      // Stepper Navigation & Validation
+      function showError(msg, targetEl) {
+        const b = document.getElementById('errorBanner');
+        b.textContent = msg;
+        b.style.display = 'block';
+        const target = targetEl || document.querySelector('.step-panel.active .invalid');
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (typeof target.focus === 'function' && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(target.tagName)) {
+            setTimeout(function () {
+              try { target.focus({ preventScroll: true }); } catch (e) {}
+            }, 320);
+          }
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+      function hideError() {
+        document.getElementById('errorBanner').style.display = 'none';
+        document.querySelectorAll('.invalid').forEach(function (el) { el.classList.remove('invalid'); });
+      }
+
+      function validateStep(step) {
+        hideError();
+        if (step === 1) {
+          const ci = document.getElementById('checkIn').value;
+          const co = document.getElementById('checkOut').value;
+          if (!ci || !co || co <= ci) {
+            if (!ci) document.getElementById('checkIn').classList.add('invalid');
+            if (!co || co <= ci) document.getElementById('checkOut').classList.add('invalid');
+            showError(I18N[lang].errDates, !ci ? document.getElementById('checkIn') : document.getElementById('checkOut'));
+            return false;
+          }
+          const diff = Math.round((new Date(co + 'T12:00:00') - new Date(ci + 'T12:00:00')) / 86400000);
+          if (diff < 2) {
+            document.getElementById('checkOut').classList.add('invalid');
+            showError(I18N[lang].errMinNights, document.getElementById('checkOut'));
+            return false;
+          }
+          if (qty.weekdayNights + qty.weekendNights < 2) {
+            showError(I18N[lang].errNights, document.getElementById('val-weekdayNights') || document.getElementById('checkOut'));
+            return false;
+          }
+          const conflictMsg = getAvailabilityConflict();
+          if (conflictMsg) {
+            document.getElementById('checkIn').classList.add('invalid');
+            document.getElementById('checkOut').classList.add('invalid');
+            showError(conflictMsg, document.getElementById('checkIn'));
+            return false;
+          }
+          if (selectedSuite === 'both' && children > 0 && adults < 2) {
+            showError(I18N[lang].errMinorNoAdult, document.getElementById('minorBlockBanner'));
+            return false;
+          }
+          if (selectedSuite === 'both' && children > 0 && adults >= 2 && !document.getElementById('minorSupervisionCb').checked) {
+            document.getElementById('minorSupervisionTile').classList.add('invalid');
+            showError(I18N[lang].errMinorConfirm, document.getElementById('minorSupervisionTile'));
+            return false;
+          }
+        }
+        if (step === 3) {
+          const reqIds = ['firstName', 'lastName', 'phone', 'email', 'street', 'city', 'country'];
+          let miss = false;
+          reqIds.forEach(function (id) {
+            const el = document.getElementById(id);
+            if (!el.value.trim()) { el.classList.add('invalid'); miss = true; }
+          });
+          if (miss) { showError(I18N[lang].errFields); return false; }
+
+          const idDigits = document.getElementById('idNumber').value.replace(/\D/g, '');
+          const passVal = document.getElementById('passportNumber').value.trim().toUpperCase();
+          if (!idDigits && !passVal) {
+            document.getElementById('idNumber').classList.add('invalid');
+            document.getElementById('passportNumber').classList.add('invalid');
+            showError(I18N[lang].errIdOrPassport);
+            return false;
+          }
+          if (idDigits && idDigits.length !== 9) {
+            document.getElementById('idNumber').classList.add('invalid');
+            showError(I18N[lang].errId);
+            return false;
+          }
+          if (passVal && !/^[A-Z0-9]{6,12}$/.test(passVal)) {
+            document.getElementById('passportNumber').classList.add('invalid');
+            showError(I18N[lang].errPassport);
+            return false;
+          }
+
+          if (!isPhoneValid()) {
+            document.getElementById('phone').classList.add('invalid');
+            showError(I18N[lang].errPhone);
+            return false;
+          }
+
+          const emailVal = document.getElementById('email').value.trim();
+          if (/[^\x20-\x7E]/.test(emailVal)) {
+            document.getElementById('email').classList.add('invalid');
+            showError(I18N[lang].errEmailLang);
+            return false;
+          }
+          if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(emailVal)) {
+            document.getElementById('email').classList.add('invalid');
+            showError(I18N[lang].errEmail);
+            return false;
+          }
+        }
+        if (step === 4) {
+          const allOk = document.querySelectorAll('.term-cb:checked').length === 7;
+          if (!allOk) {
+            document.querySelectorAll('.term-cb').forEach(function (cb) {
+              if (!cb.checked) cb.closest('.choice-tile').classList.add('invalid');
+            });
+            showError(I18N[lang].errTerms);
+            return false;
+          }
+        }
+        if (step === 5) {
+          if (!document.querySelector('input[name="paymentMethod"]:checked')) {
+            document.querySelectorAll('#paymentGroup .choice-tile').forEach(function (t) { t.classList.add('invalid'); });
+            showError(I18N[lang].errPay, document.getElementById('paymentGroup'));
+            return false;
+          }
+          if (!hasSig) {
+            document.getElementById('sigBox').classList.add('invalid');
+            showError(I18N[lang].errSig, document.getElementById('sigBox'));
+            return false;
+          }
+        }
+        return true;
+      }
+
+      const stepReachedBottom = {};
+      const scrollHintBtn = document.getElementById('scrollHintBtn');
+      const nextBtnEl = document.getElementById('nextBtn');
+
+      function isAtPageBottom() {
+        const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+        return (docH - (window.scrollY + window.innerHeight)) <= 48;
+      }
+
+      function updateScrollHint() {
+        const atBottom = isAtPageBottom();
+        if (atBottom) stepReachedBottom[currentStep] = true;
+        if (scrollHintBtn) scrollHintBtn.classList.toggle('visible', !atBottom);
+        if (nextBtnEl) nextBtnEl.classList.toggle('needs-scroll', currentStep < 5 && !stepReachedBottom[currentStep]);
+      }
+
+      function requireScrollToBottom() {
+        updateScrollHint();
+        if (currentStep < 5 && !stepReachedBottom[currentStep]) {
+          const b = document.getElementById('errorBanner');
+          b.textContent = I18N[lang].errScrollBottom;
+          b.style.display = 'block';
+          window.scrollBy({ top: Math.round(window.innerHeight * 0.72), behavior: 'smooth' });
+          return false;
+        }
+        return true;
+      }
+
+      if (scrollHintBtn) {
+        scrollHintBtn.addEventListener('click', function () {
+          window.scrollBy({ top: Math.round(window.innerHeight * 0.72), behavior: 'smooth' });
+        });
+      }
+      window.addEventListener('scroll', updateScrollHint, { passive: true });
+      window.addEventListener('resize', updateScrollHint);
+
+      function goToStep(step) {
+        currentStep = step;
+        hideError();
+        document.querySelectorAll('.step-panel').forEach(function (p) {
+          p.classList.toggle('active', Number(p.getAttribute('data-step')) === step);
+        });
+        document.querySelectorAll('.step-tab').forEach(function (t) {
+          const n = Number(t.getAttribute('data-step'));
+          t.classList.toggle('active', n === step);
+          t.classList.toggle('done', n < step);
+        });
+
+        document.getElementById('prevBtn').style.display = step > 1 ? 'inline-flex' : 'none';
+        document.getElementById('nextBtnText').textContent = step === 5 ? I18N[lang].submitBtn : I18N[lang].nextBtn;
+        document.getElementById('nextBtnIcon').textContent = step === 5 ? 'send' : (lang === 'he' ? 'arrow_back' : 'arrow_forward');
+
+        window.scrollTo(0, 0);
+        if (step === 5) setTimeout(resizeCanvas, 60);
+        requestAnimationFrame(updateScrollHint);
+        setTimeout(updateScrollHint, 120);
+      }
+
+      document.getElementById('prevBtn').addEventListener('click', function () {
+        if (currentStep > 1) goToStep(currentStep - 1);
+      });
+
+      document.getElementById('nextBtn').addEventListener('click', function () {
+        if (isSubmitting) return;
+        if (!requireScrollToBottom()) return;
+        if (!validateStep(currentStep)) return;
+        if (currentStep < 5) {
+          goToStep(currentStep + 1);
+        } else {
+          submitBooking();
+        }
+      });
+
+      document.querySelectorAll('.step-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          if (isSubmitting) return;
+          const target = Number(tab.getAttribute('data-step'));
+          if (target < currentStep) {
+            goToStep(target);
+          } else if (target === currentStep + 1 && requireScrollToBottom() && validateStep(currentStep)) {
+            goToStep(target);
+          }
+        });
+      });
+
+      function getFormattedPhoneFull() {
+        const code = document.getElementById('phoneCode').value;
+        const digits = document.getElementById('phone').value.replace(/\D/g, '');
+        if (code === '+972') {
+          const local = digits.indexOf('0') === 0 ? digits.slice(1) : digits;
+          if (local.length === 9) return '+972-' + local.slice(0, 2) + '-' + local.slice(2, 5) + '-' + local.slice(5);
+          return '+972-' + local;
+        }
+        return code + (code === '+' ? '' : '-') + digits;
+      }
+
+      function isPhoneValid() {
+        const code = document.getElementById('phoneCode').value;
+        const digits = document.getElementById('phone').value.replace(/\D/g, '');
+        if (code === '+972') {
+          if (digits.indexOf('0') === 0) return digits.length === 10 || (digits.length === 9 && digits[1] !== '5');
+          return digits.length === 9 || (digits.length === 8 && digits[0] !== '5');
+        }
+        return digits.length >= 7 && digits.length <= 15;
+      }
+
+      function formatPhoneInput() {
+        const code = document.getElementById('phoneCode').value;
+        const el = document.getElementById('phone');
+        let d = el.value.replace(/\D/g, '');
+        if (code === '+972') {
+          const maxLen = d.indexOf('0') === 0 ? 10 : 9;
+          if (d.length > maxLen) d = d.slice(0, maxLen);
+          if (d.indexOf('0') === 0) {
+            if (d.length > 6) el.value = d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+            else if (d.length > 3) el.value = d.slice(0, 3) + '-' + d.slice(3);
+            else el.value = d;
+          } else {
+            if (d.length > 5) el.value = d.slice(0, 2) + '-' + d.slice(2, 5) + '-' + d.slice(5);
+            else if (d.length > 2) el.value = d.slice(0, 2) + '-' + d.slice(2);
+            else el.value = d;
+          }
+        } else {
+          if (d.length > 15) d = d.slice(0, 15);
+          el.value = d;
+        }
+      }
+
+      document.getElementById('phone').addEventListener('input', formatPhoneInput);
+      document.getElementById('phoneCode').addEventListener('change', function () {
+        const el = document.getElementById('phone');
+        el.placeholder = this.value === '+972' ? '050-123-4567' : '1234567890';
+        formatPhoneInput();
+      });
+
+      document.getElementById('idNumber').addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '').slice(0, 9);
+      });
+      document.getElementById('passportNumber').addEventListener('input', function () {
+        this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+      });
+      document.getElementById('email').addEventListener('input', function () {
+        const hint = document.getElementById('emailHint');
+        if (/[^\x20-\x7E]/.test(this.value)) {
+          this.value = this.value.replace(/[^\x20-\x7E]/g, '');
+          hint.textContent = I18N[lang].errEmailLang;
+          hint.style.display = 'block';
+        } else {
+          hint.style.display = 'none';
+        }
+      });
+
+      function getIdOrPassportSummary() {
+        const idDigits = document.getElementById('idNumber').value.replace(/\D/g, '');
+        const passVal = document.getElementById('passportNumber').value.trim().toUpperCase();
+        const parts = [];
+        if (idDigits) parts.push((lang === 'he' ? 'ת"ז: ' : 'ID: ') + idDigits);
+        if (passVal) parts.push((lang === 'he' ? 'דרכון: ' : 'Passport: ') + passVal);
+        return parts.join(' | ');
+      }
+
+      function getBookingFingerprint(totals) {
+        return [
+          selectedSuite,
+          document.getElementById('checkIn').value,
+          document.getElementById('checkOut').value,
+          document.getElementById('email').value.trim().toLowerCase(),
+          document.getElementById('idNumber').value.replace(/\D/g, ''),
+          document.getElementById('passportNumber').value.trim().toUpperCase(),
+          totals.grandTotal
+        ].join('|');
+      }
+
+      function submitBooking() {
+        if (!API_URL) {
+          openSummaryModal('');
+          return;
+        }
+        const totals = calculateTotals();
+        const fp = getBookingFingerprint(totals);
+        if (lastSubmittedFingerprint && fp === lastSubmittedFingerprint) {
+          showError(I18N[lang].errDuplicate + (lastBookingRef ? ' (' + lastBookingRef + ')' : ''));
+          openSummaryModal(lastBookingRef);
+          return;
+        }
+
+        isSubmitting = true;
+        const nextBtn = document.getElementById('nextBtn');
+        nextBtn.disabled = true;
+        nextBtn.style.opacity = '0.7';
+        document.getElementById('nextBtnText').textContent = I18N[lang].sendingBtn;
+        hideError();
+
+        const isHe = lang === 'he';
+        const suiteName = getSuiteLabel();
+        const payVal = document.querySelector('input[name="paymentMethod"]:checked').value;
+        const payNames = { cash: I18N[lang].payCash, bank: I18N[lang].payBank, bit: I18N[lang].payBit, credit: I18N[lang].payCredit };
+        const dinnerVal = document.querySelector('input[name="dinnerOption"]:checked').value;
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const idDigits = document.getElementById('idNumber').value.replace(/\D/g, '');
+        const passVal = document.getElementById('passportNumber').value.trim().toUpperCase();
+        const combinedId = idDigits && passVal ? (idDigits + ' / ' + passVal) : (idDigits || ('דרכון: ' + passVal));
+        const streetFull = [document.getElementById('street').value.trim(), document.getElementById('houseNumber').value.trim()].filter(Boolean).join(' ');
+        const addr = [
+          streetFull,
+          document.getElementById('city').value.trim(),
+          document.getElementById('zip').value.trim(),
+          document.getElementById('poBox').value.trim() ? (isHe ? 'ת.ד. ' : 'P.O. Box ') + document.getElementById('poBox').value.trim() : '',
+          document.getElementById('country').value.trim()
+        ].filter(Boolean).join(', ');
+
+        const payload = {
+          lang: lang,
+          firstName: firstName,
+          fullName: firstName + ' ' + lastName,
+          idNumber: combinedId,
+          passportNumber: passVal,
+          phone: getFormattedPhoneFull(),
+          email: document.getElementById('email').value.trim(),
+          address: addr,
+          suite: selectedSuite,
+          suiteLabel: suiteName,
+          checkIn: document.getElementById('checkIn').value,
+          checkOut: document.getElementById('checkOut').value,
+          weekdayNights: qty.weekdayNights,
+          weekendNights: qty.weekendNights,
+          adults: adults,
+          children: children,
+          accomSubtotal: totals.accomSubtotal,
+          couponCode: couponApplied ? appliedCode : '',
+          discountAmt: totals.discountAmt,
+          mealsSubtotal: totals.mealsSubtotal,
+          creditFee: totals.creditFee,
+          grandTotal: totals.grandTotal,
+          dinnerOption: dinnerVal,
+          menuUrl: new URL('dinner-menu.html', window.location.href).href,
+          paymentMethod: payVal,
+          paymentLabel: payNames[payVal],
+          notes: document.getElementById('notes').value.trim(),
+          signatureDataUrl: canvas.toDataURL('image/png')
+        };
+
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            isSubmitting = false;
+            nextBtn.disabled = false;
+            nextBtn.style.opacity = '';
+            document.getElementById('nextBtnText').textContent = I18N[lang].submitBtn;
+            if (res && res.ok) {
+              lastSubmittedFingerprint = fp;
+              lastBookingRef = res.bookingRef || '';
+              openSummaryModal(lastBookingRef);
+              loadLiveAvailability();
+            } else if (res && res.code === 'DATE_UNAVAILABLE') {
+              showError(I18N[lang].errDateUnavailable);
+              loadLiveAvailability();
+            } else {
+              showError(I18N[lang].errSendFailed);
+            }
+          })
+          .catch(function () {
+            isSubmitting = false;
+            nextBtn.disabled = false;
+            nextBtn.style.opacity = '';
+            document.getElementById('nextBtnText').textContent = I18N[lang].submitBtn;
+            showError(I18N[lang].errSendFailed);
+          });
+      }
+
+      function openSummaryModal(bookingRef) {
+        const totals = calculateTotals();
+        const isHe = lang === 'he';
+        const esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+        const suiteName = getSuiteLabel();
+        const payVal = document.querySelector('input[name="paymentMethod"]:checked').value;
+        const payNames = { cash: I18N[lang].payCash, bank: I18N[lang].payBank, bit: I18N[lang].payBit, credit: I18N[lang].payCredit };
+        const dinnerVal = document.querySelector('input[name="dinnerOption"]:checked').value;
+        const dinnerText = dinnerVal === 'send_menu' ? I18N[lang].dinnerYes : I18N[lang].dinnerNo;
+
+        const fullName = esc(document.getElementById('firstName').value.trim() + ' ' + document.getElementById('lastName').value.trim());
+        const idSummary = esc(getIdOrPassportSummary());
+        const streetFull = [document.getElementById('street').value.trim(), document.getElementById('houseNumber').value.trim()].filter(Boolean).join(' ');
+        const addr = [
+          streetFull,
+          document.getElementById('city').value.trim(),
+          document.getElementById('zip').value.trim(),
+          document.getElementById('poBox').value.trim() ? (isHe ? 'ת.ד. ' : 'P.O. Box ') + document.getElementById('poBox').value.trim() : '',
+          document.getElementById('country').value.trim()
+        ].filter(Boolean).join(', ');
+
+        let html = '';
+        if (bookingRef) {
+          html += '<div style="margin-bottom:10px;font-size:17px;"><strong>' + (isHe ? 'מספר אסמכתא: ' : 'Booking Ref: ') + esc(bookingRef) + '</strong></div>';
+        }
+        html += '<h4>' + (isHe ? 'פרטי האורח/ת' : 'Guest Details') + '</h4>';
+        html += '<div>' + fullName + ' | ' + idSummary + '</div>';
+        html += '<div>' + esc(getFormattedPhoneFull()) + ' | ' + esc(document.getElementById('email').value.trim()) + '</div>';
+        html += '<div>' + esc(addr) + '</div>';
+
+        html += '<h4>' + (isHe ? 'פרטי השהייה' : 'Stay Details') + '</h4>';
+        html += '<div>' + esc(suiteName) + ' | ' + esc(document.getElementById('checkIn').value) + ' - ' + esc(document.getElementById('checkOut').value) + '</div>';
+        html += '<div>' + (isHe ? 'מבוגרים: ' : 'Adults: ') + adults + ' | ' + (isHe ? 'ילדים (5+): ' : 'Children (5+): ') + children + '</div>';
+
+        html += '<h4>' + (isHe ? 'פירוט עלויות' : 'Price Breakdown') + '</h4>';
+        html += '<div>' + I18N[lang].sumAccom + ': ' + fmtMoney(totals.accomSubtotal) + '</div>';
+        if (couponApplied && totals.discountAmt > 0) {
+          html += '<div style="color:var(--status-open-text);">' + I18N[lang].sumDiscount + ' (' + esc(appliedCode) + '): -' + fmtMoney(totals.discountAmt) + '</div>';
+        }
+        if (totals.mealsSubtotal > 0) html += '<div>' + I18N[lang].sumMeals + ': ' + fmtMoney(totals.mealsSubtotal) + '</div>';
+        if (totals.creditFee > 0) html += '<div>' + I18N[lang].sumFee + ': +' + fmtMoney(totals.creditFee) + '</div>';
+        html += '<div style="font-size:18px;margin-top:4px;">' + I18N[lang].sumTotal + ': ' + fmtMoney(totals.grandTotal) + '</div>';
+
+        html += '<h4>' + (isHe ? 'ארוחת ערב ותשלום' : 'Dinner & Payment') + '</h4>';
+        html += '<div>' + (isHe ? 'ארוחת ערב: ' : 'Dinner: ') + esc(dinnerText) + '</div>';
+        if (dinnerVal === 'send_menu') {
+          html += '<div class="no-print" style="margin:10px 0;"><a href="dinner-menu.html" target="_blank" rel="noopener" class="btn-next" style="text-decoration:none;height:44px;font-size:16px;"><span class="material-symbols-outlined" style="font-size:20px;">restaurant_menu</span><span>' + I18N[lang].openMenuBtn + '</span></a></div>';
+        }
+        html += '<div>' + (isHe ? 'תשלום: ' : 'Payment: ') + esc(payNames[payVal]) + '</div>';
+        const nVal = document.getElementById('notes').value.trim();
+        if (nVal) html += '<div>' + (isHe ? 'הערות: ' : 'Notes: ') + esc(nVal) + '</div>';
+        html += '<div>' + (isHe ? 'כל 7 תנאי האירוח אושרו.' : 'All 7 stay terms accepted.') + '</div>';
+        html += '<img class="receipt-sig" src="' + canvas.toDataURL('image/png') + '" alt="Signature">';
+
+        document.getElementById('receiptContent').innerHTML = html;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      document.getElementById('closeModalBtn').addEventListener('click', function () {
+        document.getElementById('confirmModal').classList.remove('open');
+      });
+      document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+
+      // Language Switch
+      function applyLang(newLang) {
+        lang = newLang;
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+        document.getElementById('langToggle').textContent = I18N[lang].langBtn;
+
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const k = el.getAttribute('data-i18n');
+          if (I18N[lang][k] !== undefined) el.innerHTML = I18N[lang][k];
+        });
+        document.querySelectorAll('[data-ph-he]').forEach(function (el) {
+          el.placeholder = lang === 'he' ? el.getAttribute('data-ph-he') : el.getAttribute('data-ph-en');
+        });
+
+        const countryEl = document.getElementById('country');
+        if (countryEl.value === 'ישראל' && lang === 'en') countryEl.value = 'Israel';
+        if (countryEl.value === 'Israel' && lang === 'he') countryEl.value = 'ישראל';
+
+        document.getElementById('prevBtn').querySelector('.material-symbols-outlined').textContent = lang === 'he' ? 'arrow_forward' : 'arrow_back';
+        document.getElementById('nextBtnIcon').textContent = currentStep === 5 ? 'send' : (lang === 'he' ? 'arrow_back' : 'arrow_forward');
+        document.getElementById('nextBtnText').textContent = currentStep === 5 ? I18N[lang].submitBtn : I18N[lang].nextBtn;
+
+        updateSuiteUI();
+        updateFromDates();
+        calculateTotals();
+        if (couponApplied) document.getElementById('couponMsg').textContent = I18N[lang].couponOk;
+      }
+
+      document.getElementById('langToggle').addEventListener('click', function () {
+        applyLang(lang === 'he' ? 'en' : 'he');
+      });
+
+      // Official Israel Open Data (data.gov.il) cities & streets autocomplete
+      const GOV_BASE = 'https://data.gov.il/api/3/action/datastore_search';
+      const GOV_CITIES_RES = '5c78e9fa-c2e2-4771-93ff-7f400a12f7ba';
+      const GOV_STREETS_RES = '9ad3862c-8391-4b2f-84a4-2d4c68625f4b';
+      let lastStreetsCity = '';
+      const streetsCache = {};
+
+      function loadGovCities() {
+        fetch(GOV_BASE + '?resource_id=' + GOV_CITIES_RES + '&limit=2000')
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (!res || !res.success || !res.result || !res.result.records) return;
+            const dl = document.getElementById('ilCitiesList');
+            if (!dl) return;
+            const seen = {};
+            const opts = [];
+            res.result.records.forEach(function (rec) {
+              const name = String(rec['שם_ישוב'] || '').trim();
+              if (name && name !== 'לא רשום' && !seen[name]) {
+                seen[name] = true;
+                opts.push('<option value="' + name.replace(/"/g, '&quot;') + '">');
+              }
+            });
+            if (opts.length > 50) dl.innerHTML = opts.join('');
+          })
+          .catch(function () {});
+      }
+
+      function populateStreetsList(streets) {
+        const dl = document.getElementById('ilStreetsList');
+        if (!dl) return;
+        dl.innerHTML = streets.map(function (st) {
+          return '<option value="' + st.replace(/"/g, '&quot;') + '">';
+        }).join('');
+      }
+
+      function loadGovStreetsForCity(cityRaw) {
+        const city = String(cityRaw || '').trim();
+        if (!city || city.length < 2 || city === lastStreetsCity) return;
+        lastStreetsCity = city;
+        if (streetsCache[city]) {
+          populateStreetsList(streetsCache[city]);
+          return;
+        }
+        const url = GOV_BASE + '?resource_id=' + GOV_STREETS_RES + '&limit=3000&q=' + encodeURIComponent(city);
+        fetch(url)
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (!res || !res.success || !res.result || !res.result.records) return;
+            const norm = function (s) { return String(s || '').trim().replace(/\s*-\s*/g, '-').replace(/\s+/g, ' '); };
+            const target = norm(city);
+            const seen = {};
+            const list = [];
+            res.result.records.forEach(function (rec) {
+              if (norm(rec['שם_ישוב']) === target) {
+                const st = String(rec['שם_רחוב'] || '').trim();
+                if (st && !seen[st]) { seen[st] = true; list.push(st); }
+              }
+            });
+            streetsCache[city] = list;
+            populateStreetsList(list);
+          })
+          .catch(function () {});
+      }
+
+      const cityEl = document.getElementById('city');
+      cityEl.addEventListener('change', function () { loadGovStreetsForCity(this.value); });
+      cityEl.addEventListener('blur', function () { loadGovStreetsForCity(this.value); });
+
+      // Init
+      updateSuiteUI();
+      syncQtyUI();
+      syncChoiceTiles();
+      calculateTotals();
+      loadLiveAvailability();
+      loadGovCities();
+      requestAnimationFrame(updateScrollHint);
+      setTimeout(updateScrollHint, 150);
+    })();
+  </script>
+</body>
+</html>

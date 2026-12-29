@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#E6E8EA" id="theme-color-meta">
+  <title>GrappA - תפריט ארוחת ערב</title>
+  <link rel="icon" type="image/png" href="images/grappa_icon_192px.png">
+  <link rel="apple-touch-icon" href="images/grappa_icon_192px.png">
+
+  <script>
+    (function () {
+      function isYahelDaylight(d) {
+        var lat = 30.085, lon = 35.126, rad = Math.PI / 180, deg = 180 / Math.PI;
+        var startOfYear = Date.UTC(d.getUTCFullYear(), 0, 1);
+        var utcMidnight = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+        var dayOfYear = Math.floor((utcMidnight - startOfYear) / 86400000) + 1;
+        var gamma = (2 * Math.PI / 365) * (dayOfYear - 1);
+        var eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+        var decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+        var cosHa = (Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl))) - Math.tan(lat * rad) * Math.tan(decl);
+        var haDeg = Math.acos(Math.max(-0.999, Math.min(0.999, cosHa))) * deg;
+        var sunriseMs = utcMidnight + Math.round((720 - 4 * (lon + haDeg) - eqTime) * 60000);
+        var sunsetMs = utcMidnight + Math.round((720 - 4 * (lon - haDeg) - eqTime) * 60000);
+        var nowMs = d.getTime();
+        return nowMs >= sunriseMs && nowMs < sunsetMs;
+      }
+      try {
+        var saved = localStorage.getItem('grappa_booking_theme');
+        var theme = saved || (isYahelDaylight(new Date()) ? 'day' : 'night');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('theme-color-meta');
+        if (meta) meta.content = theme === 'night' ? '#5B5F64' : '#E6E8EA';
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Secular+One&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-canvas: #E6E8EA;
+      --surface-card: #FFFFFF;
+      --surface-elevated: #F7F8FA;
+      --surface-subtle: #EAEDF0;
+      --surface-glass: rgba(255, 255, 255, 0.94);
+
+      --border-hairline: rgba(46, 53, 59, 0.18);
+      --border-strong: rgba(46, 53, 59, 0.40);
+
+      --text-primary: #1E2328;
+      --text-secondary: #464D54;
+
+      --brand-champagne: #E2E4A8;
+      --brand-champagne-soft: rgba(226, 228, 168, 0.40);
+      --badge-champagne-text: #1E2328;
+
+      --accent-primary: #3B4249;
+      --btn-primary-text: #FFFFFF;
+
+      --shadow-card: 0 4px 18px rgba(46, 53, 59, 0.08);
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    [data-theme="night"] {
+      --bg-canvas: #5B5F64;
+      --surface-card: #6E7276;
+      --surface-elevated: #64686D;
+      --surface-subtle: #55595E;
+      --surface-glass: rgba(91, 95, 100, 0.94);
+
+      --border-hairline: rgba(255, 255, 255, 0.20);
+      --border-strong: rgba(226, 228, 168, 0.52);
+
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(255, 255, 255, 0.88);
+
+      --brand-champagne: #E2E4A8;
+      --brand-champagne-soft: rgba(226, 228, 168, 0.18);
+      --badge-champagne-text: #2A2E33;
+
+      --accent-primary: #E2E4A8;
+      --btn-primary-text: #2A2E33;
+
+      --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.20);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 0 0 48px;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Secular One', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 18px;
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    html[lang="en"] body {
+      font-family: 'Outfit', 'Candara', 'Segoe UI', sans-serif;
+    }
+
+    /* Sticky App Bar */
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .app-bar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    .brand-wordmark {
+      font-family: 'Comfortaa', 'Outfit', 'Candara', sans-serif;
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .pill-btn .material-symbols-outlined { font-size: 22px; }
+
+    /* Container */
+    .menu-main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 16px 24px;
+    }
+
+    /* Hero Card */
+    .hero-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .hero-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto 12px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--brand-champagne);
+      color: var(--badge-champagne-text);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .hero-sub {
+      margin: 6px 0 0;
+      font-size: 16.5px;
+      color: var(--text-secondary);
+    }
+
+    .hero-meta {
+      margin: 6px 0 0;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Category Quick Nav */
+    .cat-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .cat-link {
+      text-decoration: none;
+      background: var(--surface-card);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 11px 8px;
+      text-align: center;
+      font-size: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .cat-link .material-symbols-outlined {
+      font-size: 24px;
+    }
+
+    /* Section Card */
+    .menu-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      padding: 20px 18px;
+      margin-bottom: 16px;
+      scroll-margin-top: 84px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .icon-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--brand-champagne);
+      color: var(--badge-champagne-text);
+      border: 1px solid var(--border-hairline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-badge .material-symbols-outlined { font-size: 25px; }
+
+    .card-title {
+      margin: 0;
+      font-size: 23px;
+      color: var(--text-primary);
+    }
+
+    /* Dish Rows */
+    .dish-item {
+      padding: 14px 15px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      margin-bottom: 11px;
+    }
+
+    .dish-item:last-child { margin-bottom: 0; }
+
+    .dish-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dish-name {
+      font-size: 19px;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .dish-price {
+      flex-shrink: 0;
+      background: var(--brand-champagne);
+      color: var(--badge-champagne-text);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 17px;
+      white-space: nowrap;
+    }
+
+    .dish-desc {
+      margin-top: 6px;
+      font-size: 16.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .couple-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 14px;
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Drinks & Policy Banner */
+    .drinks-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .policy-card {
+      background: var(--brand-champagne-soft);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 20px 18px;
+      text-align: center;
+      font-size: 18px;
+      color: var(--text-primary);
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      text-decoration: none;
+      background: var(--accent-primary);
+      color: var(--btn-primary-text);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 22px;
+      font-family: inherit;
+      font-size: 17.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .brand-sub { display: none; }
+      .hero-title { font-size: 25px; }
+    }
+
+    @media print {
+      @page { margin: 9mm 11mm; }
+      :root, [data-theme="night"] {
+        --bg-canvas: #FFFFFF !important;
+        --surface-card: #FFFFFF !important;
+        --surface-elevated: #F6F7F9 !important;
+        --surface-subtle: #EAECEF !important;
+        --border-hairline: #B8BFC7 !important;
+        --border-strong: #7A828B !important;
+        --text-primary: #111418 !important;
+        --text-secondary: #2B3138 !important;
+        --brand-champagne: #E2E4A8 !important;
+        --brand-champagne-soft: #F7F8E8 !important;
+        --badge-champagne-text: #111418 !important;
+      }
+      .app-bar, .cat-nav, .action-row { display: none !important; }
+      body {
+        background: #FFFFFF !important;
+        color: #111418 !important;
+        padding: 0 !important;
+        font-size: 14px !important;
+        line-height: 1.4 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .menu-main { padding: 0 !important; max-width: 100% !important; }
+      .hero-card {
+        padding: 12px 14px !important;
+        margin-bottom: 10px !important;
+      }
+      .hero-logo { width: 52px !important; height: 52px !important; margin-bottom: 6px !important; }
+      .hero-tag { padding: 3px 10px !important; font-size: 12.5px !important; margin-bottom: 6px !important; }
+      .hero-title { font-size: 22px !important; }
+      .hero-sub { font-size: 13.5px !important; margin-top: 3px !important; }
+      .hero-meta { font-size: 12.5px !important; margin-top: 3px !important; }
+      .menu-card {
+        padding: 11px 14px !important;
+        margin-bottom: 10px !important;
+      }
+      .card-head { margin-bottom: 9px !important; padding-bottom: 7px !important; break-after: avoid; }
+      .icon-badge { width: 34px !important; height: 34px !important; border-radius: 10px !important; }
+      .icon-badge .material-symbols-outlined { font-size: 19px !important; }
+      .card-title { font-size: 18px !important; }
+      .dish-item {
+        padding: 8px 11px !important;
+        margin-bottom: 6px !important;
+        border-radius: 10px !important;
+        break-inside: avoid;
+      }
+      .dish-name { font-size: 15px !important; line-height: 1.25 !important; }
+      .dish-price { font-size: 13.5px !important; padding: 2px 9px !important; }
+      .dish-desc { font-size: 13px !important; margin-top: 3px !important; line-height: 1.38 !important; }
+      .couple-tag { font-size: 12px !important; margin-top: 4px !important; }
+      .drinks-card {
+        padding: 10px 14px !important;
+        margin-bottom: 8px !important;
+        break-inside: avoid;
+      }
+      .policy-card {
+        padding: 10px 14px !important;
+        margin-bottom: 0 !important;
+        font-size: 13.5px !important;
+        line-height: 1.45 !important;
+        break-inside: avoid;
+      }
+      .menu-card, .hero-card, .drinks-card, .policy-card {
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+        color: #111418 !important;
+      }
+      .dish-name, .dish-desc, .hero-title, .hero-sub, .hero-meta, .card-title, .policy-card {
+        color: #111418 !important;
+      }
+      .dish-desc, .hero-sub, .hero-meta { color: #262C33 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="app-bar-inner">
+      <div class="brand-cluster">
+        <img src="images/grappa_icon_192px.png" alt="GrappA" class="brand-icon">
+        <div>
+          <div class="brand-wordmark">GrappA</div>
+          <div class="brand-sub" data-i18n="appSub">התשוקה שבטעם - קיבוץ יהל</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="pill-btn" id="themeToggle" aria-label="Toggle Day/Night">
+          <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+        </button>
+        <button type="button" class="pill-btn" id="langToggle">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="menu-main">
+    <section class="hero-card">
+      <img src="images/grappa_icon_192px.png" alt="GrappA" class="hero-logo">
+      <div class="hero-tag">
+        <span class="material-symbols-outlined" style="font-size:20px;">restaurant</span>
+        <span data-i18n="heroTag">התשוקה שבטעם</span>
+      </div>
+      <h1 class="hero-title" data-i18n="heroTitle">תפריט ארוחת ערב</h1>
+      <p class="hero-sub" data-i18n="heroSub">ארוחה פרטית בהזמנה אישית לאורחי צימר גראפה בערבה</p>
+      <p class="hero-meta" data-i18n="heroMeta">GrappA - צימר גראפה בערבה | קיבוץ יהל | grappa.inn@gmail.com</p>
+    </section>
+
+    <nav class="cat-nav" aria-label="Menu categories">
+      <a href="#starters" class="cat-link">
+        <span class="material-symbols-outlined">tapas</span>
+        <span data-i18n="catStarters">פתיחה</span>
+      </a>
+      <a href="#mains" class="cat-link">
+        <span class="material-symbols-outlined">dinner_dining</span>
+        <span data-i18n="catMains">עיקריות</span>
+      </a>
+      <a href="#desserts" class="cat-link">
+        <span class="material-symbols-outlined">cake</span>
+        <span data-i18n="catDesserts">קינוחים</span>
+      </a>
+    </nav>
+
+    <!-- Starters -->
+    <section class="menu-card" id="starters">
+      <div class="card-head">
+        <div class="icon-badge"><span class="material-symbols-outlined">tapas</span></div>
+        <h2 class="card-title" data-i18n="secStarters">מנות פתיחה</h2>
+      </div>
+      <div id="startersList"></div>
+    </section>
+
+    <!-- Mains -->
+    <section class="menu-card" id="mains">
+      <div class="card-head">
+        <div class="icon-badge"><span class="material-symbols-outlined">dinner_dining</span></div>
+        <h2 class="card-title" data-i18n="secMains">מנות עיקריות</h2>
+      </div>
+      <div id="mainsList"></div>
+    </section>
+
+    <!-- Desserts -->
+    <section class="menu-card" id="desserts">
+      <div class="card-head">
+        <div class="icon-badge"><span class="material-symbols-outlined">cake</span></div>
+        <h2 class="card-title" data-i18n="secDesserts">קינוחים</h2>
+      </div>
+      <div id="dessertsList"></div>
+    </section>
+
+    <!-- Drinks -->
+    <section class="drinks-card">
+      <div class="icon-badge"><span class="material-symbols-outlined">wine_bar</span></div>
+      <div>
+        <div style="font-size:19px;" data-i18n="drinksTitle">יינות, בירה ואלכוהול</div>
+        <div style="font-size:16.5px;color:var(--text-secondary);" data-i18n="drinksDesc">מגוון יינות מהעולם, בירה ואלכוהול</div>
+      </div>
+    </section>
+
+    <!-- Policy Banner -->
+    <section class="policy-card" data-i18n="policyText">
+      הזמנת מנות מהתפריט כרוכה בתיאום מראש של שבעה ימים לפחות ומותנית בהזמנה בסך מינימום 350 ₪ לסועד.
+    </section>
+
+    <div class="action-row">
+      <button type="button" class="btn-primary" onclick="window.print()">
+        <span class="material-symbols-outlined">print</span>
+        <span data-i18n="printBtn">הדפסה / שמירה כ-PDF</span>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let lang = 'he';
+
+      const MENU = {
+        he: {
+          langBtn: 'EN',
+          appSub: 'התשוקה שבטעם - קיבוץ יהל',
+          heroTag: 'התשוקה שבטעם',
+          heroTitle: 'תפריט ארוחת ערב',
+          heroSub: 'ארוחה פרטית בהזמנה אישית לאורחי צימר גראפה בערבה',
+          heroMeta: 'GrappA - צימר גראפה בערבה | קיבוץ יהל | grappa.inn@gmail.com',
+          catStarters: 'פתיחה',
+          catMains: 'עיקריות',
+          catDesserts: 'קינוחים',
+          secStarters: 'מנות פתיחה',
+          secMains: 'מנות עיקריות',
+          secDesserts: 'קינוחים',
+          drinksTitle: 'יינות, בירה ואלכוהול',
+          drinksDesc: 'מגוון יינות מהעולם, בירה ואלכוהול',
+          policyText: 'הזמנת מנות מהתפריט כרוכה בתיאום מראש של שבעה ימים לפחות ומותנית בהזמנה בסך מינימום 350 ₪ לסועד.',
+          printBtn: 'הדפסה / שמירה כ-PDF',
+          coupleLabel: 'מנה זוגית',
+          currency: '₪',
+          starters: [
+            { name: 'פוקצ\'ה ומתבלים', desc: '', price: 45 },
+            { name: 'מקלות מאפה פילו במילוי גבינת פטה', desc: 'עם זיגוג דבש', price: 75 },
+            { name: 'סלט יווני', desc: 'קרעי חסה, עגבניות, מלפפונים, טבעות בצל, זיתים ושברי גבינת פטה בתיבול זעתר, שמן זית קורונייקי כתית מעולה ולימון', price: 70 },
+            { name: 'סלט קיצי', desc: 'לקט עלי חסה חמאה וסלנובה, פלחי תפוח עץ ופרי העונה, טבעות גבינת עזים מטוגנות, פקאן מסוכר, בליווי רוטב ויניגרט הדרים', price: 85 },
+            { name: 'לבבות ארטישוק כבושים', desc: 'מונחים על מצע של עלי רוקט, עגבניות שרי, פטריות טריות, קרעי מוצרלה די בופאלה איטלקית, בלסמי מתוק ושמן זית כתית מעולה', price: 85 },
+            { name: 'סלט קאפרזה', desc: 'כדור בוראטה איטלקי, מונח על עלי חסה באטר-קראנץ\', עגבניות שרי, עלי בזיליקום טריים, שברי שקדים, בלסמי מיושן ושמן זית כתית מעולה', price: 85 },
+            { name: 'עלי גפן ממולאים באורז ועשבי תיבול', desc: 'בליווי ציזיקי בהכנה ביתית ומקלות צנימים', price: 65 }
+          ],
+          mains: [
+            { name: 'צלעות כבש צרובות על גחלים', desc: 'מוגשות בתוספת ירקות על הגריל ורצועות תפו"א צרובות בחמאה', price: 270 },
+            { name: 'נתח אנטרקוט מיושן (כ-500 גרם)', desc: 'צרוב על גחלים לפי מידת עשיה רצויה, בתוספת שעועית ירוקה מוקפצת ברוטב אסייתי מתקתק ותפו"א בתנור / צרוב על הגריל', price: 270 },
+            { name: 'שרימפ מוקפצים ברוטב חמאה, שמנת, מרווה ונגיעות לימון', desc: 'בליווי פסטת כמהין', price: 225 },
+            { name: 'נתח פילה סלמון ברוטב חמאת טריאקי', desc: 'מונח על מצע קרם פירה בטטה ותפו"א, בתוספת כרישה ברוטב יין לבן וחמאה / אפונת שלג (עונתי)', price: 225 },
+            { name: 'קערת פוקי', desc: 'אורז סושי אותנטי עם נתחי פילה טונה, סלמון ודג ים לבן טריים, אבוקדו ועירית, בליווי אצות, ממרח ווסאבי יפני מקורי, רוטב טריאקי קוג\'י, ספייסי מיונז וביצי טוביקו', price: 485, couple: true }
+          ],
+          desserts: [
+            { name: 'עוגת לבה משוקולד בלגי איכותי', desc: 'בתוספת כדור גלידת קוקוס בהכנה ביתית', price: 80 },
+            { name: 'מאפה קראמבל תפוחים', desc: 'בתוספת כדור גלידת וניל בהכנה ביתית', price: 80 },
+            { name: 'עוגת קרם גבינה ואלדרפלאוור', desc: 'שבילי קראמבל ואגוזי לוז, בעיטור פירות יער', price: 90 },
+            { name: 'עוגת טריקולימון', desc: 'קראמבל קינמון, מוס לימון עשיר, קרמו לימון וקציפת גבינה', price: 95 }
+          ]
+        },
+        en: {
+          langBtn: 'עב',
+          appSub: 'Passion for Flavor - Kibbutz Yahel',
+          heroTag: 'Passion for Flavor',
+          heroTitle: 'Private Dinner Menu',
+          heroSub: 'Prepared to order exclusively for GrappA Desert Suites guests',
+          heroMeta: 'GrappA Desert Suites | Kibbutz Yahel, Southern Arava | grappa.inn@gmail.com',
+          catStarters: 'Starters',
+          catMains: 'Mains',
+          catDesserts: 'Desserts',
+          secStarters: 'Starters',
+          secMains: 'Main Courses',
+          secDesserts: 'Desserts',
+          drinksTitle: 'Wine, Beer & Spirits',
+          drinksDesc: 'Selection of international wines, beer and spirits',
+          policyText: 'Ordering from the dinner menu requires at least 7 days advance notice and a minimum order of 350 ILS per diner.',
+          printBtn: 'Print / Save PDF',
+          coupleLabel: 'For Two',
+          currency: 'ILS',
+          starters: [
+            { name: 'Focaccia & Dips', desc: '', price: 45 },
+            { name: 'Feta-Filled Phyllo Pastry Sticks', desc: 'With honey glaze', price: 75 },
+            { name: 'Greek Salad', desc: 'Torn lettuce, tomatoes, cucumbers, onion rings, olives and crumbled feta seasoned with zaatar, extra virgin Koroneiki olive oil and lemon', price: 70 },
+            { name: 'Summer Salad', desc: 'Butter and Salanova lettuce mix, apple slices and seasonal fruit, fried goat cheese medallions, candied pecans and citrus vinaigrette', price: 85 },
+            { name: 'Marinated Artichoke Hearts', desc: 'On arugula with cherry tomatoes, fresh mushrooms, torn Italian mozzarella di bufala, sweet balsamic and extra virgin olive oil', price: 85 },
+            { name: 'Caprese Salad', desc: 'Italian burrata over butter-crunch lettuce, cherry tomatoes, fresh basil, slivered almonds, aged balsamic and extra virgin olive oil', price: 85 },
+            { name: 'Stuffed Grape Leaves', desc: 'Filled with rice and herbs, served with homemade tzatziki and toast sticks', price: 65 }
+          ],
+          mains: [
+            { name: 'Charcoal-Seared Lamb Chops', desc: 'Served with grilled vegetables and butter-seared potato strips', price: 270 },
+            { name: 'Aged Entrecote Cut (approx. 500g)', desc: 'Charcoal-grilled to order, served with sweet Asian-glazed green beans and roasted or grilled potatoes', price: 270 },
+            { name: 'Sauteed Shrimp in Butter, Cream, Sage & Lemon', desc: 'Served with truffle pasta', price: 225 },
+            { name: 'Salmon Fillet in Teriyaki Butter Sauce', desc: 'Over sweet potato and potato mash, with white-wine butter leeks or seasonal snow peas', price: 225 },
+            { name: 'Poke Bowl', desc: 'Authentic sushi rice with fresh tuna, salmon and white sea fish, avocado and chives, served with nori, authentic Japanese wasabi, koji teriyaki, spicy mayo and tobiko', price: 485, couple: true }
+          ],
+          desserts: [
+            { name: 'Belgian Chocolate Lava Cake', desc: 'With a scoop of homemade coconut ice cream', price: 80 },
+            { name: 'Apple Crumble Pastry', desc: 'With a scoop of homemade vanilla ice cream', price: 80 },
+            { name: 'Elderflower Cream Cheesecake', desc: 'With crumble, hazelnuts and berries', price: 90 },
+            { name: 'Tricolemon Cake', desc: 'Cinnamon crumble, rich lemon mousse, lemon cremeux and cheese cream', price: 95 }
+          ]
+        }
+      };
+
+      function renderSection(containerId, items) {
+        const d = MENU[lang];
+        const html = items.map(function (item) {
+          return '<div class="dish-item">'
+            + '<div class="dish-top">'
+            + '<div class="dish-name">' + item.name + '</div>'
+            + '<div class="dish-price">' + item.price + ' ' + d.currency + '</div>'
+            + '</div>'
+            + (item.desc ? '<div class="dish-desc">' + item.desc + '</div>' : '')
+            + (item.couple ? '<span class="couple-tag">' + d.coupleLabel + '</span>' : '')
+            + '</div>';
+        }).join('');
+        document.getElementById(containerId).innerHTML = html;
+      }
+
+      function renderAll() {
+        const d = MENU[lang];
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+        document.getElementById('langToggle').textContent = d.langBtn;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const k = el.getAttribute('data-i18n');
+          if (d[k] !== undefined) el.textContent = d[k];
+        });
+        renderSection('startersList', d.starters);
+        renderSection('mainsList', d.mains);
+        renderSection('dessertsList', d.desserts);
+      }
+
+      function updateThemeIcon() {
+        const isNight = document.documentElement.getAttribute('data-theme') === 'night';
+        document.getElementById('themeIcon').textContent = isNight ? 'light_mode' : 'dark_mode';
+        const meta = document.getElementById('theme-color-meta');
+        if (meta) meta.content = isNight ? '#5B5F64' : '#E6E8EA';
+      }
+
+      document.getElementById('themeToggle').addEventListener('click', function () {
+        const cur = document.documentElement.getAttribute('data-theme') === 'night' ? 'day' : 'night';
+        document.documentElement.setAttribute('data-theme', cur);
+        try { localStorage.setItem('grappa_booking_theme', cur); } catch (e) {}
+        updateThemeIcon();
+      });
+
+      document.getElementById('langToggle').addEventListener('click', function () {
+        lang = lang === 'he' ? 'en' : 'he';
+        renderAll();
+      });
+
+      updateThemeIcon();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
