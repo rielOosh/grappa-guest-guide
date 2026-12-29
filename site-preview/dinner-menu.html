@@ -205,6 +205,16 @@
       text-align: center;
     }
 
+    .hero-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto 12px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+
     .hero-tag {
       display: inline-flex;
       align-items: center;
@@ -227,6 +237,12 @@
     .hero-sub {
       margin: 6px 0 0;
       font-size: 16.5px;
+      color: var(--text-secondary);
+    }
+
+    .hero-meta {
+      margin: 6px 0 0;
+      font-size: 14.5px;
       color: var(--text-secondary);
     }
 
@@ -404,9 +420,39 @@
     }
 
     @media print {
+      :root, [data-theme="night"] {
+        --bg-canvas: #FFFFFF !important;
+        --surface-card: #FFFFFF !important;
+        --surface-elevated: #F6F7F9 !important;
+        --surface-subtle: #EAECEF !important;
+        --border-hairline: #B8BFC7 !important;
+        --border-strong: #7A828B !important;
+        --text-primary: #111418 !important;
+        --text-secondary: #2B3138 !important;
+        --brand-champagne: #E2E4A8 !important;
+        --brand-champagne-soft: #F7F8E8 !important;
+        --badge-champagne-text: #111418 !important;
+      }
       .app-bar, .cat-nav, .action-row { display: none !important; }
-      body { background: #FFFFFF; color: #1E2328; padding: 0; }
-      .menu-card, .hero-card, .drinks-card { box-shadow: none; break-inside: avoid; }
+      body {
+        background: #FFFFFF !important;
+        color: #111418 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .menu-main { padding: 8px 12px !important; }
+      .menu-card, .hero-card, .drinks-card, .policy-card {
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+        color: #111418 !important;
+      }
+      .hero-card, .dish-item, .drinks-card, .policy-card { break-inside: avoid; }
+      .card-head { break-after: avoid; }
+      .dish-name, .dish-desc, .hero-title, .hero-sub, .hero-meta, .card-title, .policy-card {
+        color: #111418 !important;
+      }
+      .dish-desc, .hero-sub, .hero-meta { color: #262C33 !important; }
     }
   </style>
 </head>
@@ -431,12 +477,14 @@
 
   <main class="menu-main">
     <section class="hero-card">
+      <img src="images/grappa_icon_192px.png" alt="GrappA" class="hero-logo">
       <div class="hero-tag">
         <span class="material-symbols-outlined" style="font-size:20px;">restaurant</span>
         <span data-i18n="heroTag">התשוקה שבטעם</span>
       </div>
       <h1 class="hero-title" data-i18n="heroTitle">תפריט ארוחת ערב</h1>
-      <p class="hero-sub" data-i18n="heroSub">מנות שף בהזמנה אישית לאורחי צימר גראפה בערבה</p>
+      <p class="hero-sub" data-i18n="heroSub">ארוחה פרטית בהזמנה אישית לאורחי צימר גראפה בערבה</p>
+      <p class="hero-meta" data-i18n="heroMeta">GrappA - צימר גראפה בערבה | קיבוץ יהל | grappa.inn@gmail.com</p>
     </section>
 
     <nav class="cat-nav" aria-label="Menu categories">
@@ -515,7 +563,8 @@
           appSub: 'התשוקה שבטעם - קיבוץ יהל',
           heroTag: 'התשוקה שבטעם',
           heroTitle: 'תפריט ארוחת ערב',
-          heroSub: 'מנות שף בהזמנה אישית לאורחי צימר גראפה בערבה',
+          heroSub: 'ארוחה פרטית בהזמנה אישית לאורחי צימר גראפה בערבה',
+          heroMeta: 'GrappA - צימר גראפה בערבה | קיבוץ יהל | grappa.inn@gmail.com',
           catStarters: 'פתיחה',
           catMains: 'עיקריות',
           catDesserts: 'קינוחים',
@@ -557,6 +606,7 @@
           heroTag: 'Passion for Flavor',
           heroTitle: 'Private Dinner Menu',
           heroSub: 'Prepared to order exclusively for GrappA Desert Suites guests',
+          heroMeta: 'GrappA Desert Suites | Kibbutz Yahel, Southern Arava | grappa.inn@gmail.com',
           catStarters: 'Starters',
           catMains: 'Mains',
           catDesserts: 'Desserts',

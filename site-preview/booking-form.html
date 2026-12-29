@@ -825,6 +825,35 @@
       display: block;
     }
 
+    .modal-brand-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1.5px solid var(--border-hairline);
+    }
+
+    .modal-brand-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .modal-brand-name {
+      font-size: 20px;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .modal-brand-meta {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
     .modal-actions {
       display: flex;
       gap: 10px;
@@ -839,8 +868,57 @@
     }
 
     @media print {
-      .app-bar, .stepper-wrap, .bottom-bar, .modal-actions { display: none !important; }
-      body { background: #FFFFFF; color: #1E2328; padding-bottom: 0; }
+      :root, [data-theme="night"] {
+        --bg-canvas: #FFFFFF !important;
+        --surface-card: #FFFFFF !important;
+        --surface-elevated: #F5F6F8 !important;
+        --surface-subtle: #EAECEF !important;
+        --border-hairline: #B8BFC7 !important;
+        --border-strong: #7A828B !important;
+        --text-primary: #111418 !important;
+        --text-secondary: #2B3138 !important;
+        --status-open-bg: #EBF5EE !important;
+        --status-open-text: #15572E !important;
+      }
+      .app-bar, .stepper-wrap, .app-main, .bottom-bar, .modal-actions, .no-print { display: none !important; }
+      body {
+        background: #FFFFFF !important;
+        color: #111418 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: auto !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .modal-backdrop {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .modal-card {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        padding: 8px 14px !important;
+        max-width: 100% !important;
+        background: #FFFFFF !important;
+        color: #111418 !important;
+      }
+      .receipt-box {
+        background: #FFFFFF !important;
+        border: 1.5px solid #B8BFC7 !important;
+        color: #111418 !important;
+        font-size: 15px !important;
+        line-height: 1.55 !important;
+        margin: 10px 0 0 !important;
+      }
+      .receipt-box h4, .receipt-box div, .modal-brand-name, .modal-brand-meta {
+        color: #111418 !important;
+      }
     }
   </style>
 </head>
@@ -1390,6 +1468,13 @@
   <!-- Confirmation Modal -->
   <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
     <div class="modal-card">
+      <div class="modal-brand-header">
+        <img src="images/grappa_icon_192px.png" alt="GrappA" class="modal-brand-logo">
+        <div>
+          <div class="modal-brand-name" data-i18n="brandHeaderName">GrappA - צימר גראפה בערבה</div>
+          <div class="modal-brand-meta" data-i18n="brandHeaderMeta">קיבוץ יהל, הערבה הדרומית | grappa.inn@gmail.com</div>
+        </div>
+      </div>
       <div class="modal-pill">
         <span class="material-symbols-outlined" style="font-size:18px;">check_circle</span>
         <span data-i18n="modalBadge">ההזמנה נשלחה בהצלחה</span>
@@ -1519,6 +1604,8 @@
           barTotal: 'סה"כ משוער',
           barDiscActive: 'כולל הנחת קוד על הלינה',
           backBtn: 'חזרה', nextBtn: 'המשך', submitBtn: 'אישור ושליחה', sendingBtn: 'שולח הזמנה...',
+          brandHeaderName: 'GrappA - צימר גראפה בערבה',
+          brandHeaderMeta: 'קיבוץ יהל, הערבה הדרומית | grappa.inn@gmail.com',
           modalBadge: 'ההזמנה נשלחה בהצלחה',
           modalTitle: 'סיכום ההזמנה',
           modalSub: 'אישור הזמנה נשלח לכתובת הדוא"ל שהזנתם. ניצור אתכם קשר בהקדם עם קישור מאובטח לאישור סופי.',
@@ -1617,6 +1704,8 @@
           barTotal: 'Estimated Total',
           barDiscActive: 'Includes accommodation discount',
           backBtn: 'Back', nextBtn: 'Continue', submitBtn: 'Confirm & Send', sendingBtn: 'Sending booking...',
+          brandHeaderName: 'GrappA Desert Suites',
+          brandHeaderMeta: 'Kibbutz Yahel, Southern Arava, Israel | grappa.inn@gmail.com',
           modalBadge: 'Booking Sent Successfully',
           modalTitle: 'Booking Summary',
           modalSub: 'A confirmation email has been sent to your address. We will follow up shortly with a secure link for final confirmation.',
@@ -2402,7 +2491,7 @@
         html += '<h4>' + (isHe ? 'ארוחת ערב ותשלום' : 'Dinner & Payment') + '</h4>';
         html += '<div>' + (isHe ? 'ארוחת ערב: ' : 'Dinner: ') + esc(dinnerText) + '</div>';
         if (dinnerVal === 'send_menu') {
-          html += '<div style="margin:10px 0;"><a href="dinner-menu.html" target="_blank" rel="noopener" class="btn-next" style="text-decoration:none;height:44px;font-size:16px;"><span class="material-symbols-outlined" style="font-size:20px;">restaurant_menu</span><span>' + I18N[lang].openMenuBtn + '</span></a></div>';
+          html += '<div class="no-print" style="margin:10px 0;"><a href="dinner-menu.html" target="_blank" rel="noopener" class="btn-next" style="text-decoration:none;height:44px;font-size:16px;"><span class="material-symbols-outlined" style="font-size:20px;">restaurant_menu</span><span>' + I18N[lang].openMenuBtn + '</span></a></div>';
         }
         html += '<div>' + (isHe ? 'תשלום: ' : 'Payment: ') + esc(payNames[payVal]) + '</div>';
         const nVal = document.getElementById('notes').value.trim();
