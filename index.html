@@ -3138,7 +3138,7 @@
                                         </div>
                                         <div class="flex justify-between items-center gap-2">
                                             <strong class="text-theme-primary">${isHe ? 'מחיר לסועד/ת' : 'Price per Guest'}</strong>
-                                            <span>${isHe ? '330 ₪ (מ-1.1.2027: 360 ₪)' : '330 ILS (360 ILS from Jan 1, 2027)'}</span>
+                                            <span>${isHe ? '360 ₪' : '360 ILS'}</span>
                                         </div>
                                         <p class="text-base text-theme-secondary pt-0.5 leading-snug">
                                             ${isHe ? 'בהזמנה מראש בלבד · מקדמה 200 ₪ לסועד/ת (מקוזזת בסיום הארוחה). אלכוהול זמין בתשלום נפרד.' : 'Advance reservation required · 200 ILS deposit per guest (deducted from final bill). Alcohol available separately.'}
@@ -3819,9 +3819,9 @@
                 label = c.statusLabel;
             }
             const dotClass = isOpen
-                ? 'bg-emerald-500 ring-4 ring-emerald-500/20'
-                : 'bg-rose-500 ring-4 ring-rose-500/20';
-            return `<span class="w-3 h-3 rounded-full ${dotClass} inline-block flex-shrink-0" data-status-dot="${cardId}" data-open="${isOpen}" title="${label}" aria-label="${label}"></span>`;
+                ? 'bg-emerald-600/85'
+                : 'bg-rose-500/80';
+            return `<span class="w-2 h-2 rounded-full ${dotClass} inline-block flex-shrink-0" data-status-dot="${cardId}" data-open="${isOpen}" title="${label}" aria-label="${label}"></span>`;
         };
 
         const renderUI = (isSilentRefresh = false) => {
