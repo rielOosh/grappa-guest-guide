@@ -171,7 +171,7 @@
       <p class="page-sub">שמרנו על העיצוב הנקי והמאופק של עיצוב 2, ושיפרנו את אייקון ה-WhatsApp לשלושה סגנונות חדים ומלוטשים.</p>
       <div class="controls">
         <label for="phoneInput">טלפון / WhatsApp לתצוגה:</label>
-        <input type="tel" id="phoneInput" value="050-000-0000" placeholder="050-123-4567">
+        <input type="tel" id="phoneInput" value="050-6038000" placeholder="050-123-4567">
       </div>
     </div>
 
@@ -239,7 +239,7 @@
       }
 
       function renderAll() {
-        const phoneDisplay = (document.getElementById('phoneInput').value || '050-000-0000').trim();
+        const phoneDisplay = (document.getElementById('phoneInput').value || '050-6038000').trim();
         const waNum = formatWaNumber(phoneDisplay);
         const telHref = 'tel:+' + waNum;
         const waHref = 'https://wa.me/' + waNum;
