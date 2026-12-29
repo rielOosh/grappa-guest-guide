@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>GrappA - הצעות לחתימת מייל מעוצבת</title>
+  <link rel="icon" type="image/png" href="images/grappa_icon_192px.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Secular+One&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 64px;
+      background: #E6E8EA;
+      color: #1E2328;
+      font-family: 'Secular One', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .top-header {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 18px rgba(46, 53, 59, 0.08);
+      border: 1px solid rgba(46, 53, 59, 0.14);
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-title img {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+    }
+    .brand-word {
+      font-family: 'Comfortaa', 'Outfit', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #1E2328;
+    }
+    .page-sub {
+      margin: 8px 0 0;
+      font-size: 16px;
+      color: #464D54;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(46, 53, 59, 0.12);
+    }
+    .controls label {
+      font-size: 15px;
+      color: #3B4249;
+    }
+    .controls input {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(46, 53, 59, 0.28);
+      font-size: 16px;
+      font-family: 'Outfit', Arial, sans-serif;
+      width: 190px;
+      direction: ltr;
+      text-align: left;
+    }
+    .lang-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1.5px solid #3B4249;
+      background: #FFFFFF;
+      color: #1E2328;
+      font-size: 15px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #3B4249;
+      color: #FFFFFF;
+    }
+    .option-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 18px rgba(46, 53, 59, 0.08);
+      border: 1px solid rgba(46, 53, 59, 0.14);
+    }
+    .option-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .option-title {
+      margin: 0;
+      font-size: 20px;
+      color: #1E2328;
+    }
+    .option-desc {
+      margin: 2px 0 0;
+      font-size: 14.5px;
+      color: #5A626A;
+    }
+    .copy-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: none;
+      background: #3B4249;
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #2B3137; }
+    .email-canvas {
+      background: #FFFFFF;
+      border: 1.5px dashed rgba(46, 53, 59, 0.22);
+      border-radius: 14px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+    .mock-msg {
+      font-family: Arial, sans-serif;
+      font-size: 14.5px;
+      color: #464D54;
+      margin: 0 0 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #ECEFF2;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-header">
+      <div class="top-row">
+        <div class="brand-title">
+          <img src="images/grappa_icon_192px.png" alt="GrappA">
+          <div>
+            <div class="brand-word">GrappA</div>
+            <div style="font-size:14px;color:#464D54;">בחירת עיצוב לחתימת המייל</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="lang-btn active" id="btnHe">עברית</button>
+          <button type="button" class="lang-btn" id="btnEn">English</button>
+        </div>
+      </div>
+      <p class="page-sub">שלוש אפשרויות מעוצבות ותואמות לג'ימייל, אאוטלוק ומייל בנייד. תוכל להזין למטה את מספר הטלפון שלך כדי לראות מיד איך החתימות נראות בפועל.</p>
+      <div class="controls">
+        <label for="phoneInput">טלפון / WhatsApp לתצוגה:</label>
+        <input type="tel" id="phoneInput" value="050-000-0000" placeholder="050-123-4567">
+      </div>
+    </div>
+
+    <!-- OPTION 1 -->
+    <div class="option-card">
+      <div class="option-head">
+        <div>
+          <h2 class="option-title">עיצוב 1 - כרטיס בוטיק קלאסי</h2>
+          <p class="option-desc">לוגו מימין, קו הפרדה בגוון שמפניה, פרטי קשר ברורים וכפתור WhatsApp ירוק ומזמין.</p>
+        </div>
+        <button type="button" class="copy-btn" data-copy="sig1">העתקה לחתימה בג'ימייל</button>
+      </div>
+      <div class="email-canvas">
+        <p class="mock-msg" data-mock="1">מחכים לארח אתכם בערבה,</p>
+        <div id="sig1"></div>
+      </div>
+    </div>
+
+    <!-- OPTION 2 -->
+    <div class="option-card">
+      <div class="option-head">
+        <div>
+          <h2 class="option-title">עיצוב 2 - נקי, מאופק ויוקרתי</h2>
+          <p class="option-desc">פס עליון עדין בגווני גראפה, לוגו קטן לצד השם ושורת קישורים קומפקטית ונקייה.</p>
+        </div>
+        <button type="button" class="copy-btn" data-copy="sig2">העתקה לחתימה בג'ימייל</button>
+      </div>
+      <div class="email-canvas">
+        <p class="mock-msg" data-mock="2">מחכים לארח אתכם בערבה,</p>
+        <div id="sig2"></div>
+      </div>
+    </div>
+
+    <!-- OPTION 3 -->
+    <div class="option-card">
+      <div class="option-head">
+        <div>
+          <h2 class="option-title">עיצוב 3 - כרטיס ביקור מדברי עם כפתורי פעולה</h2>
+          <p class="option-desc">מסגרת רכה בגוון אבן בהיר עם שלושה כפתורים לחיצים וברורים: טלפון, מייל ו-WhatsApp.</p>
+        </div>
+        <button type="button" class="copy-btn" data-copy="sig3">העתקה לחתימה בג'ימייל</button>
+      </div>
+      <div class="email-canvas">
+        <p class="mock-msg" data-mock="3">מחכים לארח אתכם בערבה,</p>
+        <div id="sig3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let lang = 'he';
+      const logoUrl = new URL('images/grappa_icon_192px.png', window.location.href).href;
+      const waIconUrl = new URL('images/whatsapp_icon.png', window.location.href).href;
+      const bookingUrl = new URL('../booking/', window.location.href).href;
+      const email = 'grappa.inn@gmail.com';
+
+      function formatWaNumber(raw) {
+        const d = String(raw || '').replace(/\D/g, '');
+        if (!d) return '972500000000';
+        if (d.indexOf('972') === 0) return d;
+        if (d.indexOf('0') === 0) return '972' + d.slice(1);
+        return '972' + d;
+      }
+
+      function renderAll() {
+        const phoneDisplay = (document.getElementById('phoneInput').value || '050-000-0000').trim();
+        const waNum = formatWaNumber(phoneDisplay);
+        const telHref = 'tel:+' + waNum;
+        const waHref = 'https://wa.me/' + waNum;
+        const isHe = lang === 'he';
+        const dir = isHe ? 'rtl' : 'ltr';
+        const align = isHe ? 'right' : 'left';
+        const fontMain = isHe ? "Arial, 'Segoe UI', sans-serif" : "'Outfit', Arial, 'Segoe UI', sans-serif";
+        const nameLine = isHe ? 'גיא | צימר גראפה בערבה' : 'Guy | GrappA Desert Suites';
+        const locLine = isHe ? 'קיבוץ יהל, הערבה הדרומית' : 'Kibbutz Yahel, Southern Arava, Israel';
+        const waLabel = isHe ? 'שליחת הודעה ב-WhatsApp' : 'Chat on WhatsApp';
+        const waShort = 'WhatsApp';
+        const callShort = isHe ? 'חיוג' : 'Call';
+        const mailShort = isHe ? 'מייל' : 'Email';
+
+        document.querySelectorAll('.mock-msg').forEach(function (m) {
+          m.dir = dir;
+          m.style.textAlign = align;
+          m.textContent = isHe ? 'מחכים לארח אתכם בערבה,' : 'We look forward to hosting you in the Arava,';
+        });
+
+        // DESIGN 1: Classic Boutique Card
+        const dividerStyle = isHe
+          ? 'border-right:3px solid #E2E4A8;padding-right:16px;'
+          : 'border-left:3px solid #E2E4A8;padding-left:16px;';
+        const logoPad = isHe ? 'padding-left:16px;' : 'padding-right:16px;';
+        document.getElementById('sig1').innerHTML =
+          '<table cellpadding="0" cellspacing="0" border="0" dir="' + dir + '" style="font-family:' + fontMain + ';color:#1E2328;border-collapse:collapse;max-width:520px;">' +
+            '<tr>' +
+              '<td valign="middle" style="' + logoPad + '">' +
+                '<a href="' + bookingUrl + '" target="_blank" style="text-decoration:none;">' +
+                  '<img src="' + logoUrl + '" alt="GrappA" width="76" height="76" style="display:block;border-radius:16px;border:1px solid #D8DCE0;">' +
+                '</a>' +
+              '</td>' +
+              '<td valign="middle" style="' + dividerStyle + 'text-align:' + align + ';">' +
+                '<div style="font-family:Comfortaa,Arial,sans-serif;font-size:21px;font-weight:700;color:#1E2328;line-height:1.15;letter-spacing:0.02em;">GrappA</div>' +
+                '<div style="font-size:14.5px;font-weight:700;color:#3B4249;margin-top:3px;">' + nameLine + '</div>' +
+                '<div style="font-size:13px;color:#5A626A;margin-top:1px;">' + locLine + '</div>' +
+                '<div style="margin-top:10px;font-size:13.5px;line-height:1.75;color:#1E2328;">' +
+                  '<a href="' + telHref + '" style="color:#1E2328;text-decoration:none;font-weight:600;"><span dir="ltr">' + phoneDisplay + '</span></a>' +
+                  ' &nbsp;&middot;&nbsp; ' +
+                  '<a href="mailto:' + email + '" style="color:#3B4249;text-decoration:none;">' + email + '</a>' +
+                '</div>' +
+                '<div style="margin-top:8px;">' +
+                  '<a href="' + waHref + '" target="_blank" style="display:inline-block;background:#25D366;color:#FFFFFF;text-decoration:none;font-size:13px;font-weight:700;padding:6px 13px;border-radius:999px;line-height:1.2;">' +
+                    '<img src="' + waIconUrl + '" alt="WhatsApp" width="16" height="16" style="vertical-align:middle;border:0;margin-' + (isHe ? 'left' : 'right') + ':6px;">' +
+                    '<span style="vertical-align:middle;">' + waLabel + '</span>' +
+                  '</a>' +
+                '</div>' +
+              '</td>' +
+            '</tr>' +
+          '</table>';
+
+        // DESIGN 2: Minimalist Executive
+        document.getElementById('sig2').innerHTML =
+          '<table cellpadding="0" cellspacing="0" border="0" dir="' + dir + '" style="font-family:' + fontMain + ';color:#1E2328;border-collapse:collapse;width:100%;max-width:480px;">' +
+            '<tr><td colspan="2" style="height:3px;background:#3B4249;border-radius:3px 3px 0 0;font-size:0;line-height:0;">&nbsp;</td></tr>' +
+            '<tr><td colspan="2" style="height:2px;background:#E2E4A8;font-size:0;line-height:0;">&nbsp;</td></tr>' +
+            '<tr>' +
+              '<td valign="middle" width="60" style="padding-top:12px;padding-bottom:8px;' + (isHe ? 'padding-left:12px;' : 'padding-right:12px;') + '">' +
+                '<img src="' + logoUrl + '" alt="GrappA" width="54" height="54" style="display:block;border-radius:12px;border:1px solid #D8DCE0;">' +
+              '</td>' +
+              '<td valign="middle" style="padding-top:12px;padding-bottom:8px;text-align:' + align + ';">' +
+                '<span style="font-family:Comfortaa,Arial,sans-serif;font-size:19px;font-weight:700;color:#1E2328;">GrappA</span>' +
+                '<span style="font-size:14px;color:#464D54;"> &nbsp;|&nbsp; ' + nameLine + '</span>' +
+                '<div style="font-size:12.5px;color:#687078;margin-top:2px;">' + locLine + '</div>' +
+              '</td>' +
+            '</tr>' +
+            '<tr>' +
+              '<td colspan="2" style="padding-top:8px;border-top:1px solid #E6E8EA;font-size:13.5px;text-align:' + align + ';line-height:1.9;">' +
+                '<a href="' + telHref + '" style="color:#1E2328;text-decoration:none;font-weight:600;"><span dir="ltr">' + phoneDisplay + '</span></a>' +
+                ' &nbsp;&bull;&nbsp; ' +
+                '<a href="mailto:' + email + '" style="color:#3B4249;text-decoration:none;">' + email + '</a>' +
+                ' &nbsp;&bull;&nbsp; ' +
+                '<a href="' + waHref + '" target="_blank" style="color:#128C7E;text-decoration:none;font-weight:700;">' +
+                  '<img src="' + waIconUrl + '" alt="WhatsApp" width="16" height="16" style="vertical-align:middle;border:0;margin-' + (isHe ? 'left' : 'right') + ':5px;">' +
+                  '<span style="vertical-align:middle;">' + waShort + '</span>' +
+                '</a>' +
+              '</td>' +
+            '</tr>' +
+          '</table>';
+
+        // DESIGN 3: Desert Slate Card with Action Pills
+        document.getElementById('sig3').innerHTML =
+          '<table cellpadding="0" cellspacing="0" border="0" dir="' + dir + '" style="font-family:' + fontMain + ';color:#1E2328;background:#F7F8FA;border:1px solid #D5D9DE;border-top:4px solid #3B4249;border-radius:14px;width:100%;max-width:520px;border-collapse:separate;">' +
+            '<tr>' +
+              '<td style="padding:16px 18px;">' +
+                '<table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;">' +
+                  '<tr>' +
+                    '<td valign="middle" width="66" style="' + (isHe ? 'padding-left:14px;' : 'padding-right:14px;') + '">' +
+                      '<img src="' + logoUrl + '" alt="GrappA" width="62" height="62" style="display:block;border-radius:14px;border:2px solid #E2E4A8;">' +
+                    '</td>' +
+                    '<td valign="middle" style="text-align:' + align + ';">' +
+                      '<div style="font-family:Comfortaa,Arial,sans-serif;font-size:20px;font-weight:700;color:#1E2328;line-height:1.15;">GrappA</div>' +
+                      '<div style="font-size:14px;font-weight:700;color:#3B4249;margin-top:3px;">' + nameLine + '</div>' +
+                      '<div style="font-size:12.5px;color:#5A626A;margin-top:2px;">' + locLine + '</div>' +
+                    '</td>' +
+                  '</tr>' +
+                '</table>' +
+                '<table cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;border-collapse:collapse;">' +
+                  '<tr>' +
+                    '<td style="' + (isHe ? 'padding-left:8px;' : 'padding-right:8px;') + 'padding-bottom:6px;">' +
+                      '<a href="' + telHref + '" style="display:inline-block;background:#FFFFFF;border:1px solid #C8CED4;color:#1E2328;text-decoration:none;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;">' +
+                        callShort + ': <span dir="ltr">' + phoneDisplay + '</span>' +
+                      '</a>' +
+                    '</td>' +
+                    '<td style="' + (isHe ? 'padding-left:8px;' : 'padding-right:8px;') + 'padding-bottom:6px;">' +
+                      '<a href="mailto:' + email + '" style="display:inline-block;background:#FFFFFF;border:1px solid #C8CED4;color:#1E2328;text-decoration:none;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;">' +
+                        mailShort + ': ' + email +
+                      '</a>' +
+                    '</td>' +
+                    '<td style="padding-bottom:6px;">' +
+                      '<a href="' + waHref + '" target="_blank" style="display:inline-block;background:#25D366;color:#FFFFFF;text-decoration:none;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;">' +
+                        '<img src="' + waIconUrl + '" alt="WhatsApp" width="15" height="15" style="vertical-align:middle;border:0;margin-' + (isHe ? 'left' : 'right') + ':5px;">' +
+                        '<span style="vertical-align:middle;">' + waShort + '</span>' +
+                      '</a>' +
+                    '</td>' +
+                  '</tr>' +
+                '</table>' +
+              '</td>' +
+            '</tr>' +
+          '</table>';
+      }
+
+      document.getElementById('phoneInput').addEventListener('input', renderAll);
+      document.getElementById('btnHe').addEventListener('click', function () {
+        lang = 'he';
+        this.classList.add('active');
+        document.getElementById('btnEn').classList.remove('active');
+        renderAll();
+      });
+      document.getElementById('btnEn').addEventListener('click', function () {
+        lang = 'en';
+        this.classList.add('active');
+        document.getElementById('btnHe').classList.remove('active');
+        renderAll();
+      });
+
+      document.querySelectorAll('.copy-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const el = document.getElementById(btn.getAttribute('data-copy'));
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          try {
+            document.execCommand('copy');
+            const orig = btn.textContent;
+            btn.textContent = 'הועתק! אפשר להדביק בג\'ימייל';
+            setTimeout(function () { btn.textContent = orig; }, 2200);
+          } catch (e) {}
+          sel.removeAllRanges();
+        });
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
