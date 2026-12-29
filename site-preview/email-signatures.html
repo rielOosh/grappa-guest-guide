@@ -227,7 +227,7 @@
       const logoUrl = new URL('images/grappa_icon_192px.png', window.location.href).href;
       const waIconUrl = new URL('images/whatsapp_icon.png', window.location.href).href;
       const waWhiteUrl = new URL('images/whatsapp_icon_white.png', window.location.href).href;
-      const petelHeUrl = new URL('images/sig_petel_he.png', window.location.href).href;
+      const petelHeUrl = new URL('images/sig_petel_he.png?v=2', window.location.href).href;
       const email = 'grappa.inn@gmail.com';
 
       function formatWaNumber(raw) {
@@ -253,8 +253,8 @@
         const waCta = isHe ? 'הודעה ב-WhatsApp' : 'WhatsApp';
         const logoPad = isHe ? 'padding-left:12px;' : 'padding-right:12px;';
         const brandBlock = isHe
-          ? '<div style="font-family:Comfortaa,Arial,sans-serif;font-size:18px;font-weight:700;color:#1E2328;line-height:1.1;margin-bottom:2px;">GrappA</div>' +
-            '<img src="' + petelHeUrl + '" alt="גיא | צימר גראפה בערבה - קיבוץ יהל, הערבה הדרומית" width="280" height="46" style="display:block;border:0;max-width:100%;height:auto;">'
+          ? '<div style="font-family:Comfortaa,Arial,sans-serif;font-size:21px;font-weight:700;color:#1E2328;line-height:1.1;margin-bottom:3px;">GrappA</div>' +
+            '<img src="' + petelHeUrl + '" alt="גיא | צימר גראפה בערבה - קיבוץ יהל, הערבה הדרומית" width="320" height="58" style="display:block;border:0;max-width:100%;height:auto;">'
           : '<span style="font-family:Comfortaa,Arial,sans-serif;font-size:19px;font-weight:700;color:#1E2328;">GrappA</span>' +
             '<span style="font-size:13.5px;color:#464D54;"> &nbsp;|&nbsp; ' + nameLine + '</span>' +
             '<div style="font-size:12.5px;color:#687078;margin-top:2px;">' + locLine + '</div>';
@@ -272,7 +272,7 @@
             '<tr><td colspan="3" style="height:2px;background:#E2E4A8;font-size:0;line-height:0;">&nbsp;</td></tr>' +
             '<tr>' +
               '<td valign="middle" width="66" style="padding-top:12px;padding-bottom:10px;' + logoPad + '">' +
-                '<img src="' + logoUrl + '" alt="GrappA" width="60" height="60" style="display:block;border-radius:13px;border:1px solid #D8DCE0;">' +
+                '<img src="' + logoUrl + '" alt="GrappA" width="68" height="68" style="display:block;border-radius:14px;border:1px solid #D8DCE0;">' +
               '</td>' +
               '<td valign="middle" style="padding-top:12px;padding-bottom:10px;text-align:' + align + ';">' +
                 brandBlock +
@@ -285,9 +285,9 @@
             '</tr>' +
             '<tr>' +
               '<td colspan="3" style="padding-top:8px;border-top:1px solid #E6E8EA;font-size:13.5px;text-align:' + align + ';line-height:1.8;">' +
-                '<a href="' + telHref + '" style="color:#1E2328;text-decoration:none;font-weight:600;"><span dir="ltr">' + phoneDisplay + '</span></a>' +
+                '<a href="' + telHref + '" style="font-family:Outfit,Arial,sans-serif;color:#1E2328;text-decoration:none;font-weight:600;font-size:15px;"><span dir="ltr">' + phoneDisplay + '</span></a>' +
                 ' &nbsp;&middot;&nbsp; ' +
-                '<a href="mailto:' + email + '" style="font-family:Outfit,Arial,sans-serif;color:#3B4249;text-decoration:none;">' + email + '</a>' +
+                '<a href="mailto:' + email + '" style="font-family:Outfit,Arial,sans-serif;color:#3B4249;text-decoration:none;font-size:15px;">' + email + '</a>' +
               '</td>' +
             '</tr>' +
           '</table>';
@@ -299,7 +299,7 @@
             '<tr><td colspan="2" style="height:2px;background:#E2E4A8;font-size:0;line-height:0;">&nbsp;</td></tr>' +
             '<tr>' +
               '<td valign="middle" width="66" style="padding-top:12px;padding-bottom:10px;' + logoPad + '">' +
-                '<img src="' + logoUrl + '" alt="GrappA" width="60" height="60" style="display:block;border-radius:13px;border:1px solid #D8DCE0;">' +
+                '<img src="' + logoUrl + '" alt="GrappA" width="68" height="68" style="display:block;border-radius:14px;border:1px solid #D8DCE0;">' +
               '</td>' +
               '<td valign="middle" style="padding-top:12px;padding-bottom:10px;text-align:' + align + ';">' +
                 brandBlock +
@@ -310,9 +310,9 @@
                 '<table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;">' +
                   '<tr>' +
                     '<td valign="middle" style="font-size:13.5px;text-align:' + align + ';line-height:1.7;">' +
-                      '<a href="' + telHref + '" style="color:#1E2328;text-decoration:none;font-weight:600;"><span dir="ltr">' + phoneDisplay + '</span></a>' +
+                      '<a href="' + telHref + '" style="font-family:Outfit,Arial,sans-serif;color:#1E2328;text-decoration:none;font-weight:600;font-size:15px;"><span dir="ltr">' + phoneDisplay + '</span></a>' +
                       ' &nbsp;&middot;&nbsp; ' +
-                      '<a href="mailto:' + email + '" style="font-family:Outfit,Arial,sans-serif;color:#3B4249;text-decoration:none;">' + email + '</a>' +
+                      '<a href="mailto:' + email + '" style="font-family:Outfit,Arial,sans-serif;color:#3B4249;text-decoration:none;font-size:15px;">' + email + '</a>' +
                     '</td>' +
                     '<td valign="middle" style="text-align:' + oppAlign + ';white-space:nowrap;">' +
                       '<a href="' + waHref + '" target="_blank" style="display:inline-block;background:#EBF8F0;border:1px solid #B7E4C7;color:#127852;text-decoration:none;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;line-height:1.2;">' +
@@ -333,7 +333,7 @@
             '<tr><td colspan="2" style="height:2px;background:#E2E4A8;font-size:0;line-height:0;">&nbsp;</td></tr>' +
             '<tr>' +
               '<td valign="middle" width="66" style="padding-top:12px;padding-bottom:10px;' + logoPad + '">' +
-                '<img src="' + logoUrl + '" alt="GrappA" width="60" height="60" style="display:block;border-radius:13px;border:1px solid #D8DCE0;">' +
+                '<img src="' + logoUrl + '" alt="GrappA" width="68" height="68" style="display:block;border-radius:14px;border:1px solid #D8DCE0;">' +
               '</td>' +
               '<td valign="middle" style="padding-top:12px;padding-bottom:10px;text-align:' + align + ';">' +
                 brandBlock +
@@ -344,9 +344,9 @@
                 '<table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;">' +
                   '<tr>' +
                     '<td valign="middle" style="font-size:13.5px;text-align:' + align + ';line-height:1.7;">' +
-                      '<a href="' + telHref + '" style="color:#1E2328;text-decoration:none;font-weight:600;"><span dir="ltr">' + phoneDisplay + '</span></a>' +
+                      '<a href="' + telHref + '" style="font-family:Outfit,Arial,sans-serif;color:#1E2328;text-decoration:none;font-weight:600;font-size:15px;"><span dir="ltr">' + phoneDisplay + '</span></a>' +
                       ' &nbsp;&middot;&nbsp; ' +
-                      '<a href="mailto:' + email + '" style="font-family:Outfit,Arial,sans-serif;color:#3B4249;text-decoration:none;">' + email + '</a>' +
+                      '<a href="mailto:' + email + '" style="font-family:Outfit,Arial,sans-serif;color:#3B4249;text-decoration:none;font-size:15px;">' + email + '</a>' +
                     '</td>' +
                     '<td valign="middle" style="text-align:' + oppAlign + ';white-space:nowrap;">' +
                       '<a href="' + waHref + '" target="_blank" style="display:inline-block;background:#1DAA61;color:#FFFFFF;text-decoration:none;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;line-height:1.2;">' +
