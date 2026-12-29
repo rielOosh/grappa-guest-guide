@@ -130,10 +130,10 @@
       background: var(--bg-canvas);
       color: var(--text-primary);
       font-family: 'Secular One', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: 16px;
-      line-height: 1.55;
+      font-size: 18px;
+      line-height: 1.6;
       min-height: 100vh;
-      padding-bottom: 104px;
+      padding-bottom: 114px;
       transition: background 0.25s ease, color 0.25s ease;
     }
 
@@ -176,7 +176,7 @@
 
     .brand-wordmark {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 23px;
+      font-size: 26px;
       font-weight: 700;
       line-height: 1.05;
       color: var(--text-primary);
@@ -184,7 +184,7 @@
     }
 
     .brand-sub {
-      font-size: 13.5px;
+      font-size: 15px;
       color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
@@ -199,14 +199,14 @@
     }
 
     .pill-btn {
-      height: 38px;
-      padding: 0 12px;
+      height: 42px;
+      padding: 0 14px;
       border-radius: 999px;
       border: 1px solid var(--border-hairline);
       background: var(--surface-subtle);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 14px;
+      font-size: 16px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -216,7 +216,7 @@
     }
 
     .pill-btn:active { transform: scale(0.96); }
-    .pill-btn .material-symbols-outlined { font-size: 19px; }
+    .pill-btn .material-symbols-outlined { font-size: 22px; }
 
     /* Stepper Strip */
     .stepper-wrap {
@@ -235,20 +235,20 @@
       background: var(--surface-card);
       border: 1.5px solid var(--border-hairline);
       border-radius: 14px;
-      padding: 8px 4px;
+      padding: 10px 4px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 14.5px;
       transition: all 0.18s ease;
     }
 
     .step-tab .material-symbols-outlined {
-      font-size: 20px;
+      font-size: 22px;
     }
 
     .step-tab.active {
@@ -264,8 +264,8 @@
     }
 
     .step-label {
-      font-size: 12.5px;
-      line-height: 1.15;
+      font-size: 14px;
+      line-height: 1.2;
       text-align: center;
     }
 
@@ -326,14 +326,14 @@
 
     .card-title {
       margin: 0;
-      font-size: 19px;
+      font-size: 22px;
       color: var(--text-primary);
       line-height: 1.25;
     }
 
     .card-sub {
-      margin: 2px 0 0;
-      font-size: 14px;
+      margin: 3px 0 0;
+      font-size: 16px;
       color: var(--text-secondary);
     }
 
@@ -348,14 +348,14 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .grid-2 .field { margin-bottom: 0; }
-    .mb-12 { margin-bottom: 12px; }
+    .mb-12 { margin-bottom: 14px; }
 
     .field-label {
-      font-size: 14.5px;
+      font-size: 16.5px;
       color: var(--text-secondary);
     }
 
@@ -368,13 +368,13 @@
     input[type="number"],
     textarea {
       width: 100%;
-      padding: 13px 14px;
+      padding: 14px 15px;
       border-radius: var(--radius-md);
       border: 1.5px solid var(--border-hairline);
       background: var(--surface-elevated);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 16px;
+      font-size: 18px;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
 
@@ -409,8 +409,8 @@
     }
 
     .stepper-info { flex: 1; min-width: 0; }
-    .stepper-name { font-size: 16px; color: var(--text-primary); }
-    .stepper-meta { font-size: 14px; color: var(--text-secondary); }
+    .stepper-name { font-size: 18px; color: var(--text-primary); line-height: 1.35; }
+    .stepper-meta { font-size: 15.5px; color: var(--text-secondary); margin-top: 2px; }
 
     .counter {
       display: inline-flex;
@@ -420,14 +420,14 @@
     }
 
     .counter-btn {
-      width: 38px;
-      height: 38px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
       border: 1.5px solid var(--border-hairline);
       background: var(--surface-card);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 20px;
+      font-size: 22px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -436,7 +436,7 @@
     }
 
     .counter-btn:active { transform: scale(0.92); }
-    .counter-val { min-width: 26px; text-align: center; font-size: 17px; }
+    .counter-val { min-width: 30px; text-align: center; font-size: 19px; }
 
     /* Suite Selection Tiles */
     .suite-grid {
@@ -482,52 +482,52 @@
       color: var(--badge-champagne-text);
     }
 
-    .suite-name { font-size: 17.5px; margin-bottom: 3px; padding-inline-end: 28px; }
-    .suite-cap { font-size: 14px; color: var(--text-secondary); margin-bottom: 10px; }
-    .suite-rate { font-size: 14px; color: var(--text-primary); line-height: 1.5; }
+    .suite-name { font-size: 20px; margin-bottom: 4px; padding-inline-end: 30px; }
+    .suite-cap { font-size: 16px; color: var(--text-secondary); margin-bottom: 10px; }
+    .suite-rate { font-size: 16px; color: var(--text-primary); line-height: 1.55; }
 
     /* Info & Policy Chips */
     .chip-banner {
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      padding: 12px 14px;
+      padding: 14px 16px;
       border-radius: var(--radius-md);
       background: var(--brand-champagne-soft);
       border: 1px solid var(--border-hairline);
-      font-size: 14.5px;
+      font-size: 16px;
       color: var(--text-primary);
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .chip-banner .material-symbols-outlined {
-      font-size: 20px;
+      font-size: 22px;
       flex-shrink: 0;
       margin-top: 2px;
     }
 
     .warn-chip {
       display: none;
-      margin-top: 10px;
-      padding: 11px 14px;
+      margin-top: 12px;
+      padding: 12px 15px;
       border-radius: var(--radius-md);
       background: var(--status-amber-bg);
       border: 1px solid var(--status-amber-border);
       color: var(--status-amber-text);
-      font-size: 14.5px;
+      font-size: 16px;
     }
 
     /* Choice Tiles (Radio & Checkbox) */
     .choice-tile {
       display: flex;
       align-items: flex-start;
-      gap: 12px;
-      padding: 14px;
+      gap: 13px;
+      padding: 15px;
       border-radius: var(--radius-lg);
       border: 1.5px solid var(--border-hairline);
       background: var(--surface-elevated);
       cursor: pointer;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       transition: all 0.15s ease;
     }
 
@@ -537,18 +537,18 @@
     }
 
     .choice-tile input {
-      width: 21px;
-      height: 21px;
-      margin-top: 2px;
+      width: 24px;
+      height: 24px;
+      margin-top: 3px;
       accent-color: var(--accent-primary);
       flex-shrink: 0;
       cursor: pointer;
     }
 
     .choice-text {
-      font-size: 15.5px;
+      font-size: 17.5px;
       color: var(--text-primary);
-      line-height: 1.55;
+      line-height: 1.6;
     }
 
     /* Coupon Box */
@@ -563,10 +563,10 @@
       color: var(--btn-primary-text);
       border: none;
       border-radius: var(--radius-md);
-      padding: 0 18px;
-      height: 50px;
+      padding: 0 20px;
+      height: 54px;
       font-family: inherit;
-      font-size: 15.5px;
+      font-size: 17px;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
@@ -581,8 +581,8 @@
 
     .coupon-msg {
       margin-top: 8px;
-      font-size: 14.5px;
-      min-height: 20px;
+      font-size: 16px;
+      min-height: 22px;
     }
     .coupon-msg.ok { color: var(--status-open-text); }
     .coupon-msg.err { color: var(--status-closed-text); }
@@ -592,7 +592,7 @@
       background: var(--surface-elevated);
       border: 1.5px solid var(--border-hairline);
       border-radius: var(--radius-lg);
-      padding: 16px;
+      padding: 18px;
     }
 
     .b-row {
@@ -600,17 +600,17 @@
       justify-content: space-between;
       align-items: baseline;
       gap: 10px;
-      padding: 5px 0;
-      font-size: 15.5px;
+      padding: 6px 0;
+      font-size: 17px;
       color: var(--text-secondary);
     }
 
     .b-row.disc { color: var(--status-open-text); }
     .b-row.total {
       margin-top: 8px;
-      padding-top: 10px;
+      padding-top: 12px;
       border-top: 1px solid var(--border-hairline);
-      font-size: 19px;
+      font-size: 21px;
       color: var(--text-primary);
     }
 
@@ -635,10 +635,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 14px;
+      padding: 10px 14px;
       background: var(--surface-subtle);
       color: var(--text-secondary);
-      font-size: 14px;
+      font-size: 15.5px;
     }
 
     /* Validation Error Toast */
@@ -648,9 +648,9 @@
       border: 1.5px solid var(--status-closed-border);
       color: var(--status-closed-text);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      font-size: 15px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-size: 16.5px;
     }
 
     /* Sticky Bottom Action Bar */
@@ -665,7 +665,7 @@
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border-hairline);
       box-shadow: var(--shadow-bar);
-      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     }
 
     .bottom-inner {
@@ -684,19 +684,19 @@
     }
 
     .bottom-total-label {
-      font-size: 13px;
+      font-size: 14.5px;
       color: var(--text-secondary);
     }
 
     .bottom-total-val {
-      font-size: 20px;
+      font-size: 22px;
       color: var(--text-primary);
       line-height: 1.15;
     }
 
     .bottom-disc-pill {
       display: none;
-      font-size: 12px;
+      font-size: 13.5px;
       color: var(--status-open-text);
     }
 
@@ -708,14 +708,14 @@
     }
 
     .btn-back {
-      height: 46px;
-      padding: 0 14px;
+      height: 50px;
+      padding: 0 16px;
       border-radius: var(--radius-md);
       border: 1.5px solid var(--border-hairline);
       background: var(--surface-card);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 15px;
+      font-size: 17px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -723,14 +723,14 @@
     }
 
     .btn-next {
-      height: 46px;
-      padding: 0 20px;
+      height: 50px;
+      padding: 0 22px;
       border-radius: var(--radius-md);
       border: none;
       background: var(--accent-primary);
       color: var(--btn-primary-text);
       font-family: inherit;
-      font-size: 16px;
+      font-size: 18px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -742,9 +742,9 @@
     /* Terms Progress Pill */
     .terms-progress {
       margin-inline-start: auto;
-      padding: 4px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
-      font-size: 13.5px;
+      font-size: 15px;
       background: var(--surface-subtle);
       color: var(--text-secondary);
       white-space: nowrap;
@@ -786,11 +786,11 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 999px;
       background: var(--status-open-bg);
       color: var(--status-open-text);
-      font-size: 13.5px;
+      font-size: 15px;
       margin-bottom: 10px;
     }
 
@@ -799,14 +799,14 @@
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-lg);
       padding: 16px;
-      font-size: 15px;
+      font-size: 16.5px;
       line-height: 1.65;
       margin: 14px 0 18px;
     }
 
     .receipt-box h4 {
-      margin: 12px 0 4px;
-      font-size: 15.5px;
+      margin: 14px 0 5px;
+      font-size: 17.5px;
       color: var(--text-primary);
     }
     .receipt-box h4:first-child { margin-top: 0; }
@@ -830,7 +830,7 @@
 
     @media (max-width: 560px) {
       .grid-2, .suite-grid { grid-template-columns: 1fr; }
-      .step-label { font-size: 11.5px; }
+      .step-label { font-size: 13.5px; }
       .brand-sub { display: none; }
     }
 
@@ -897,7 +897,7 @@
             <div class="icon-badge"><span class="material-symbols-outlined">calendar_month</span></div>
             <div>
               <h2 class="card-title" data-i18n="s1DatesTitle">מתי תרצו להתארח?</h2>
-              <p class="card-sub" data-i18n="s1DatesSub">הגעה מהשעה 15:00 ועזיבה עד השעה 11:00</p>
+              <p class="card-sub" data-i18n="s1DatesSub">הגעה מהשעה 15:00, עזיבה עד 11:00 - מינימום 2 לילות להזמנה</p>
             </div>
           </div>
 
@@ -977,10 +977,7 @@
             </div>
           </div>
         </div>
-      </section>
 
-      <!-- STEP 2: Nights Adjustment, Extras, Breakfasts, Dinner & Coupon -->
-      <section class="step-panel" data-step="2">
         <div class="app-card">
           <div class="card-head">
             <div class="icon-badge"><span class="material-symbols-outlined">hotel</span></div>
@@ -1050,7 +1047,10 @@
             </div>
           </div>
         </div>
+      </section>
 
+      <!-- STEP 2: Breakfasts, Dinner & Coupon -->
+      <section class="step-panel" data-step="2">
         <div class="app-card">
           <div class="card-head">
             <div class="icon-badge"><span class="material-symbols-outlined">bakery_dining</span></div>
@@ -1424,7 +1424,7 @@
           appSub: 'הזמנת אירוח - קיבוץ יהל',
           st1: 'תאריכים', st2: 'ארוחות', st3: 'פרטים', st4: 'תנאים', st5: 'חתימה',
           s1DatesTitle: 'מתי תרצו להתארח?',
-          s1DatesSub: 'הגעה מהשעה 15:00 ועזיבה עד השעה 11:00',
+          s1DatesSub: 'הגעה מהשעה 15:00, עזיבה עד 11:00 - מינימום 2 לילות להזמנה',
           checkIn: 'תאריך הגעה', checkOut: 'תאריך עזיבה',
           s1GuestsTitle: 'הרכב האורחים',
           s1GuestsSub: 'מבוגרים וילדים מגיל 5 ומעלה בלבד',
@@ -1498,7 +1498,8 @@
           capSwitched: 'למעלה מ-2 אורחים - היחידה המשפחתית (עד 5 אורחים) נבחרה אוטומטית.',
           capExceeded: 'מספר האורחים המקסימלי ביחידה המשפחתית הוא 5.',
           errDates: 'אנא בחרו תאריכי הגעה ועזיבה תקינים.',
-          errNights: 'אנא בחרו לפחות לילה אחד.',
+          errMinNights: 'מינימום ההזמנה בצימר גראפה הוא 2 לילות. אנא בחרו תאריך עזיבה לפחות 2 לילות לאחר ההגעה.',
+          errNights: 'מינימום ההזמנה הוא 2 לילות ביחידת האירוח.',
           errFields: 'אנא השלימו את כל שדות החובה.',
           errId: 'מספר תעודת הזהות צריך להכיל 9 ספרות.',
           errTerms: 'יש לאשר את כל 7 תנאי האירוח לפני ההמשך.',
@@ -1510,7 +1511,7 @@
           appSub: 'Booking Form - Kibbutz Yahel',
           st1: 'Dates', st2: 'Meals', st3: 'Details', st4: 'Terms', st5: 'Sign',
           s1DatesTitle: 'When would you like to stay?',
-          s1DatesSub: 'Check-in from 15:00, check-out by 11:00',
+          s1DatesSub: 'Check-in from 15:00, check-out by 11:00 - 2-night minimum stay',
           checkIn: 'Check-in Date', checkOut: 'Check-out Date',
           s1GuestsTitle: 'Guests',
           s1GuestsSub: 'Adults and children age 5 and above only',
@@ -1584,7 +1585,8 @@
           capSwitched: 'More than 2 guests - Family Suite (up to 5 guests) selected automatically.',
           capExceeded: 'Maximum capacity in the Family Suite is 5 guests.',
           errDates: 'Please choose valid check-in and check-out dates.',
-          errNights: 'Please select at least 1 night.',
+          errMinNights: 'Minimum stay at GrappA is 2 nights. Please choose a check-out date at least 2 nights after check-in.',
+          errNights: 'Minimum booking is 2 nights.',
           errFields: 'Please fill in all required fields.',
           errId: 'ID number must contain 9 digits.',
           errTerms: 'Please accept all 7 stay terms to continue.',
@@ -1714,7 +1716,15 @@
         const d1 = new Date(ci + 'T12:00:00');
         const d2 = new Date(co + 'T12:00:00');
         const diff = Math.round((d2 - d1) / 86400000);
-        if (diff <= 0) { chip.style.display = 'none'; return; }
+        if (diff < 2) {
+          qty.weekdayNights = 0;
+          qty.weekendNights = 0;
+          syncQtyUI();
+          calculateTotals();
+          document.getElementById('nightsSummaryText').textContent = I18N[lang].errMinNights;
+          chip.style.display = 'flex';
+          return;
+        }
 
         let wd = 0, we = 0;
         for (let i = 0; i < diff; i++) {
@@ -1725,8 +1735,8 @@
         qty.weekendNights = Math.min(10, we);
 
         const txt = lang === 'he'
-          ? 'סה"כ ' + diff + (diff === 1 ? ' לילה' : ' לילות') + ' (' + wd + ' אמצע שבוע, ' + we + ' סופ"ש)'
-          : 'Total ' + diff + (diff === 1 ? ' night' : ' nights') + ' (' + wd + ' midweek, ' + we + ' weekend)';
+          ? 'סה"כ ' + diff + ' לילות (' + wd + ' אמצע שבוע, ' + we + ' סופ"ש)'
+          : 'Total ' + diff + ' nights (' + wd + ' midweek, ' + we + ' weekend)';
         document.getElementById('nightsSummaryText').textContent = txt;
         chip.style.display = 'flex';
 
@@ -1777,16 +1787,16 @@
         });
       });
 
-      // Dates
+      // Dates (minimum 2 nights)
       const todayStr = new Date().toISOString().split('T')[0];
       document.getElementById('checkIn').min = todayStr;
       document.getElementById('checkIn').addEventListener('change', function () {
         const ci = this.value;
         const coEl = document.getElementById('checkOut');
         if (ci) {
-          const next = new Date(new Date(ci + 'T12:00:00').getTime() + 86400000).toISOString().split('T')[0];
-          coEl.min = next;
-          if (!coEl.value || coEl.value <= ci) coEl.value = next;
+          const minCo = new Date(new Date(ci + 'T12:00:00').getTime() + 2 * 86400000).toISOString().split('T')[0];
+          coEl.min = minCo;
+          if (!coEl.value || coEl.value < minCo) coEl.value = minCo;
         }
         updateFromDates();
       });
@@ -1902,9 +1912,13 @@
             showError(I18N[lang].errDates);
             return false;
           }
-        }
-        if (step === 2) {
-          if (qty.weekdayNights + qty.weekendNights <= 0) {
+          const diff = Math.round((new Date(co + 'T12:00:00') - new Date(ci + 'T12:00:00')) / 86400000);
+          if (diff < 2) {
+            document.getElementById('checkOut').classList.add('invalid');
+            showError(I18N[lang].errMinNights);
+            return false;
+          }
+          if (qty.weekdayNights + qty.weekendNights < 2) {
             showError(I18N[lang].errNights);
             return false;
           }
