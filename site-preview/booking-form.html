@@ -975,6 +975,12 @@
               <div class="suite-cap" data-i18n="suiteFamilyCap">2 עד 5 אורחים</div>
               <div class="suite-rate" data-i18n="suiteFamilyRate">א'-ד': 790 ₪<br>ה'-ש' וחגים: 920 ₪</div>
             </div>
+            <div class="suite-tile" id="tileBoth" data-suite="both" style="grid-column: 1 / -1;">
+              <span class="suite-check"><span class="material-symbols-outlined" style="font-size:16px;">check</span></span>
+              <div class="suite-name" data-i18n="suiteBoth">שתי היחידות יחד (הזוגית + המשפחתית)</div>
+              <div class="suite-cap" data-i18n="suiteBothCap">עד 7 אורחים (בסיס לעד 4 אורחים, תוספת לאורחים 5-7)</div>
+              <div class="suite-rate" data-i18n="suiteBothRate">א'-ד': 1,520 ₪ ללילה | ה'-ש' וחגים: 1,780 ₪ ללילה</div>
+            </div>
           </div>
         </div>
 
@@ -1387,6 +1393,7 @@
       const RATES = {
         couples: { weekday: 730, weekend: 860 },
         family: { weekday: 790, weekend: 920 },
+        both: { weekday: 1520, weekend: 1780 },
         extra1: 110,
         extra2: 220,
         extra3: 330,
@@ -1437,6 +1444,8 @@
           suiteCouplesRate: 'א\'-ד\': 730 ₪<br>ה\'-ש\' וחגים: 860 ₪',
           suiteFamily: 'היחידה המשפחתית', suiteFamilyCap: '2 עד 5 אורחים',
           suiteFamilyRate: 'א\'-ד\': 790 ₪<br>ה\'-ש\' וחגים: 920 ₪',
+          suiteBoth: 'שתי היחידות יחד (הזוגית + המשפחתית)', suiteBothCap: 'עד 7 אורחים (בסיס לעד 4 אורחים, תוספת לאורחים 5-7)',
+          suiteBothRate: 'א\'-ד\': 1,520 ₪ ללילה | ה\'-ש\' וחגים: 1,780 ₪ ללילה',
           s2AccomTitle: 'לילות ותוספת אורחים',
           s2AccomSub: 'מחושב אוטומטית מהתאריכים (ניתן להתאים בחגים)',
           extra1: 'תוספת למבוגר / לילד בחדר (אורח 3)', extra1p: '110 ₪ ללילה',
@@ -1496,7 +1505,9 @@
           couponOk: 'קוד ההטבה הופעל בהצלחה (חל על הלינה בלבד).',
           couponErr: 'קוד ההטבה אינו תקף.',
           capSwitched: 'למעלה מ-2 אורחים - היחידה המשפחתית (עד 5 אורחים) נבחרה אוטומטית.',
-          capExceeded: 'מספר האורחים המקסימלי ביחידה המשפחתית הוא 5.',
+          capSwitchedBoth: 'למעלה מ-5 אורחים - נבחרו אוטומטית שתי היחידות יחד (עד 7 אורחים).',
+          capExceeded: 'מספר האורחים המקסימלי בשתי היחידות יחד הוא 7.',
+          openMenuBtn: 'לצפייה בתפריט ארוחת הערב',
           errDates: 'אנא בחרו תאריכי הגעה ועזיבה תקינים.',
           errMinNights: 'מינימום ההזמנה בצימר גראפה הוא 2 לילות. אנא בחרו תאריך עזיבה לפחות 2 לילות לאחר ההגעה.',
           errNights: 'מינימום ההזמנה הוא 2 לילות ביחידת האירוח.',
@@ -1524,6 +1535,8 @@
           suiteCouplesRate: 'Sun-Wed: 730 ILS<br>Thu-Sat & Holidays: 860 ILS',
           suiteFamily: 'Family Suite', suiteFamilyCap: '2 to 5 guests',
           suiteFamilyRate: 'Sun-Wed: 790 ILS<br>Thu-Sat & Holidays: 920 ILS',
+          suiteBoth: 'Both Suites Together (Couples + Family)', suiteBothCap: 'Up to 7 guests (base includes up to 4, extra for guests 5-7)',
+          suiteBothRate: 'Sun-Wed: 1,520 ILS / night | Thu-Sat & Holidays: 1,780 ILS / night',
           s2AccomTitle: 'Nights & Extra Guests',
           s2AccomSub: 'Auto-calculated from dates (adjustable for holidays)',
           extra1: 'Extra Guest (3rd guest)', extra1p: '110 ILS / night',
@@ -1583,7 +1596,9 @@
           couponOk: 'Discount code applied (accommodation only).',
           couponErr: 'Invalid discount code.',
           capSwitched: 'More than 2 guests - Family Suite (up to 5 guests) selected automatically.',
-          capExceeded: 'Maximum capacity in the Family Suite is 5 guests.',
+          capSwitchedBoth: 'More than 5 guests - Both Suites Together (up to 7 guests) selected automatically.',
+          capExceeded: 'Maximum capacity across both suites is 7 guests.',
+          openMenuBtn: 'Open Dinner Menu',
           errDates: 'Please choose valid check-in and check-out dates.',
           errMinNights: 'Minimum stay at GrappA is 2 nights. Please choose a check-out date at least 2 nights after check-in.',
           errNights: 'Minimum booking is 2 nights.',
@@ -1618,13 +1633,20 @@
       });
       updateThemeIcon();
 
+      function getSuiteLabel() {
+        if (selectedSuite === 'couples') return I18N[lang].suiteCouples;
+        if (selectedSuite === 'family') return I18N[lang].suiteFamily;
+        return I18N[lang].suiteBoth;
+      }
+
       function updateSuiteUI() {
         document.getElementById('tileCouples').classList.toggle('selected', selectedSuite === 'couples');
         document.getElementById('tileFamily').classList.toggle('selected', selectedSuite === 'family');
+        document.getElementById('tileBoth').classList.toggle('selected', selectedSuite === 'both');
 
         const r = RATES[selectedSuite];
         const isHe = lang === 'he';
-        const name = selectedSuite === 'couples' ? I18N[lang].suiteCouples : I18N[lang].suiteFamily;
+        const name = getSuiteLabel();
         document.getElementById('lblWeekday').textContent = isHe
           ? name + ' - לילה באמצע השבוע (א\'-ד\')'
           : name + ' - Midweek night (Sun-Wed)';
@@ -1634,8 +1656,9 @@
           : name + ' - Weekend (Thu-Sat) & Holidays night';
         document.getElementById('prcWeekend').textContent = fmtMoney(r.weekend) + ' ' + I18N[lang].perNight;
 
+        const showExtras = selectedSuite === 'family' || selectedSuite === 'both';
         document.querySelectorAll('.extra-row').forEach(function (row) {
-          row.style.display = selectedSuite === 'family' ? 'flex' : 'none';
+          row.style.display = showExtras ? 'flex' : 'none';
         });
       }
 
@@ -1651,7 +1674,8 @@
       function calculateTotals() {
         const r = RATES[selectedSuite];
         const baseAccom = (qty.weekdayNights * r.weekday) + (qty.weekendNights * r.weekend);
-        const extrasAccom = selectedSuite === 'family'
+        const allowExtras = selectedSuite === 'family' || selectedSuite === 'both';
+        const extrasAccom = allowExtras
           ? (qty.extra1 * RATES.extra1) + (qty.extra2 * RATES.extra2) + (qty.extra3 * RATES.extra3)
           : 0;
         const accomSubtotal = baseAccom + extrasAccom;
@@ -1686,7 +1710,12 @@
         const totalGuests = adults + children;
         const warn = document.getElementById('capacityWarn');
 
-        if (totalGuests > 2 && selectedSuite === 'couples') {
+        if (totalGuests > 5 && selectedSuite !== 'both') {
+          selectedSuite = 'both';
+          warn.textContent = I18N[lang].capSwitchedBoth;
+          warn.style.display = 'block';
+          updateSuiteUI();
+        } else if (totalGuests > 2 && selectedSuite === 'couples') {
           selectedSuite = 'family';
           warn.textContent = I18N[lang].capSwitched;
           warn.style.display = 'block';
@@ -1697,11 +1726,14 @@
 
         const totalNights = qty.weekdayNights + qty.weekendNights;
         qty.extra1 = 0; qty.extra2 = 0; qty.extra3 = 0;
-        if (selectedSuite === 'family' && totalNights > 0) {
-          const ex = Math.min(3, Math.max(0, totalGuests - 2));
-          if (ex === 1) qty.extra1 = totalNights;
-          if (ex === 2) qty.extra2 = totalNights;
-          if (ex === 3) qty.extra3 = totalNights;
+        if (totalNights > 0) {
+          const baseCap = selectedSuite === 'both' ? 4 : 2;
+          if (selectedSuite === 'family' || selectedSuite === 'both') {
+            const ex = Math.min(3, Math.max(0, totalGuests - baseCap));
+            if (ex === 1) qty.extra1 = totalNights;
+            if (ex === 2) qty.extra2 = totalNights;
+            if (ex === 3) qty.extra3 = totalNights;
+          }
         }
         syncQtyUI();
         calculateTotals();
@@ -1743,16 +1775,16 @@
         syncGuestsAndExtras();
       }
 
-      // Guest counters
+      // Guest counters (up to 7 guests across both suites)
       document.querySelectorAll('[data-guest]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           const who = btn.getAttribute('data-guest');
           const op = btn.getAttribute('data-op');
           if (who === 'adults') {
-            if (op === 'inc' && adults + children < 5) adults++;
+            if (op === 'inc' && adults + children < 7) adults++;
             if (op === 'dec' && adults > 1) adults--;
           } else {
-            if (op === 'inc' && adults + children < 5 && children < 3) children++;
+            if (op === 'inc' && adults + children < 7 && children < 5) children++;
             if (op === 'dec' && children > 0) children--;
           }
           syncGuestsAndExtras();
@@ -1761,9 +1793,15 @@
 
       // Suite tiles
       function pickSuite(s) {
-        if (s === 'couples' && (adults + children) > 2) {
-          const warn = document.getElementById('capacityWarn');
+        const totalGuests = adults + children;
+        const warn = document.getElementById('capacityWarn');
+        if (s === 'couples' && totalGuests > 2) {
           warn.textContent = I18N[lang].capSwitched;
+          warn.style.display = 'block';
+          return;
+        }
+        if (s === 'family' && totalGuests > 5) {
+          warn.textContent = I18N[lang].capSwitchedBoth;
           warn.style.display = 'block';
           return;
         }
@@ -1774,6 +1812,7 @@
       }
       document.getElementById('tileCouples').addEventListener('click', function () { pickSuite('couples'); });
       document.getElementById('tileFamily').addEventListener('click', function () { pickSuite('family'); });
+      document.getElementById('tileBoth').addEventListener('click', function () { pickSuite('both'); });
 
       // Quantity counters
       document.querySelectorAll('[data-qty]').forEach(function (btn) {
@@ -2010,7 +2049,7 @@
         const totals = calculateTotals();
         const isHe = lang === 'he';
         const esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
-        const suiteName = selectedSuite === 'couples' ? I18N[lang].suiteCouples : I18N[lang].suiteFamily;
+        const suiteName = getSuiteLabel();
         const payVal = document.querySelector('input[name="paymentMethod"]:checked').value;
         const payNames = { cash: I18N[lang].payCash, bank: I18N[lang].payBank, bit: I18N[lang].payBit, credit: I18N[lang].payCredit };
         const dinnerVal = document.querySelector('input[name="dinnerOption"]:checked').value;
@@ -2043,10 +2082,13 @@
         }
         if (totals.mealsSubtotal > 0) html += '<div>' + I18N[lang].sumMeals + ': ' + fmtMoney(totals.mealsSubtotal) + '</div>';
         if (totals.creditFee > 0) html += '<div>' + I18N[lang].sumFee + ': +' + fmtMoney(totals.creditFee) + '</div>';
-        html += '<div style="font-size:17px;margin-top:4px;">' + I18N[lang].sumTotal + ': ' + fmtMoney(totals.grandTotal) + '</div>';
+        html += '<div style="font-size:18px;margin-top:4px;">' + I18N[lang].sumTotal + ': ' + fmtMoney(totals.grandTotal) + '</div>';
 
         html += '<h4>' + (isHe ? 'ארוחת ערב ותשלום' : 'Dinner & Payment') + '</h4>';
         html += '<div>' + (isHe ? 'ארוחת ערב: ' : 'Dinner: ') + esc(dinnerText) + '</div>';
+        if (dinnerVal === 'send_menu') {
+          html += '<div style="margin:10px 0;"><a href="dinner-menu.html" target="_blank" rel="noopener" class="btn-next" style="text-decoration:none;height:44px;font-size:16px;"><span class="material-symbols-outlined" style="font-size:20px;">restaurant_menu</span><span>' + I18N[lang].openMenuBtn + '</span></a></div>';
+        }
         html += '<div>' + (isHe ? 'תשלום: ' : 'Payment: ') + esc(payNames[payVal]) + '</div>';
         const nVal = document.getElementById('notes').value.trim();
         if (nVal) html += '<div>' + (isHe ? 'הערות: ' : 'Notes: ') + esc(nVal) + '</div>';
