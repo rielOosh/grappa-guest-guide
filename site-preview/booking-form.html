@@ -854,6 +854,38 @@
       margin-top: 2px;
     }
 
+    .phone-row {
+      display: flex;
+      gap: 8px;
+      direction: ltr;
+    }
+
+    .phone-code {
+      width: 132px;
+      flex-shrink: 0;
+      padding: 12px 8px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-hairline);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 16.5px;
+      direction: ltr;
+    }
+
+    .field-hint {
+      font-size: 14px;
+      margin-top: 5px;
+      color: var(--status-closed-text);
+      display: none;
+    }
+
+    .id-note {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin: -2px 0 10px;
+    }
+
     .modal-actions {
       display: flex;
       gap: 10px;
@@ -1149,9 +1181,24 @@
             </div>
           </div>
         </div>
+
+        <div class="app-card">
+          <div class="card-head">
+            <div class="icon-badge"><span class="material-symbols-outlined">confirmation_number</span></div>
+            <div>
+              <h2 class="card-title" data-i18n="couponTitle">קוד הטבה</h2>
+              <p class="card-sub" data-i18n="couponSub">אם קיבלתם מאיתנו קוד אישי, הזינו אותו כאן (חל על הלינה בלבד)</p>
+            </div>
+          </div>
+          <div class="coupon-row">
+            <input type="text" id="couponInput" autocomplete="off" placeholder="הזינו קוד הטבה" data-ph-he="הזינו קוד הטבה" data-ph-en="Enter discount code">
+            <button type="button" class="btn-accent" id="applyCouponBtn" data-i18n="applyBtn">החל</button>
+          </div>
+          <div class="coupon-msg" id="couponMsg" aria-live="polite"></div>
+        </div>
       </section>
 
-      <!-- STEP 2: Breakfasts, Dinner & Coupon -->
+      <!-- STEP 2: Breakfasts & Dinner -->
       <section class="step-panel" data-step="2">
         <div class="app-card">
           <div class="card-head">
@@ -1218,20 +1265,6 @@
           </label>
         </div>
 
-        <div class="app-card">
-          <div class="card-head">
-            <div class="icon-badge"><span class="material-symbols-outlined">confirmation_number</span></div>
-            <div>
-              <h2 class="card-title" data-i18n="couponTitle">קוד הטבה</h2>
-              <p class="card-sub" data-i18n="couponSub">אם קיבלתם מאיתנו קוד אישי, הזינו אותו כאן</p>
-            </div>
-          </div>
-          <div class="coupon-row">
-            <input type="text" id="couponInput" autocomplete="off" placeholder="הזינו קוד הטבה" data-ph-he="הזינו קוד הטבה" data-ph-en="Enter discount code">
-            <button type="button" class="btn-accent" id="applyCouponBtn" data-i18n="applyBtn">החל</button>
-          </div>
-          <div class="coupon-msg" id="couponMsg" aria-live="polite"></div>
-        </div>
       </section>
 
       <!-- STEP 3: Guest Details -->
@@ -1256,20 +1289,44 @@
             </div>
           </div>
 
+          <div class="id-note" data-i18n="idOrPassportNote">יש למלא מספר תעודת זהות או מספר דרכון (אחד מהשניים חובה)</div>
           <div class="grid-2 mb-12">
             <div class="field">
-              <label class="field-label" for="idNumber"><span data-i18n="idNumber">מספר תעודת זהות</span><span class="req">*</span></label>
-              <input type="text" id="idNumber" inputmode="numeric" maxlength="9" placeholder="9 ספרות" data-ph-he="9 ספרות" data-ph-en="9 digits" required>
+              <label class="field-label" for="idNumber"><span data-i18n="idNumber">מספר תעודת זהות</span></label>
+              <input type="text" id="idNumber" dir="ltr" inputmode="numeric" maxlength="9" placeholder="000000000" data-ph-he="000000000" data-ph-en="000000000">
             </div>
             <div class="field">
-              <label class="field-label" for="phone"><span data-i18n="phone">טלפון נייד</span><span class="req">*</span></label>
-              <input type="tel" id="phone" autocomplete="tel" placeholder="050-0000000" required>
+              <label class="field-label" for="passportNumber"><span data-i18n="passportNumber">מספר דרכון</span></label>
+              <input type="text" id="passportNumber" dir="ltr" maxlength="12" placeholder="A12345678" data-ph-he="A12345678" data-ph-en="A12345678">
             </div>
           </div>
 
           <div class="field mb-12">
+            <label class="field-label" for="phone"><span data-i18n="phone">טלפון נייד</span><span class="req">*</span></label>
+            <div class="phone-row">
+              <select id="phoneCode" class="phone-code" aria-label="Country code">
+                <option value="+972" selected>+972 (IL)</option>
+                <option value="+1">+1 (US/CA)</option>
+                <option value="+44">+44 (UK)</option>
+                <option value="+33">+33 (FR)</option>
+                <option value="+49">+49 (DE)</option>
+                <option value="+39">+39 (IT)</option>
+                <option value="+34">+34 (ES)</option>
+                <option value="+31">+31 (NL)</option>
+                <option value="+41">+41 (CH)</option>
+                <option value="+61">+61 (AU)</option>
+                <option value="+7">+7 (RU)</option>
+                <option value="+">+ Other</option>
+              </select>
+              <input type="tel" id="phone" dir="ltr" inputmode="tel" autocomplete="tel-national" placeholder="050-123-4567" data-ph-he="050-123-4567" data-ph-en="050-123-4567" required>
+            </div>
+            <div class="field-hint" id="phoneHint"></div>
+          </div>
+
+          <div class="field mb-12">
             <label class="field-label" for="email"><span data-i18n="email">כתובת דוא"ל</span><span class="req">*</span></label>
-            <input type="email" id="email" autocomplete="email" required>
+            <input type="email" id="email" dir="ltr" autocomplete="email" placeholder="name@example.com" data-ph-he="name@example.com" data-ph-en="name@example.com" required>
+            <div class="field-hint" id="emailHint"></div>
           </div>
         </div>
 
@@ -1288,14 +1345,25 @@
             </div>
             <div class="field">
               <label class="field-label" for="city"><span data-i18n="city">עיר / יישוב</span><span class="req">*</span></label>
-              <input type="text" id="city" autocomplete="address-level2" required>
+              <input type="text" id="city" list="ilCitiesList" autocomplete="address-level2" required>
+              <datalist id="ilCitiesList">
+                <option value="תל אביב-יפו"><option value="ירושלים"><option value="חיפה"><option value="ראשון לציון"><option value="פתח תקווה"><option value="אשדוד"><option value="נתניה"><option value="באר שבע"><option value="חולון"><option value="בני ברק">
+                <option value="רמת גן"><option value="אשקלון"><option value="רחובות"><option value="בת ים"><option value="בית שמש"><option value="כפר סבא"><option value="הרצליה"><option value="חדרה"><option value="מודיעין-מכבים-רעות"><option value="לוד">
+                <option value="רמלה"><option value="רעננה"><option value="נצרת"><option value="אילת"><option value="קריית אתא"><option value="קריית גת"><option value="נהריה"><option value="עפולה"><option value="עכו"><option value="הוד השרון">
+                <option value="גבעתיים"><option value="קריית מוצקין"><option value="קריית ביאליק"><option value="קריית ים"><option value="ראש העין"><option value="נס ציונה"><option value="רמת השרון"><option value="יבנה"><option value="כרמיאל"><option value="טבריה">
+                <option value="צפת"><option value="קריית שמונה"><option value="קריית אונו"><option value="אור יהודה"><option value="יהוד-מונוסון"><option value="דימונה"><option value="ערד"><option value="מצפה רמון"><option value="ירוחם"><option value="אופקים">
+                <option value="נתיבות"><option value="שדרות"><option value="זכרון יעקב"><option value="בנימינה-גבעת עדה"><option value="פרדס חנה-כרכור"><option value="קיסריה"><option value="גבעת שמואל"><option value="שוהם"><option value="גדרה"><option value="מזכרת בתיה">
+                <option value="גן יבנה"><option value="אבן יהודה"><option value="כפר יונה"><option value="קדימה-צורן"><option value="תל מונד"><option value="יקנעם עילית"><option value="טבעון"><option value="מעלות-תרשיחא"><option value="מגדל העמק"><option value="בית שאן">
+                <option value="יהל"><option value="לוטן"><option value="קטורה"><option value="גרופית"><option value="יוטבתה"><option value="סמר"><option value="אליפז"><option value="אילות"><option value="באר אורה"><option value="נווה חריף">
+                <option value="שחרות"><option value="פארן"><option value="צופר"><option value="ספיר"><option value="עין יהב"><option value="חצבה"><option value="עידן"><option value="צוקים"><option value="נאות סמדר"><option value="שיטים">
+              </datalist>
             </div>
           </div>
 
           <div class="grid-2">
             <div class="field">
-              <label class="field-label" for="zip"><span data-i18n="zip">מיקוד</span><span class="req">*</span></label>
-              <input type="text" id="zip" inputmode="numeric" autocomplete="postal-code" required>
+              <label class="field-label" for="zip"><span data-i18n="zip">מיקוד (אופציונלי)</span></label>
+              <input type="text" id="zip" dir="ltr" inputmode="numeric" maxlength="7" autocomplete="postal-code">
             </div>
             <div class="field">
               <label class="field-label" for="country"><span data-i18n="country">מדינה</span><span class="req">*</span></label>
@@ -1519,6 +1587,8 @@
       let couponApplied = false;
       let appliedCode = '';
       let isSubmitting = false;
+      let lastSubmittedFingerprint = '';
+      let lastBookingRef = '';
       let bookedRanges = { couples: [], family: [], loaded: false };
 
       const qty = {
@@ -1568,14 +1638,15 @@
           dinnerYes: 'אבקש שתשלחו אליי כעת את תפריט ארוחות הערב, כדי שאוכל להזמין מראש',
           dinnerNo: 'אין צורך',
           couponTitle: 'קוד הטבה',
-          couponSub: 'אם קיבלתם מאיתנו קוד אישי, הזינו אותו כאן',
+          couponSub: 'אם קיבלתם מאיתנו קוד אישי, הזינו אותו כאן (חל על הלינה בלבד)',
           applyBtn: 'החל',
           s3Title: 'פרטי האורח/ת המזמינ/ה',
           s3Sub: 'לצורך אישור ההזמנה ושליחת מסמך הביטחון',
           firstName: 'שם פרטי', lastName: 'שם משפחה',
-          idNumber: 'מספר תעודת זהות', phone: 'טלפון נייד', email: 'כתובת דוא"ל',
+          idOrPassportNote: 'יש למלא מספר תעודת זהות או מספר דרכון (אחד מהשניים חובה)',
+          idNumber: 'מספר תעודת זהות', passportNumber: 'מספר דרכון', phone: 'טלפון נייד', email: 'כתובת דוא"ל',
           s3AddrTitle: 'כתובת מגורים',
-          street: 'רחוב ומספר בית', city: 'עיר / יישוב', zip: 'מיקוד', country: 'מדינה', poBox: 'תא דואר (אופציונלי)',
+          street: 'רחוב ומספר בית', city: 'עיר / יישוב', zip: 'מיקוד (אופציונלי)', country: 'מדינה', poBox: 'תא דואר (אופציונלי)',
           s4Title: 'ידוע לי ואני מאשר/ת כי:',
           s4Sub: 'יש לסמן אישור על כל 7 הסעיפים',
           t1: 'אנו מתארחים בשכונת מגורים, עריכת מסיבות אסורה ועלינו לשמור על התנהגות שקטה ומכבדת',
@@ -1628,7 +1699,13 @@
           errDateUnavailableAlt: 'התאריכים שבחרתם תפוסים ביחידה זו, אך היחידה השנייה פנויה בתאריכים אלו.',
           errSendFailed: 'אירעה תקלה בשליחת ההזמנה. אנא נסו שוב בעוד רגע.',
           errFields: 'אנא השלימו את כל שדות החובה.',
+          errIdOrPassport: 'יש להזין מספר תעודת זהות (9 ספרות) או מספר דרכון תקין (6-12 תווים).',
           errId: 'מספר תעודת הזהות צריך להכיל 9 ספרות.',
+          errPassport: 'מספר הדרכון צריך להכיל 6 עד 12 אותיות באנגלית או ספרות.',
+          errPhone: 'מספר הטלפון אינו תקין. בישראל יש להזין 10 ספרות (כגון 050-123-4567) או 9 ספרות ללא ה-0 המוביל.',
+          errEmailLang: 'יש להזין כתובת דוא"ל באנגלית בלבד.',
+          errEmail: 'אנא הזינו כתובת דוא"ל תקינה באנגלית כולל סיומת (למשל name@gmail.com).',
+          errDuplicate: 'הזמנה זו כבר נשלחה בהצלחה. אין צורך לשלוח שוב.',
           errTerms: 'יש לאשר את כל 7 תנאי האירוח לפני ההמשך.',
           errPay: 'אנא בחרו אמצעי תשלום מועדף.',
           errSig: 'אנא הוסיפו חתימה לפני שליחת הטופס.'
@@ -1668,14 +1745,15 @@
           dinnerYes: 'Please send me the dinner menu now so I can order in advance',
           dinnerNo: 'No need',
           couponTitle: 'Discount Code',
-          couponSub: 'If you received a personal code, enter it here',
+          couponSub: 'If you received a personal code, enter it here (applies to accommodation only)',
           applyBtn: 'Apply',
           s3Title: 'Guest Details',
           s3Sub: 'For booking confirmation and security link',
           firstName: 'First Name', lastName: 'Last Name',
-          idNumber: 'ID Number (9 digits)', phone: 'Mobile Phone', email: 'Email Address',
+          idOrPassportNote: 'Please enter either an ID number or a Passport number (one required)',
+          idNumber: 'ID Number (9 digits)', passportNumber: 'Passport Number', phone: 'Mobile Phone', email: 'Email Address',
           s3AddrTitle: 'Home Address',
-          street: 'Street & Number', city: 'City', zip: 'Postal Code', country: 'Country', poBox: 'P.O. Box (optional)',
+          street: 'Street & Number', city: 'City', zip: 'Postal Code (optional)', country: 'Country', poBox: 'P.O. Box (optional)',
           s4Title: 'I acknowledge and agree that:',
           s4Sub: 'Please accept all 7 stay terms',
           t1: 'We are staying in a residential neighborhood; parties are prohibited and we will maintain quiet, respectful conduct.',
@@ -1728,7 +1806,13 @@
           errDateUnavailableAlt: 'Your selected dates are booked for this suite, however the other suite is available.',
           errSendFailed: 'There was an error sending your booking. Please try again in a moment.',
           errFields: 'Please fill in all required fields.',
+          errIdOrPassport: 'Please enter either a 9-digit ID number or a valid Passport number (6-12 characters).',
           errId: 'ID number must contain 9 digits.',
+          errPassport: 'Passport number must contain 6 to 12 English letters or digits.',
+          errPhone: 'Invalid phone number. For Israel (+972), enter 10 digits (e.g. 050-123-4567) or 9 digits without the leading 0.',
+          errEmailLang: 'Please enter your email address in English characters only.',
+          errEmail: 'Please enter a valid English email address with a valid suffix (e.g. name@gmail.com).',
+          errDuplicate: 'This booking has already been submitted. No need to send again.',
           errTerms: 'Please accept all 7 stay terms to continue.',
           errPay: 'Please select a preferred payment method.',
           errSig: 'Please add your signature before submitting.'
@@ -2274,17 +2358,48 @@
           }
         }
         if (step === 3) {
-          const reqIds = ['firstName', 'lastName', 'idNumber', 'phone', 'email', 'street', 'city', 'zip', 'country'];
+          const reqIds = ['firstName', 'lastName', 'phone', 'email', 'street', 'city', 'country'];
           let miss = false;
           reqIds.forEach(function (id) {
             const el = document.getElementById(id);
             if (!el.value.trim()) { el.classList.add('invalid'); miss = true; }
           });
           if (miss) { showError(I18N[lang].errFields); return false; }
+
           const idDigits = document.getElementById('idNumber').value.replace(/\D/g, '');
-          if (idDigits.length !== 9) {
+          const passVal = document.getElementById('passportNumber').value.trim().toUpperCase();
+          if (!idDigits && !passVal) {
+            document.getElementById('idNumber').classList.add('invalid');
+            document.getElementById('passportNumber').classList.add('invalid');
+            showError(I18N[lang].errIdOrPassport);
+            return false;
+          }
+          if (idDigits && idDigits.length !== 9) {
             document.getElementById('idNumber').classList.add('invalid');
             showError(I18N[lang].errId);
+            return false;
+          }
+          if (passVal && !/^[A-Z0-9]{6,12}$/.test(passVal)) {
+            document.getElementById('passportNumber').classList.add('invalid');
+            showError(I18N[lang].errPassport);
+            return false;
+          }
+
+          if (!isPhoneValid()) {
+            document.getElementById('phone').classList.add('invalid');
+            showError(I18N[lang].errPhone);
+            return false;
+          }
+
+          const emailVal = document.getElementById('email').value.trim();
+          if (/[^\x20-\x7E]/.test(emailVal)) {
+            document.getElementById('email').classList.add('invalid');
+            showError(I18N[lang].errEmailLang);
+            return false;
+          }
+          if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(emailVal)) {
+            document.getElementById('email').classList.add('invalid');
+            showError(I18N[lang].errEmail);
             return false;
           }
         }
@@ -2358,11 +2473,107 @@
         });
       });
 
+      function getFormattedPhoneFull() {
+        const code = document.getElementById('phoneCode').value;
+        const digits = document.getElementById('phone').value.replace(/\D/g, '');
+        if (code === '+972') {
+          const local = digits.indexOf('0') === 0 ? digits.slice(1) : digits;
+          if (local.length === 9) return '+972-' + local.slice(0, 2) + '-' + local.slice(2, 5) + '-' + local.slice(5);
+          return '+972-' + local;
+        }
+        return code + (code === '+' ? '' : '-') + digits;
+      }
+
+      function isPhoneValid() {
+        const code = document.getElementById('phoneCode').value;
+        const digits = document.getElementById('phone').value.replace(/\D/g, '');
+        if (code === '+972') {
+          if (digits.indexOf('0') === 0) return digits.length === 10 || (digits.length === 9 && digits[1] !== '5');
+          return digits.length === 9 || (digits.length === 8 && digits[0] !== '5');
+        }
+        return digits.length >= 7 && digits.length <= 15;
+      }
+
+      function formatPhoneInput() {
+        const code = document.getElementById('phoneCode').value;
+        const el = document.getElementById('phone');
+        let d = el.value.replace(/\D/g, '');
+        if (code === '+972') {
+          const maxLen = d.indexOf('0') === 0 ? 10 : 9;
+          if (d.length > maxLen) d = d.slice(0, maxLen);
+          if (d.indexOf('0') === 0) {
+            if (d.length > 6) el.value = d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+            else if (d.length > 3) el.value = d.slice(0, 3) + '-' + d.slice(3);
+            else el.value = d;
+          } else {
+            if (d.length > 5) el.value = d.slice(0, 2) + '-' + d.slice(2, 5) + '-' + d.slice(5);
+            else if (d.length > 2) el.value = d.slice(0, 2) + '-' + d.slice(2);
+            else el.value = d;
+          }
+        } else {
+          if (d.length > 15) d = d.slice(0, 15);
+          el.value = d;
+        }
+      }
+
+      document.getElementById('phone').addEventListener('input', formatPhoneInput);
+      document.getElementById('phoneCode').addEventListener('change', function () {
+        const el = document.getElementById('phone');
+        el.placeholder = this.value === '+972' ? '050-123-4567' : '1234567890';
+        formatPhoneInput();
+      });
+
+      document.getElementById('idNumber').addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '').slice(0, 9);
+      });
+      document.getElementById('passportNumber').addEventListener('input', function () {
+        this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+      });
+      document.getElementById('email').addEventListener('input', function () {
+        const hint = document.getElementById('emailHint');
+        if (/[^\x20-\x7E]/.test(this.value)) {
+          this.value = this.value.replace(/[^\x20-\x7E]/g, '');
+          hint.textContent = I18N[lang].errEmailLang;
+          hint.style.display = 'block';
+        } else {
+          hint.style.display = 'none';
+        }
+      });
+
+      function getIdOrPassportSummary() {
+        const idDigits = document.getElementById('idNumber').value.replace(/\D/g, '');
+        const passVal = document.getElementById('passportNumber').value.trim().toUpperCase();
+        const parts = [];
+        if (idDigits) parts.push((lang === 'he' ? 'ת"ז: ' : 'ID: ') + idDigits);
+        if (passVal) parts.push((lang === 'he' ? 'דרכון: ' : 'Passport: ') + passVal);
+        return parts.join(' | ');
+      }
+
+      function getBookingFingerprint(totals) {
+        return [
+          selectedSuite,
+          document.getElementById('checkIn').value,
+          document.getElementById('checkOut').value,
+          document.getElementById('email').value.trim().toLowerCase(),
+          document.getElementById('idNumber').value.replace(/\D/g, ''),
+          document.getElementById('passportNumber').value.trim().toUpperCase(),
+          totals.grandTotal
+        ].join('|');
+      }
+
       function submitBooking() {
         if (!API_URL) {
           openSummaryModal('');
           return;
         }
+        const totals = calculateTotals();
+        const fp = getBookingFingerprint(totals);
+        if (lastSubmittedFingerprint && fp === lastSubmittedFingerprint) {
+          showError(I18N[lang].errDuplicate + (lastBookingRef ? ' (' + lastBookingRef + ')' : ''));
+          openSummaryModal(lastBookingRef);
+          return;
+        }
+
         isSubmitting = true;
         const nextBtn = document.getElementById('nextBtn');
         nextBtn.disabled = true;
@@ -2370,7 +2581,6 @@
         document.getElementById('nextBtnText').textContent = I18N[lang].sendingBtn;
         hideError();
 
-        const totals = calculateTotals();
         const isHe = lang === 'he';
         const suiteName = getSuiteLabel();
         const payVal = document.querySelector('input[name="paymentMethod"]:checked').value;
@@ -2378,6 +2588,9 @@
         const dinnerVal = document.querySelector('input[name="dinnerOption"]:checked').value;
         const firstName = document.getElementById('firstName').value.trim();
         const lastName = document.getElementById('lastName').value.trim();
+        const idDigits = document.getElementById('idNumber').value.replace(/\D/g, '');
+        const passVal = document.getElementById('passportNumber').value.trim().toUpperCase();
+        const combinedId = idDigits && passVal ? (idDigits + ' / ' + passVal) : (idDigits || ('דרכון: ' + passVal));
         const addr = [
           document.getElementById('street').value.trim(),
           document.getElementById('city').value.trim(),
@@ -2390,8 +2603,9 @@
           lang: lang,
           firstName: firstName,
           fullName: firstName + ' ' + lastName,
-          idNumber: document.getElementById('idNumber').value.replace(/\D/g, ''),
-          phone: document.getElementById('phone').value.trim(),
+          idNumber: combinedId,
+          passportNumber: passVal,
+          phone: getFormattedPhoneFull(),
           email: document.getElementById('email').value.trim(),
           address: addr,
           suite: selectedSuite,
@@ -2428,7 +2642,9 @@
             nextBtn.style.opacity = '';
             document.getElementById('nextBtnText').textContent = I18N[lang].submitBtn;
             if (res && res.ok) {
-              openSummaryModal(res.bookingRef || '');
+              lastSubmittedFingerprint = fp;
+              lastBookingRef = res.bookingRef || '';
+              openSummaryModal(lastBookingRef);
               loadLiveAvailability();
             } else if (res && res.code === 'DATE_UNAVAILABLE') {
               showError(I18N[lang].errDateUnavailable);
@@ -2457,7 +2673,7 @@
         const dinnerText = dinnerVal === 'send_menu' ? I18N[lang].dinnerYes : I18N[lang].dinnerNo;
 
         const fullName = esc(document.getElementById('firstName').value.trim() + ' ' + document.getElementById('lastName').value.trim());
-        const idNum = esc(document.getElementById('idNumber').value.replace(/\D/g, ''));
+        const idSummary = esc(getIdOrPassportSummary());
         const addr = [
           document.getElementById('street').value.trim(),
           document.getElementById('city').value.trim(),
@@ -2471,8 +2687,8 @@
           html += '<div style="margin-bottom:10px;font-size:17px;"><strong>' + (isHe ? 'מספר אסמכתא: ' : 'Booking Ref: ') + esc(bookingRef) + '</strong></div>';
         }
         html += '<h4>' + (isHe ? 'פרטי האורח/ת' : 'Guest Details') + '</h4>';
-        html += '<div>' + fullName + ' | ' + (isHe ? 'ת"ז: ' : 'ID: ') + idNum + '</div>';
-        html += '<div>' + esc(document.getElementById('phone').value.trim()) + ' | ' + esc(document.getElementById('email').value.trim()) + '</div>';
+        html += '<div>' + fullName + ' | ' + idSummary + '</div>';
+        html += '<div>' + esc(getFormattedPhoneFull()) + ' | ' + esc(document.getElementById('email').value.trim()) + '</div>';
         html += '<div>' + esc(addr) + '</div>';
 
         html += '<h4>' + (isHe ? 'פרטי השהייה' : 'Stay Details') + '</h4>';

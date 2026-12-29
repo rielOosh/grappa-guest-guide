@@ -420,6 +420,7 @@
     }
 
     @media print {
+      @page { margin: 9mm 11mm; }
       :root, [data-theme="night"] {
         --bg-canvas: #FFFFFF !important;
         --surface-card: #FFFFFF !important;
@@ -438,17 +439,56 @@
         background: #FFFFFF !important;
         color: #111418 !important;
         padding: 0 !important;
+        font-size: 14px !important;
+        line-height: 1.4 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      .menu-main { padding: 8px 12px !important; }
+      .menu-main { padding: 0 !important; max-width: 100% !important; }
+      .hero-card {
+        padding: 12px 14px !important;
+        margin-bottom: 10px !important;
+      }
+      .hero-logo { width: 52px !important; height: 52px !important; margin-bottom: 6px !important; }
+      .hero-tag { padding: 3px 10px !important; font-size: 12.5px !important; margin-bottom: 6px !important; }
+      .hero-title { font-size: 22px !important; }
+      .hero-sub { font-size: 13.5px !important; margin-top: 3px !important; }
+      .hero-meta { font-size: 12.5px !important; margin-top: 3px !important; }
+      .menu-card {
+        padding: 11px 14px !important;
+        margin-bottom: 10px !important;
+      }
+      .card-head { margin-bottom: 9px !important; padding-bottom: 7px !important; break-after: avoid; }
+      .icon-badge { width: 34px !important; height: 34px !important; border-radius: 10px !important; }
+      .icon-badge .material-symbols-outlined { font-size: 19px !important; }
+      .card-title { font-size: 18px !important; }
+      .dish-item {
+        padding: 8px 11px !important;
+        margin-bottom: 6px !important;
+        border-radius: 10px !important;
+        break-inside: avoid;
+      }
+      .dish-name { font-size: 15px !important; line-height: 1.25 !important; }
+      .dish-price { font-size: 13.5px !important; padding: 2px 9px !important; }
+      .dish-desc { font-size: 13px !important; margin-top: 3px !important; line-height: 1.38 !important; }
+      .couple-tag { font-size: 12px !important; margin-top: 4px !important; }
+      .drinks-card {
+        padding: 10px 14px !important;
+        margin-bottom: 8px !important;
+        break-inside: avoid;
+      }
+      .policy-card {
+        padding: 10px 14px !important;
+        margin-bottom: 0 !important;
+        font-size: 13.5px !important;
+        line-height: 1.45 !important;
+        break-inside: avoid;
+      }
       .menu-card, .hero-card, .drinks-card, .policy-card {
         box-shadow: none !important;
         background: #FFFFFF !important;
         color: #111418 !important;
       }
-      .hero-card, .dish-item, .drinks-card, .policy-card { break-inside: avoid; }
-      .card-head { break-after: avoid; }
       .dish-name, .dish-desc, .hero-title, .hero-sub, .hero-meta, .card-title, .policy-card {
         color: #111418 !important;
       }
