@@ -213,7 +213,6 @@
         <button type="button" class="copy-btn" data-copy="sigC">העתקה לחתימה בג'ימייל</button>
       </div>
       <div class="email-canvas">
-        <p class="mock-msg">מחכים לארח אתכם בערבה,</p>
         <div id="sigC"></div>
       </div>
     </div>
@@ -224,7 +223,8 @@
       let lang = 'he';
       const logoUrl = new URL('images/grappa_icon_192px.png', window.location.href).href;
       const waIconUrl = new URL('images/whatsapp_icon.png', window.location.href).href;
-      const petelHeUrl = new URL('images/sig_petel_he.png?v=3', window.location.href).href;
+      const petelHeUrl = new URL('images/sig_petel_he.png?v=4', window.location.href).href;
+      const grappaWordmarkUrl = new URL('images/sig_grappa_wordmark.png?v=4', window.location.href).href;
       const signoffHeUrl = new URL('images/sig_signoff_he.png?v=3', window.location.href).href;
       const mapsIconUrl = new URL('images/icon_maps.png', window.location.href).href;
       const googleIconUrl = new URL('images/icon_google.png', window.location.href).href;
@@ -257,8 +257,9 @@
         const dir = isHe ? 'rtl' : 'ltr';
         const align = isHe ? 'right' : 'left';
         const oppAlign = isHe ? 'left' : 'right';
-        const fontMain = isHe ? "Arial, 'Segoe UI', sans-serif" : "'Outfit', Arial, 'Segoe UI', sans-serif";
-        const phoneFont = "Candara, Calibri, 'Segoe UI', Arial, sans-serif";
+        const enFont = "Candara, 'Trebuchet MS', 'Segoe UI', Arial, sans-serif";
+        const fontMain = isHe ? "Arial, 'Segoe UI', sans-serif" : enFont;
+        const phoneFont = "Candara, 'Trebuchet MS', 'Segoe UI', Arial, sans-serif";
         const nameLine = isHe ? 'גיא | צימר גראפה בערבה' : 'Guy | GrappA Desert Suites';
         const locLine = isHe ? 'קיבוץ יהל, הערבה הדרומית' : 'Kibbutz Yahel, Southern Arava, Israel';
         const logoPad = isHe ? 'padding-left:14px;' : 'padding-right:14px;';
@@ -267,18 +268,17 @@
         const iconSmallGap = isHe ? 'margin-left:4px;' : 'margin-right:4px;';
 
         const brandBlock = isHe
-          ? '<div style="font-family:Comfortaa,Arial,sans-serif;font-size:21px;font-weight:700;color:#1E2328;line-height:1.1;margin-bottom:3px;">GrappA</div>' +
-            '<img src="' + petelHeUrl + '" alt="גיא | צימר גראפה בערבה - קיבוץ יהל, הערבה הדרומית" width="370" height="66" style="display:block;border:0;max-width:100%;height:auto;">'
-          : '<span style="font-family:Comfortaa,Arial,sans-serif;font-size:20px;font-weight:700;color:#1E2328;">GrappA</span>' +
-            '<span style="font-size:13.5px;color:#464D54;"> &nbsp;|&nbsp; ' + nameLine + '</span>' +
-            '<div style="font-size:12.5px;color:#687078;margin-top:2px;">' + locLine + '</div>';
+          ? '<img src="' + petelHeUrl + '" alt="GrappA - גיא | צימר גראפה בערבה - קיבוץ יהל, הערבה הדרומית" width="370" height="84" style="display:block;border:0;max-width:100%;height:auto;">'
+          : '<img src="' + grappaWordmarkUrl + '" alt="GrappA" width="90" height="26" style="display:inline-block;vertical-align:-4px;border:0;">' +
+            '<span style="font-family:' + enFont + ';font-size:14.5px;color:#464D54;"> &nbsp;|&nbsp; ' + nameLine + '</span>' +
+            '<div style="font-family:' + enFont + ';font-size:13.5px;color:#687078;margin-top:2px;">' + locLine + '</div>';
 
         const contactLine =
           '<a href="' + telHref + '" style="font-family:' + phoneFont + ';color:#1E2328;text-decoration:none;font-weight:400;font-size:16.5px;letter-spacing:0.3px;"><span dir="ltr">' + phoneDisplay + '</span></a>' +
           ' &nbsp;&middot;&nbsp; ' +
-          '<a href="mailto:' + email + '" style="font-family:Outfit,Arial,sans-serif;color:#3B4249;text-decoration:none;font-size:14.5px;">' + email + '</a>' +
+          '<a href="mailto:' + email + '" style="font-family:' + enFont + ';color:#3B4249;text-decoration:none;font-size:15px;">' + email + '</a>' +
           ' &nbsp;&middot;&nbsp; ' +
-          '<a href="' + siteUrl + '" target="_blank" style="font-family:Outfit,Arial,sans-serif;color:#3B4249;text-decoration:none;font-size:14.5px;">' + siteLabel + '</a>';
+          '<a href="' + siteUrl + '" target="_blank" style="font-family:' + enFont + ';color:#3B4249;text-decoration:none;font-size:15px;">' + siteLabel + '</a>';
 
         function iconTile(href, icon, title, size, isLast) {
           return '<a href="' + href + '" target="_blank" title="' + title + '" style="display:inline-block;text-decoration:none;vertical-align:middle;' + (isLast ? '' : tileGap) + '">' +
@@ -347,11 +347,19 @@
 
         // IDEA C: Calm editorial text links
         function textLink(href, label) {
-          return '<a href="' + href + '" target="_blank" style="color:#464D54;text-decoration:none;font-size:13px;font-weight:600;">' + label + '</a>';
+          return '<a href="' + href + '" target="_blank" style="font-family:' + enFont + ';color:#464D54;text-decoration:none;font-size:14.5px;font-weight:600;">' + label + '</a>';
         }
+
+        const signoffRow =
+          '<tr><td colspan="2" style="padding-bottom:12px;text-align:' + align + ';">' +
+            (isHe
+              ? '<img src="' + signoffHeUrl + '" alt="נתראה בשקט של הערבה," width="280" height="36" style="display:block;border:0;max-width:100%;height:auto;">'
+              : '<div style="font-family:' + enFont + ';font-size:15.5px;color:#464D54;">See you in the quiet of the Arava,</div>') +
+          '</td></tr>';
 
         document.getElementById('sigC').innerHTML =
           '<table cellpadding="0" cellspacing="0" border="0" dir="' + dir + '" style="font-family:' + fontMain + ';color:#1E2328;border-collapse:collapse;width:100%;max-width:480px;">' +
+            signoffRow +
             '<tr><td colspan="2" style="height:2px;background:#5A626A;font-size:0;line-height:0;">&nbsp;</td></tr>' +
             '<tr>' +
               '<td valign="middle" width="76" style="padding-top:14px;padding-bottom:12px;' + logoPad + '">' +
@@ -364,8 +372,8 @@
             '<tr>' +
               '<td colspan="2" style="padding-top:10px;border-top:1px solid #E6E8EA;text-align:' + align + ';line-height:1.8;">' +
                 '<div>' + contactLine + '</div>' +
-                '<div dir="ltr" style="padding-top:5px;text-align:' + align + ';font-family:Outfit,Arial,sans-serif;color:#A0A7AE;font-size:13.5px;line-height:1.5;">' +
-                  '<a href="' + waHref + '" target="_blank" style="color:#127852;text-decoration:none;font-size:13.5px;font-weight:600;white-space:nowrap;">' +
+                '<div dir="ltr" style="padding-top:5px;text-align:' + align + ';font-family:' + enFont + ';color:#A0A7AE;font-size:14.5px;line-height:1.5;">' +
+                  '<a href="' + waHref + '" target="_blank" style="font-family:' + enFont + ';color:#127852;text-decoration:none;font-size:14.5px;font-weight:600;white-space:nowrap;">' +
                     '<img src="' + waIconUrl + '" alt="WhatsApp" width="15" height="15" style="display:inline-block;vertical-align:-2px;border:0;margin-right:5px;">' +
                     '<span>WhatsApp</span>' +
                   '</a>' +
