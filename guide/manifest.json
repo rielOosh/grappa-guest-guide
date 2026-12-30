@@ -1,0 +1,25 @@
+{
+  "name": "GrappA Guest Guide",
+  "short_name": "GrappA Guide",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3F4F5",
+  "theme_color": "#F3F4F5",
+  "description": "Your resort guide for GrappA. Access maps, schedules, and information, even offline.",
+  "categories": ["travel", "utilities"],
+  "icons": [
+    {
+      "src": "./grappa_icon_192px.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "./grappa_icon_512px.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ]
+}
