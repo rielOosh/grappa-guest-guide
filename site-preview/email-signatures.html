@@ -350,27 +350,30 @@
           return '<a href="' + href + '" target="_blank" style="font-family:' + enFont + ';color:#464D54;text-decoration:none;font-size:14.5px;font-weight:600;">' + label + '</a>';
         }
 
+        const innerMargin = isHe ? 'margin-right:0;margin-left:auto;' : 'margin-left:0;margin-right:auto;';
+
         const signoffRow =
-          '<tr><td colspan="2" style="padding-bottom:12px;text-align:' + align + ';">' +
+          '<tr><td colspan="2" align="' + align + '" style="padding-bottom:12px;text-align:' + align + ';">' +
             (isHe
-              ? '<img src="' + signoffHeUrl + '" alt="נתראה בשקט של הערבה," width="280" height="36" style="display:block;border:0;max-width:100%;height:auto;">'
+              ? '<img src="' + signoffHeUrl + '" alt="נתראה בשקט של הערבה," width="280" height="36" style="display:inline-block;vertical-align:top;border:0;max-width:100%;height:auto;">'
               : '<div style="font-family:' + enFont + ';font-size:15.5px;color:#464D54;">See you in the quiet of the Arava,</div>') +
           '</td></tr>';
 
         document.getElementById('sigC').innerHTML =
-          '<table cellpadding="0" cellspacing="0" border="0" dir="' + dir + '" style="font-family:' + fontMain + ';color:#1E2328;border-collapse:collapse;width:100%;max-width:480px;">' +
+          '<table cellpadding="0" cellspacing="0" border="0" width="100%" dir="' + dir + '" style="width:100%;border-collapse:collapse;"><tr><td align="' + align + '" style="text-align:' + align + ';">' +
+          '<table cellpadding="0" cellspacing="0" border="0" align="' + align + '" dir="' + dir + '" style="font-family:' + fontMain + ';color:#1E2328;border-collapse:collapse;width:100%;max-width:480px;' + innerMargin + '">' +
             signoffRow +
             '<tr><td colspan="2" style="height:2px;background:#5A626A;font-size:0;line-height:0;">&nbsp;</td></tr>' +
             '<tr>' +
               '<td valign="middle" width="76" style="padding-top:14px;padding-bottom:12px;' + logoPad + '">' +
                 '<img src="' + logoUrl + '" alt="GrappA" width="68" height="68" style="display:block;border-radius:14px;border:1px solid #D8DCE0;">' +
               '</td>' +
-              '<td valign="middle" style="padding-top:14px;padding-bottom:12px;text-align:' + align + ';">' +
+              '<td valign="middle" align="' + align + '" style="padding-top:14px;padding-bottom:12px;text-align:' + align + ';">' +
                 brandBlock +
               '</td>' +
             '</tr>' +
             '<tr>' +
-              '<td colspan="2" style="padding-top:10px;border-top:1px solid #E6E8EA;text-align:' + align + ';line-height:1.8;">' +
+              '<td colspan="2" align="' + align + '" style="padding-top:10px;border-top:1px solid #E6E8EA;text-align:' + align + ';line-height:1.8;">' +
                 '<div>' + contactLine + '</div>' +
                 '<div dir="ltr" style="padding-top:5px;text-align:' + align + ';font-family:' + enFont + ';color:#A0A7AE;font-size:14.5px;line-height:1.5;">' +
                   '<a href="' + waHref + '" target="_blank" style="font-family:' + enFont + ';color:#127852;text-decoration:none;font-size:14.5px;font-weight:600;white-space:nowrap;">' +
@@ -388,7 +391,8 @@
                 '</div>' +
               '</td>' +
             '</tr>' +
-          '</table>';
+          '</table>' +
+          '</td></tr></table>';
       }
 
       document.getElementById('phoneInput').addEventListener('input', renderAll);
